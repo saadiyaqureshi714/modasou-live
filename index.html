@@ -9,6 +9,8 @@
 <!-- Google Font -->
  
 <link rel="stylesheet" href="style.css?v=2">
+<!-- Add this AFTER your existing style.css -->
+<link rel="stylesheet" href="navbar-mobile-fix.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&diplsay=swap" rel="stylesheet">
    
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&diplsay=swap" rel="stylesheet">
@@ -155,10 +157,10 @@
             
             <div class="dropdown-footer">
                 <div class="footer-links">
-                    <a href="#" class="footer-link">Your Account</a>
-                    <a href="#" class="footer-link">Your Orders</a>
-                    <a href="#" class="footer-link">Your Wishlist</a>
-                    <a href="#" class="footer-link">Your Recommendations</a>
+                  <a href="dashboard.html?section=account">Your Profile</a>
+<a href="dashboard.html?section=orders">Your Orders</a>
+<a href="dashboard.html?section=wishlist">Your Wishlist</a>
+<a href="dashboard.html?section=recommendations">Recommendations</a>
                 </div>
             </div>
         </div>
@@ -500,7 +502,278 @@ Made-to-measure outfits created for your body and your workday — not standard 
       <span>Prakriti Mishra</span>
   </div>
 </section>
+<section>
+    <!-- Stats Bar -->
+    <div class="testimonials-stats">
+      <div class="stat-item">
+        <div class="stat-number">500+</div>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">1000+</div>
+        <div class="stat-label">Orders Completed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">4.9/5</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">98%</div>
+        <div class="stat-label">Customer Satisfaction</div>
+      </div>
+    </div>
+    
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Modasou Testimonials</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
+<style>
+:root{
+  --gold:#D4AF37;
+  --dark:#2B1400;
+  --brown:#3A1C00;
+  --cream:#F4DE8A;
+}
+
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(#FFF4C2,#EBD27A);
+}
+
+/* TITLE */
+.testimonial-title{
+  text-align:center;
+  padding:60px 20px 30px;
+}
+
+.testimonial-title h1{
+  font-family:'Playfair Display',serif;
+  font-size:42px;
+  color:var(--dark);
+  letter-spacing:2px;
+}
+
+.testimonial-title p{
+  color:#7A5A00;
+  font-size:14px;
+}
+
+/* RATING BOX */
+.rating-box{
+  max-width:1100px;
+  margin:30px auto;
+  background:linear-gradient(145deg,#3A1C00,#1E0C00);
+  color:#fff;
+  border-radius:30px;
+  padding:40px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.4);
+}
+
+.rating-left h2{
+  font-size:72px;
+  color:var(--gold);
+  font-family:'Playfair Display',serif;
+}
+
+.rating-stars{
+  color:var(--gold);
+  font-size:20px;
+}
+
+.rating-left p{
+  font-size:13px;
+  color:#E7C97A;
+}
+
+.rating-bars div{
+  display:flex;
+  align-items:center;
+  margin-bottom:10px;
+  font-size:13px;
+}
+
+.bar{
+  flex:1;
+  height:6px;
+  background:#5A3A10;
+  border-radius:10px;
+  margin:0 10px;
+}
+
+.bar span{
+  display:block;
+  height:100%;
+  background:var(--gold);
+  border-radius:10px;
+}
+
+.write-review{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.write-review button{
+  background:var(--gold);
+  color:#2B1400;
+  border:none;
+  padding:14px 30px;
+  border-radius:30px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* REVIEWS GRID */
+.review-grid{
+  max-width:1100px;
+  margin:60px auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:30px;
+  padding:0 20px;
+}
+
+.review-card{
+  background:linear-gradient(160deg,#3A1C00,#1F0D00);
+  border-radius:20px;
+  padding:25px;
+  color:#F6E6A8;
+  box-shadow:0 15px 40px rgba(0,0,0,.35);
+}
+
+.review-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.avatar{
+  width:40px;
+  height:40px;
+  background:var(--gold);
+  color:#2B1400;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+
+.review-name{
+  font-weight:600;
+}
+
+.review-stars-small{
+  color:var(--gold);
+  font-size:14px;
+}
+
+.review-outfit{
+  margin-top:10px;
+  font-weight:600;
+  color:var(--gold);
+}
+
+.review-text{
+  font-size:14px;
+  margin-top:10px;
+  line-height:1.6;
+}
+
+.verified{
+  margin-top:15px;
+  font-size:12px;
+  color:#E7C97A;
+}
+</style>
+</head>
+
+<body>
+
+<div class="testimonial-title">
+  <h1>TESTIMONIALS</h1>
+  <p>See what our community has to say about the Modasou experience.<br>
+     Real stories, real shades, real beauty.</p>
+</div>
+
+<!-- RATING SUMMARY -->
+<div class="rating-box">
+  <div class="rating-left">
+    <h2 id="avgRating">4.8</h2>
+    <div class="rating-stars">★★★★★</div>
+    <p id="totalReviews">Based on 0 reviews</p>
+  </div>
+
+  <div class="rating-bars" id="ratingBars"></div>
+
+  <div class="write-review">
+    <p>Loved your purchase?</p>
+    <button onclick="alert('Scroll down to submit review')">WRITE A REVIEW</button>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<div class="review-grid" id="reviews"></div>
+
+<script>
+const SUPABASE_URL = "https://gztneesmxwfhdmhqikel.supabase.co";
+const SUPABASE_KEY = "YOUR_ANON_KEY_HERE";
+
+async function loadReviews(){
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/testimonials?status=eq.approved&order=created_at.desc`,
+    { headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`} }
+  );
+
+  const data = await res.json();
+  document.getElementById("totalReviews").innerText =
+    `Based on ${data.length} reviews`;
+
+  let avg = (data.reduce((s,r)=>s+r.rating,0)/data.length).toFixed(1);
+  document.getElementById("avgRating").innerText = avg;
+
+  const bars = [5,4,3,2,1].map(s=>{
+    let c = data.filter(r=>r.rating===s).length;
+    let p = data.length ? (c/data.length*100) : 0;
+    return `
+      <div>${s}★
+        <div class="bar"><span style="width:${p}%"></span></div>
+        ${c}
+      </div>`;
+  }).join("");
+  document.getElementById("ratingBars").innerHTML = bars;
+
+  document.getElementById("reviews").innerHTML = data.map(r=>`
+    <div class="review-card">
+      <div class="review-header">
+        <div class="avatar">${r.customer_name[0]}</div>
+        <div>
+          <div class="review-name">${r.customer_name}</div>
+          <div class="review-stars-small">${"★".repeat(r.rating)}</div>
+        </div>
+      </div>
+
+      <div class="review-outfit">${r.outfit_type}</div>
+      <div class="review-text">${r.review_text}</div>
+      <div class="verified">✔ VERIFIED BUYER</div>
+    </div>
+  `).join("");
+}
+
+loadReviews();
+</script>
+
+
+
+</section>
 
 
 
@@ -539,6 +812,8 @@ Made-to-measure outfits created for your body and your workday — not standard 
 <footer>
   
   <div class="footer-links">
+    <a href="reviews-display.html">Customer Reviews</a>
+<a href="submit-review.html">Write a Review</a>
     <a href="/refund-policy.html" class="footer-link">REFUND POLICY</a>
     <!-- You can add more links here -->
   </div>
@@ -605,23 +880,177 @@ function startAutoPlay() {
 startAutoPlay();
 </script>
 
-<!-- Hamburger Menu Script -->
-<script>
+<!-- Hamburger Menu Script --><script>
+ /* ==========================================
+   IMPROVED HAMBURGER MENU JAVASCRIPT
+   ========================================== */
+/* ==========================================
+   COMPLETE HAMBURGER MENU WITH DROPDOWNS
+   ========================================== */
+
+document.addEventListener('DOMContentLoaded', function() {
   const hamburger = document.querySelector('.hamburger-menu');
   const menu = document.getElementById('main-menu');
+  const body = document.body;
 
   if (hamburger && menu) {
-    hamburger.addEventListener('click', function() {
+    // Toggle menu on hamburger click
+    hamburger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    // Close menu when clicking on overlay
+    document.addEventListener('click', function(e) {
+      if (menu.classList.contains('active') && 
+          !menu.contains(e.target) && 
+          !hamburger.contains(e.target)) {
+        toggleMenu();
+      }
+    });
+
+    function toggleMenu() {
       menu.classList.toggle('active');
+      hamburger.classList.toggle('active');
+      body.classList.toggle('menu-open');
+      
+      // Prevent body scroll when menu is open
+      if (menu.classList.contains('active')) {
+        body.style.overflow = 'hidden';
+      } else {
+        body.style.overflow = '';
+        // Close all dropdowns when menu closes
+        closeAllDropdowns();
+      }
+    }
+
+    function closeAllDropdowns() {
+      const allItems = menu.querySelectorAll('.menu-item, .sub-item');
+      allItems.forEach(item => item.classList.remove('active'));
+    }
+
+    // Handle main menu item clicks with dropdowns
+    const menuItems = menu.querySelectorAll('.menu-item');
+    
+    menuItems.forEach(item => {
+      const mainLink = item.querySelector(':scope > a');
+      const dropdown = item.querySelector(':scope > .dropdown');
+      
+      if (dropdown && mainLink) {
+        // Clone the link to remove all existing event listeners
+        const newMainLink = mainLink.cloneNode(true);
+        mainLink.parentNode.replaceChild(newMainLink, mainLink);
+        
+        newMainLink.addEventListener('click', function(e) {
+          if (window.innerWidth <= 768) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Toggle current item
+            const isActive = item.classList.contains('active');
+            
+            // Close other menu items
+            menuItems.forEach(otherItem => {
+              if (otherItem !== item) {
+                otherItem.classList.remove('active');
+              }
+            });
+            
+            // Toggle current
+            if (isActive) {
+              item.classList.remove('active');
+            } else {
+              item.classList.add('active');
+            }
+          }
+        });
+      }
+    });
+
+    // Handle sub-menu items (has-submenu)
+    const subItems = menu.querySelectorAll('.sub-item.has-submenu');
+    
+    subItems.forEach(subItem => {
+      const subLink = subItem.querySelector(':scope > a');
+      const subDropdown = subItem.querySelector('.sub-dropdown');
+      
+      if (subDropdown && subLink) {
+        // Clone the link to remove all existing event listeners
+        const newSubLink = subLink.cloneNode(true);
+        subLink.parentNode.replaceChild(newSubLink, subLink);
+        
+        newSubLink.addEventListener('click', function(e) {
+          if (window.innerWidth <= 768) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Toggle current sub-item
+            const isActive = subItem.classList.contains('active');
+            
+            // Close other sub-items in the same dropdown
+            const parentDropdown = subItem.closest('.dropdown');
+            if (parentDropdown) {
+              const siblingSubItems = parentDropdown.querySelectorAll('.sub-item.has-submenu');
+              siblingSubItems.forEach(otherSubItem => {
+                if (otherSubItem !== subItem) {
+                  otherSubItem.classList.remove('active');
+                }
+              });
+            }
+            
+            // Toggle current
+            if (isActive) {
+              subItem.classList.remove('active');
+            } else {
+              subItem.classList.add('active');
+            }
+          }
+        });
+      }
+    });
+
+    // Close menu when clicking on final links (no sub-dropdowns)
+    const finalLinks = menu.querySelectorAll('.dropdown > a, .sub-dropdown > a, .menu-item:not(:has(.dropdown)) > a');
+    finalLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        // Only close menu if this is a real link, not a dropdown trigger
+        if (window.innerWidth <= 768 && 
+            !link.parentElement.classList.contains('has-submenu') &&
+            link.getAttribute('href') && 
+            link.getAttribute('href') !== '#') {
+          setTimeout(() => {
+            toggleMenu();
+          }, 200);
+        }
+      });
     });
   }
-</script>
 
+  // Handle window resize
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+      if (menu) {
+        menu.classList.remove('active');
+        body.classList.remove('menu-open');
+        body.style.overflow = '';
+      }
+      if (hamburger) {
+        hamburger.classList.remove('active');
+      }
+      
+      // Remove all active classes from dropdowns
+      const allItems = menu.querySelectorAll('.menu-item, .sub-item');
+      allItems.forEach(item => item.classList.remove('active'));
+    }
+  });
+});
+</script>
 <!-- ...existing code... -->
  
 
 
-</body>
+<!-- Remove the old script and add this before closing </body> -->
+
 
 
 </body>
