@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ModaSou | Customer Reviews</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap');
@@ -20,6 +20,30 @@
             font-family: 'Poppins', sans-serif;
             background-color: #fefaf0;
             color: #331300;
+        }
+
+        .error-banner {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .error-banner.show {
+            display: block;
+        }
+
+        .error-banner h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .error-banner p {
+            color: #856404;
+            margin: 5px 0;
+            font-size: 0.9rem;
         }
 
         .navbar {
@@ -717,9 +741,21 @@
     </style>
 </head>
 <body>
+    <div class="error-banner" id="errorBanner">
+        <h4>⚠️ Database Connection Issue</h4>
+        <p id="errorMessage"></p>
+        <p style="margin-top: 10px;"><strong>Troubleshooting Steps:</strong></p>
+        <ul style="margin-left: 20px; margin-top: 5px;">
+            <li>Check if Supabase table "testimonials" exists</li>
+            <li>Verify your Supabase URL and API key are correct</li>
+            <li>Make sure the table has the correct column names</li>
+            <li>Check browser console (F12) for detailed errors</li>
+        </ul>
+    </div>
+
     <nav class="navbar">
         <div class="logo-container">
-            <img src="/ModasouLogo.png" alt="ModaSou Logo" class="logo-img">
+            <img src="/ModasouLogo.png" alt="ModaSou Logo" class="logo-img" onerror="this.style.display='none'">
             <div class="logo-text">ModaSou</div>
         </div>
         <div class="nav-links">
@@ -783,13 +819,13 @@
                     <div class="form-field">
                         <label class="field-label">Product Type *</label>
                         <select class="field-input" id="productField" required>
-                            <option value="">Select Product</option>
+                            <option value="">Top</option>
                             <option value="Blouse">Blouse</option>
-                            <option value="Customised Blouse">Customised Blouse</option>
-                            <option value="Saree">Saree</option>
+                            <option value="Customised Blouse">Pants</option>
+                            <option value="Saree">Skirt</option>
                             <option value="Lehenga">Lehenga</option>
                             <option value="Kurta">Kurta</option>
-                            <option value="Other">Other</option>
+                            <option value="Other">Dress</option>
                         </select>
                     </div>
                     <div class="form-field">
@@ -822,7 +858,7 @@
                     <div class="form-field full">
                         <label class="field-label">Add Photos (Optional)</label>
                         <div class="upload-area" id="uploadArea">
-                            <div class="upload-icon"><i class="fas fa-star"></i></div>
+                            <div class="upload-icon"><i class="fas fa-camera"></i></div>
                             <div class="upload-text">Click to upload images</div>
                             <p style="font-size: 0.85rem; color: #8B5A2B; margin-top: 5px;">JPG, PNG up to 5MB</p>
                         </div>
@@ -855,30 +891,69 @@
         <div class="copyright">&copy; 2026 ModaSou. All rights reserved.</div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
     <script>
+        console.log('Script starting...');
+        
+        // Check if Supabase is loaded
+        if (typeof supabase === 'undefined') {
+            console.error('Supabase library not loaded!');
+            showError('Supabase library failed to load. Check your internet connection.');
+        }
+
         const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        let supabaseClient;
+        try {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('✅ Supabase client created');
+        } catch (error) {
+            console.error('❌ Error creating Supabase client:', error);
+            showError('Failed to connect to database: ' + error.message);
+        }
 
         let reviews = [];
         let selectedPhotos = [];
         let currentFilter = 'all';
         let currentSort = 'recent';
 
+        function showError(message) {
+            const banner = document.getElementById('errorBanner');
+            const messageEl = document.getElementById('errorMessage');
+            messageEl.textContent = message;
+            banner.classList.add('show');
+            console.error(message);
+        }
+
         document.addEventListener('DOMContentLoaded', async function() {
+            console.log('DOM loaded, initializing...');
             await loadReviews();
             setupEventListeners();
         });
 
         async function loadReviews() {
+            console.log('Loading reviews...');
             try {
-                const { data, error } = await supabase
+                if (!supabaseClient) {
+                    throw new Error('Supabase client not initialized');
+                }
+
+                console.log('Querying testimonials table...');
+                const { data, error } = await supabaseClient
                     .from('testimonials')
                     .select('*')
                     .eq('status', 'approved')
                     .order('created_at', { ascending: false });
 
-                if (error) throw error;
+                if (error) {
+                    console.error('Query error:', error);
+                    showError(`Database error: ${error.message}. Check that the "testimonials" table exists with correct columns.`);
+                    throw error;
+                }
+
+                console.log('✅ Query successful. Rows found:', data ? data.length : 0);
+                console.log('Data:', data);
 
                 reviews = (data || []).map(item => ({
                     id: item.id,
@@ -894,16 +969,19 @@
                     helpful: item.helpful_count || 0
                 }));
 
+                console.log('Processed reviews:', reviews.length);
                 updateRatingBars();
                 displayReviews();
             } catch (error) {
-                console.error('Error loading reviews:', error);
+                console.error('Error in loadReviews:', error);
                 updateRatingBars();
                 displayReviews();
             }
         }
 
         function setupEventListeners() {
+            console.log('Setting up event listeners...');
+            
             document.getElementById('writeReviewBtn').addEventListener('click', () => {
                 document.getElementById('reviewFormSection').classList.add('show');
                 document.getElementById('reviewFormSection').scrollIntoView({ behavior: 'smooth' });
@@ -982,6 +1060,7 @@
 
         async function handleFormSubmit(e) {
             e.preventDefault();
+            console.log('Form submitted');
             
             const rating = document.querySelector('input[name="rating"]:checked');
             if (!rating) {
@@ -996,22 +1075,27 @@
             try {
                 let imageUrl = null;
                 if (selectedPhotos.length > 0) {
+                    console.log('Uploading image...');
                     const file = selectedPhotos[0];
                     const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${file.name.split('.').pop()}`;
                     
-                    const { error: uploadError } = await supabase.storage
+                    const { error: uploadError } = await supabaseClient.storage
                         .from('testimonial-images')
                         .upload(fileName, file);
                     
-                    if (!uploadError) {
-                        const { data: { publicUrl } } = supabase.storage
+                    if (uploadError) {
+                        console.warn('Image upload failed:', uploadError);
+                        // Continue without image
+                    } else {
+                        const { data: { publicUrl } } = supabaseClient.storage
                             .from('testimonial-images')
                             .getPublicUrl(fileName);
                         imageUrl = publicUrl;
+                        console.log('Image uploaded:', imageUrl);
                     }
                 }
 
-                const { error } = await supabase.from('testimonials').insert([{
+                const reviewData = {
                     reviewer_name: document.getElementById('nameField').value,
                     reviewer_email: document.getElementById('emailField').value,
                     product_type: document.getElementById('productField').value,
@@ -1022,10 +1106,18 @@
                     image_url: imageUrl,
                     status: 'approved',
                     helpful_count: 0
-                }]);
+                };
 
-                if (error) throw error;
+                console.log('Inserting review:', reviewData);
 
+                const { error } = await supabaseClient.from('testimonials').insert([reviewData]);
+
+                if (error) {
+                    console.error('Insert error:', error);
+                    throw error;
+                }
+
+                console.log('✅ Review submitted successfully');
                 document.getElementById('successModal').classList.add('show');
                 document.getElementById('reviewForm').reset();
                 document.getElementById('reviewFormSection').classList.remove('show');
@@ -1035,8 +1127,8 @@
 
                 await loadReviews();
             } catch (error) {
-                console.error('Error:', error);
-                alert('Error submitting review. Please try again.');
+                console.error('Submit error:', error);
+                alert('Error submitting review: ' + error.message);
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Review';
@@ -1092,11 +1184,13 @@
                 filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
             }
 
+            console.log(`Displaying ${filtered.length} reviews (total: ${reviews.length})`);
+
             const container = document.getElementById('reviewsList');
             
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; padding: 60px 20px; color: #8B5A2B;">
+                    <div style="text-align: center; padding: 60px 20px; color: #8B5A2B; background: white; border-radius: 10px;">
                         <i class="fas fa-comments" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;"></i>
                         <h3>No Reviews Yet</h3>
                         <p>Be the first to share your experience!</p>
@@ -1157,6 +1251,8 @@
             }
             return name.substring(0, 2).toUpperCase();
         }
+
+        console.log('Script loaded successfully');
     </script>
 </body>
 </html>

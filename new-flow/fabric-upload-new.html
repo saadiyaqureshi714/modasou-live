@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design & Stitch - MODASOU</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --chocolate: #3b1f0f;
+      --dark-brown: #2a140a;
+      --gold: #d4af37;
+      --light-gold: #f6e7b2;
+      --cream: #ffe6a7;
+      --brown-shadow: rgba(59, 31, 15, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: var(--cream);
+      color: var(--chocolate);
+    }
+
+    .navbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background: #331300;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-decoration: none;
+    }
+
+    .logo-img {
+      width: 60px;
+      height: 60px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .logo-text {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--light-gold), var(--gold), #b8962e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-link {
+      color: var(--light-gold);
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 500;
+      transition: all 0.3s;
+      padding: 8px 16px;
+      border-radius: 6px;
+    }
+
+    .nav-link:hover {
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .nav-account {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--light-gold);
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+
+    .nav-account:hover {
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .user-icon {
+      font-size: 20px;
+    }
+
+    .header-info {
+      text-align: center;
+      margin: 40px 20px 30px;
+    }
+
+    .header-info h2 {
+      font-size: 36px;
+      color: var(--chocolate);
+      margin-bottom: 10px;
+      font-family: 'Cinzel', serif;
+    }
+
+    .header-info h3 {
+      color: #5d4037;
+      margin: 10px 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .header-info p {
+      color: #8b5a2b;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 30px auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 0 20px;
+    }
+
+    .upload-box {
+      background: white;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 8px 24px var(--brown-shadow);
+    }
+
+    .upload-box h2 {
+      font-size: 24px;
+      color: var(--chocolate);
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--gold);
+      font-family: 'Cinzel', serif;
+    }
+
+    .form-section {
+      background: var(--cream);
+      border: 1px solid #e0d5c7;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .form-section p {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--chocolate);
+      margin-bottom: 15px;
+    }
+
+    .upload-btn {
+      background: linear-gradient(135deg, var(--chocolate) 0%, var(--dark-brown) 100%);
+      color: var(--light-gold);
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      width: 100%;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .upload-btn:hover {
+      background: linear-gradient(135deg, var(--dark-brown) 0%, var(--chocolate) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .final-submit {
+      background: linear-gradient(135deg, var(--gold) 0%, #c9a227 100%);
+      color: var(--chocolate);
+      border: none;
+      padding: 18px 40px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+      transition: all 0.3s;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .final-submit:hover {
+      background: linear-gradient(135deg, #c9a227 0%, var(--gold) 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.6);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .video-preview video,
+    .image-preview img {
+      width: 100%;
+      max-height: 250px;
+      border-radius: 12px;
+      margin-top: 15px;
+      border: 2px solid var(--gold);
+      display: none;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .row label {
+      min-width: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--chocolate);
+    }
+
+    .row input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid #d7ccc8;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .row input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .inline-options {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .inline-card {
+      flex: 1;
+      border: 2px solid #d7ccc8;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      background: white;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+
+    .inline-card:hover {
+      border-color: var(--gold);
+      background: var(--cream);
+    }
+
+    .inline-card input[type="radio"] {
+      width: auto;
+    }
+
+    textarea {
+      width: 100%;
+      height: 80px;
+      margin-top: 10px;
+      padding: 12px;
+      border: 2px solid #d7ccc8;
+      border-radius: 10px;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .google-card {
+      max-width: 600px;
+      margin: 30px auto;
+      background: white;
+      padding: 30px;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 8px 24px var(--brown-shadow);
+    }
+
+    .google-card h2 {
+      color: var(--chocolate);
+      margin-bottom: 20px;
+      font-family: 'Cinzel', serif;
+    }
+
+    .google-btn {
+      background: linear-gradient(135deg, var(--chocolate) 0%, var(--dark-brown) 100%);
+      color: var(--light-gold);
+      padding: 14px 30px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      margin: 10px 0;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .google-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .google-card input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #d7ccc8;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+
+    .google-card input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    #urlPreview {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 12px;
+      margin: 15px 0;
+      border: 2px solid var(--gold);
+      display: none;
+    }
+
+    .google-card ul {
+      text-align: left;
+      margin-top: 15px;
+      color: #8b5a2b;
+      font-size: 12px;
+      padding-left: 20px;
+    }
+
+    .google-card ul li {
+      margin: 5px 0;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .nav-btn {
+      padding: 12px 24px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      background: #4b2000;
+      color: #fff;
+    }
+
+    /* SAMPLE IMAGES SECTION */
+    .sample-section-wrapper {
+      background: #fff;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    #sample-images-container {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10px;
+      padding: 5px;
+      max-height: 350px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    #sample-images-container.expanded {
+      max-height: 550px;
+      overflow-y: auto;
+    }
+
+    .design-card {
+      background: white;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .design-card img {
+      width: 100% !important;
+      height: 300px !important;
+      object-fit: cover !important;
+      object-position: top center;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      display: block;
+    }
+
+    .design-card img.selected {
+      border: 5px solid #28a745 !important;
+      box-sizing: border-box;
+    }
+
+    .design-card p {
+      font-size: 12px;
+      margin: 5px 0 0 0;
+      color: #333;
+    }
+
+    #see-more-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      font-weight: bold;
+      color: #333;
+      text-align: center;
+      display: block;
+      border-radius: 4px;
+    }
+
+    #see-more-btn:hover {
+      background: #e2e6ea;
+    }
+
+    #preview-overlay {
+      display: none;
+      background-color: #fffbe6;
+      border: 2px solid #8b4513;
+      padding: 15px;
+      text-align: center;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    #preview-image-large {
+      height: 280px;
+      width: auto;
+      max-width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      margin: 10px 0;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-btn {
+      background: #333;
+      color: #fff;
+      padding: 6px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: var(--chocolate);
+      color: var(--light-gold);
+      margin-top: 60px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 968px) {
+      .navbar {
+        padding: 15px 20px;
+      }
+
+      .logo-text {
+        font-size: 24px;
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+
+      .container {
+        grid-template-columns: 1fr;
+        padding: 0 15px;
+      }
+
+      .header-info h2 {
+        font-size: 28px;
+      }
+
+      .upload-box {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo-container">
+      <img src="/ModasouLogo.png" class="logo-img" alt="ModaSou Logo">
+      <div class="logo-text">MODASOU</div>
+    </a>
+    <div class="nav-links">
+      <a href="/index.html" class="nav-link">Home</a>
+      <div class="nav-account" onclick="checkLoginStatus()">
+        <i class="fas fa-user user-icon"></i>
+        <span id="accountText">Hello, Sign in</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="header-info">
+    <h2>Design & Stitch</h2>
+    <h3>Material is ready, design is needed.</h3>
+    <p>Choose a sample design below, upload your own, or search online.</p>
+  </div>
+
+  <div class="container">
+    <div class="upload-box">
+      <h2>1. Fabric Details</h2>
+      
+      <div class="form-section">
+        <button class="upload-btn" onclick="document.getElementById('fabricVideoInput').click()">
+          <i class="fas fa-video"></i> Upload Fabric Video
+        </button>
+        <input type="file" id="fabricVideoInput" accept="video/*" onchange="handlePreview(this, 'videoPreview')">
+        <div class="video-preview">
+          <video id="videoPreview" controls></video>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p>Measurements of fabric (Meters / Cm)</p>
+        <div class="row">
+          <label>Top fabric:</label>
+          <input type="number" id="topMeter" step="0.01" placeholder="Meters">
+          <input type="number" id="topCm" placeholder="Cm">
+        </div>
+        <div class="row">
+          <label>Bottom fabric:</label>
+          <input type="number" id="bottomMeter" step="0.01" placeholder="Meters">
+          <input type="number" id="bottomCm" placeholder="Cm">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p>Lining Preference</p>
+        <div class="inline-options">
+          <label class="inline-card">
+            <input type="radio" name="lining" value="With Lining" checked>
+            With Lining
+          </label>
+          <label class="inline-card">
+            <input type="radio" name="lining" value="Without Lining">
+            Without Lining
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p>Note for Designer</p>
+        <textarea id="designerNote" placeholder="Any special instructions for the designer..."></textarea>
+      </div>
+
+      <button class="final-submit" onclick="saveFabricData()">
+        SAVE FABRIC DETAILS
+      </button>
+    </div>
+
+    <div class="upload-box">
+      <h2>2. Choose Design</h2>
+      
+      <div class="form-section">
+        <input type="file" id="designUpload" accept="image/*" hidden onchange="handlePreview(this, 'designPreview')">
+        <div class="image-preview"><img id="designPreview"></div>
+
+        <div class="sample-section-wrapper">
+          <h3 style="margin-top:0;">From Our Designers</h3>
+          
+          <div id="sample-images-container">
+            <!-- Javascript loads images here -->
+          </div>
+
+          <div id="preview-overlay">
+            <div class="back-btn" onclick="closePreview()">⬅ Back to Designs</div>
+            <h4 id="preview-designer-name" style="margin:5px 0;"></h4>
+            <img id="preview-image-large" src="" alt="Selected Design">
+            <p style="color:green; font-weight:bold; margin-top:5px;">✓ Design Selected</p>
+            <p style="font-size:12px; color:#666;">(Scroll down and click Save Design)</p>
+          </div>
+        </div>
+
+        <button class="final-submit" onclick="saveDesignData()">
+          SAVE DESIGN SELECTION
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="google-card">
+    <h2>3. Search Design Online</h2>
+    <button class="google-btn" onclick="window.open('https://www.google.com/search?tbm=isch&q=latest+dress+designs', '_blank')">
+      <i class="fa-solid fa-magnifying-glass"></i> Search on Google Images
+    </button>
+    <ul>
+      <li>Go to Google Images</li>
+      <li>Click on an image</li>
+      <li>Right-click on the LARGE image (on the right side)</li>
+      <li>Select "Copy image address" ← Important!</li>
+      <li>Paste below</li>
+    </ul>
+    <input type="text" id="googleUrl" placeholder="Paste image link here...">
+    <button class="google-btn" style="background: linear-gradient(135deg, var(--gold) 0%, #c9a227 100%); color: var(--chocolate);" onclick="previewGoogleImage()">
+      Preview Image
+    </button>
+    <img id="urlPreview">
+    <br>
+    <button class="final-submit" style="width:auto; padding: 15px 40px; margin-top: 20px;" onclick="saveGoogleDesign()">
+      USE THIS IMAGE
+    </button>
+  </div>
+
+  <div class="nav-buttons">
+    <a href="javascript:void(0)" id="measurementBtn" class="nav-btn">Add your measurements</a>
+    <a href="/new-flow/pickup-deep.html" class="nav-btn">Send your measurement cloth</a>
+  </div>
+
+  <footer>
+    <p>© 2026 MODASOU - LUXURY, CUSTOMIZED</p>
+  </footer>
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // Initialize Supabase
+    const supabaseClient = window.supabase.createClient(
+      'https://gztneesmxwfhdmhqikel.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA'
+    );
+
+    let sessionId = localStorage.getItem("modasou_session_new") || "sess_" + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem("modasou_session_new", sessionId);
+    console.log("Session ID:", sessionId);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const serviceType = urlParams.get('service');
+    console.log("🎯 Service Type:", serviceType);
+
+    function checkLoginStatus() {
+      const userEmail = localStorage.getItem('modasou_user_email_new');
+      if (userEmail) {
+        window.location.href = 'dashboard-new.html';
+      } else {
+        window.location.href = 'login-new.html';
+      }
+    }
+
+    function setupSync(mId, cId) {
+      const m = document.getElementById(mId), c = document.getElementById(cId);
+      m.oninput = () => c.value = m.value ? Math.round(m.value * 100) : '';
+      c.oninput = () => m.value = c.value ? (c.value / 100).toFixed(2) : '';
+    }
+
+    function handlePreview(input, pId) {
+      const file = input.files[0], el = document.getElementById(pId);
+      if (file) {
+        el.src = URL.createObjectURL(file);
+        el.style.display = 'block';
+        if (el.tagName === 'VIDEO') el.load();
+      }
+    }
+
+    function previewGoogleImage() {
+      const url = document.getElementById('googleUrl').value.trim();
+      const img = document.getElementById('urlPreview');
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+      }
+    }
+
+    function saveFabricData() {
+      const videoFile = document.getElementById('fabricVideoInput').files[0];
+      if (!videoFile) {
+        alert("Please upload a fabric video!");
+        return;
+      }
+
+      const fabricData = {
+        videoFile: videoFile.name,
+        videoUrl: document.getElementById('videoPreview').src,
+        topMeter: document.getElementById('topMeter').value,
+        topCm: document.getElementById('topCm').value,
+        bottomMeter: document.getElementById('bottomMeter').value,
+        bottomCm: document.getElementById('bottomCm').value,
+        lining: document.querySelector('input[name="lining"]:checked').value,
+        designerNote: document.getElementById('designerNote').value
+      };
+
+      localStorage.setItem('modasou_fabric_data_new', JSON.stringify(fabricData));
+      alert("✅ Fabric details saved!");
+      console.log("Fabric data saved:", fabricData);
+    }
+
+    function saveDesignData() {
+      const designFile = document.getElementById('designUpload').files[0];
+      const sampleImg = document.querySelector('#sample-images-container img.selected');
+
+      if (!designFile && !sampleImg) {
+        alert("Please upload a design or select from samples!");
+        return;
+      }
+
+      let designData = {};
+
+      if (designFile) {
+        designData = {
+          designFile: designFile.name,
+          designUrl: document.getElementById('designPreview').src,
+          source: 'upload'
+        };
+      } else if (sampleImg) {
+        designData = {
+          designUrl: sampleImg.src,
+          designerName: sampleImg.getAttribute('data-designer'),
+          source: 'sample'
+        };
+      }
+
+      localStorage.setItem('modasou_design_data_new', JSON.stringify(designData));
+      alert("✅ Design selection saved!");
+      console.log("Design data saved:", designData);
+
+      //setTimeout(() => {
+       // window.location.href = 'pickup-details-new.html';
+     // }, 500); 
+    }
+
+    function saveGoogleDesign() {
+      const url = document.getElementById('googleUrl').value.trim();
+      if (!url) {
+        alert("Please paste an image link first!");
+        return;
+      }
+
+      const googleData = {
+        googleImageUrl: url
+      };
+
+      localStorage.setItem('modasou_google_data_new', JSON.stringify(googleData));
+      alert("✅ Online design saved!");
+      console.log("Google data saved:", googleData);
+
+      //setTimeout(() => {
+       // window.location.href = 'pickup-details-new.html';
+     // }, 500);
+    }
+
+    async function loadSampleImages() {
+      console.log('🔍 Loading sample images for:', serviceType);
+
+      if (!serviceType) {
+        console.log('⚠️ No service type in URL');
+        return;
+      }
+
+      const container = document.getElementById('sample-images-container');
+      if (!container) {
+        console.log('⚠️ Container not found');
+        return;
+      }
+
+      const existingBtns = document.querySelectorAll('#see-more-btn');
+      existingBtns.forEach(btn => btn.remove());
+
+      try {
+        console.log('📡 Fetching from design_samples...');
+
+        const { data, error } = await supabaseClient
+          .from('design_samples')
+          .select('*')
+          .eq('category', serviceType);
+
+        if (error) {
+          console.error('❌ Error:', error);
+          container.innerHTML = `<p style="color:red; padding:10px;">Database error: ${error.message}</p>`;
+          return;
+        }
+
+        console.log(`✅ Found ${data.length} designs`);
+
+        container.innerHTML = '';
+
+        if (data.length === 0) {
+          container.innerHTML = `<p style="padding:10px; color:#666;">No designs found for "${serviceType}"</p>`;
+          return;
+        }
+
+        data.forEach(design => {
+          const card = document.createElement('div');
+          card.className = 'design-card';
+
+          const img = document.createElement('img');
+          img.src = design.image_url;
+          img.setAttribute('data-designer', design.designer_name);
+
+          img.onclick = function () {
+            container.querySelectorAll('img').forEach(el => el.classList.remove('selected'));
+            img.classList.add('selected');
+
+            container.style.setProperty('display', 'none', 'important');
+
+            const btn = document.getElementById('see-more-btn');
+            if (btn) btn.style.display = 'none';
+
+            const overlay = document.getElementById('preview-overlay');
+            document.getElementById('preview-image-large').src = design.image_url;
+            document.getElementById('preview-designer-name').innerText = design.designer_name;
+            overlay.style.display = 'block';
+          };
+
+          const name = document.createElement('p');
+          name.innerText = design.designer_name;
+
+          card.appendChild(img);
+          card.appendChild(name);
+          container.appendChild(card);
+        });
+
+        if (data.length > 3) {
+          const seeMoreBtn = document.createElement('div');
+          seeMoreBtn.id = 'see-more-btn';
+          seeMoreBtn.innerText = `See All ${data.length} Designs ▼`;
+
+          seeMoreBtn.onclick = function () {
+            container.classList.add('expanded');
+            seeMoreBtn.style.display = 'none';
+          };
+
+          container.parentNode.insertBefore(seeMoreBtn, container.nextSibling);
+        }
+
+      } catch (error) {
+        console.error('❌ Catch error:', error);
+        container.innerHTML = `<p style="color:red; padding:10px;">Error: ${error.message}</p>`;
+      }
+    }
+
+    function closePreview() {
+      document.getElementById('preview-overlay').style.display = 'none';
+      document.getElementById('sample-images-container').style.display = 'grid';
+      const btn = document.getElementById('see-more-btn');
+      if (btn) btn.style.display = 'block';
+    }
+
+    window.onload = function () {
+      console.log('🚀 Page loaded');
+
+      const userEmail = localStorage.getItem('modasou_user_email_new');
+      const userName = localStorage.getItem('modasou_user_name_new');
+      if (userEmail) {
+        const name = userName || userEmail.split('@')[0];
+        document.getElementById('accountText').textContent = `Hello, ${name}`;
+      }
+
+      setupSync('topMeter', 'topCm');
+      setupSync('bottomMeter', 'bottomCm');
+
+      loadSampleImages();
+    };
+    
+
+
+    
+  document.getElementById("measurementBtn").onclick = () => {
+    const s = new URLSearchParams(window.location.search).get("service");
+    if(!s) return alert("Select service first");
+    const routes = { blouse: "/service pages/measurement-blouse.html", dress: "/service pages/measurement-dress.html", 
+    top: "/service pages/measurement-Tops.html", kurta: "/service pages/measurement-kurta.html",
+     skirt: "/service pages/measurement-skirt.html", lehenga: "/service pages/measurement-lehenga.html", 
+     pant: "/service pages/measurement-pants.html" };
+    window.location.href = routes[s] || alert("Route not found");
+  };
+   // document.getElementById("measurementBtn").onclick = () => {
+      //if (!serviceType) return alert("Please select a service first");
+
+     // const routes = {
+       // blouse: "measurement-blouse.html",
+       // dress: "measurement-dress.html",
+        //top: "measurement-Tops.html",
+        //kurta: "measurement-kurta.html",
+        //skirt: "measurement-skirt.html",
+        //lehenga: "measurement-lehenga.html",
+        //pant: "measurement-pants.html"
+      //};
+
+      //window.location.href = routes[serviceType] || alert("Route not found for " + serviceType);
+   // };
+  </script>
+
+</body>
+</html>

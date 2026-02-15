@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Track Order - Modasou</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="/main-style.css">
     <style>
         * {
             margin: 0;
@@ -15,23 +16,6 @@
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background-color: #faf8f3;
-        }
-
-        .navbar {
-            background-color: #5d4037;
-            padding: 15px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .navbar-logo {
-            color: #d4af37;
-            font-size: 28px;
-            font-weight: 700;
-            text-decoration: none;
-            font-family: 'Cinzel', serif;
         }
 
         .back-btn {
@@ -365,10 +349,16 @@
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <a href="index.html" class="navbar-logo">MODASOU</a>
-        <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
-    </nav>
+<header class="navbar">
+  <div class="logo-container">
+    <img src="/ModasouLogo.png" class="logo-img" alt="Logo">
+    <h1 class="logo-text">MODASOU</h1>
+  </div>
+  <nav class="menu-item"><a href="/index.html">Home</a></nav>
+  <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+</header>
+    
+        
 
     <div class="container">
         <div class="tracking-card">
@@ -428,9 +418,13 @@
                 <h3 class="help-title">Need Help?</h3>
                 <p class="help-text">If you have any questions about your order, our customer service team is here to help.</p>
                 <button class="contact-btn" onclick="contactSupport()">Contact Support</button>
+                <a href="submit-review.html?orderId=MODASOU_1234" class="review-btn">
+    ⭐ Rate Your Experience
+</a>
             </div>
         </div>
     </div>
+    
 
     <script>
         const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
