@@ -77,13 +77,13 @@
        <div class="sub-item has-submenu">
       <a href="#">Design And Stitch</a>
        <div class="sub-dropdown">
-        <a href="/service pages/2page.html?service=blouse"> Blouse</a>
-         <a href="/service pages/2page.html?service=dress"> Dress, Maxi</a>
-          <a href="/service pages/2page.html?service=top"> Tops</a>
-           <a href="/service pages/2page.html?service=kurta"> Kurta</a>
-            <a href="/service pages/2page.html?service=skirt">Skirts</a>
-             <a href="/service pages/2page.html?service=pant"> Pants/Trousers</a>
-       <a href="/service pages/2page.html?service=lehenga">Lehenga</a>
+        <a href="/new-flow/fabric-upload-new.html?service=blouse"> Blouse</a>
+         <a href="/new-flow/fabric-upload-new.html?service=dress"> Dress, Maxi</a>
+          <a href="/new-flow/fabric-upload-new.html?service=top"> Tops</a>
+           <a href="/new-flow/fabric-upload-new.html?service=kurta"> Kurta</a>
+            <a href="/new-flow/fabric-upload-new.html?service=skirt">Skirts</a>
+             <a href="/new-flow/fabric-upload-new.html?service=pant"> Pants/Trousers</a>
+       <a href="/new-flow/fabric-upload-new.html?service=lehenga">Lehenga</a>
         </div>
         </div>
          <div class="sub-item has-submenu">
@@ -108,12 +108,16 @@
 
     <div class="menu-item">
       <a href="/cart.html">Cart</a></div>
+
+
     <!--<div class="dropdown">
       
       <a href="#"></a>
       <a href="#"></a>
     </div>-->
-
+    <div class="menu-item">
+      <a href="testimonial.html">Testimonials</a>
+    </div>
 
 
   
@@ -234,7 +238,7 @@
             </div>
         </div>
     </div>
-</div></nav></header>
+</div></nav>
 
 <!-- JavaScript for Account Dropdown -->
 <script>
@@ -356,7 +360,7 @@ if (window.location.pathname.includes('login.html') || window.location.pathname.
 }
 </script>
 
-
+</header><body>
 
 
 
@@ -500,327 +504,28 @@ Made-to-measure outfits created for your body and your workday — not standard 
     <a href="/designersprofile/PRAKRITI-MISHRA.HTML" class="category-card">
       <img src="/dp picture of designer/PRAKRITI.jpeg" alt="Prakriti Mishra">
       <span>Prakriti Mishra</span>
-  </div>
+    </a></div>
 </section>
-<section>
-    <!-- Stats Bar -->
-    <div class="testimonials-stats">
-      <div class="stat-item">
-        <div class="stat-number">500+</div>
-        <div class="stat-label">Happy Customers</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">1000+</div>
-        <div class="stat-label">Orders Completed</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">4.9/5</div>
-        <div class="stat-label">Average Rating</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">98%</div>
-        <div class="stat-label">Customer Satisfaction</div>
-      </div>
-    </div>
-    
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Modasou Testimonials</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
-<style>
-:root{
-  --gold:#D4AF37;
-  --dark:#2B1400;
-  --brown:#3A1C00;
-  --cream:#F4DE8A;
-}
-
-body{
-  margin:0;
-  font-family:'Poppins',sans-serif;
-  background:linear-gradient(#FFF4C2,#EBD27A);
-}
-
-/* TITLE */
-.testimonial-title{
-  text-align:center;
-  padding:60px 20px 30px;
-}
-
-.testimonial-title h1{
-  font-family:'Playfair Display',serif;
-  font-size:42px;
-  color:var(--dark);
-  letter-spacing:2px;
-}
-
-.testimonial-title p{
-  color:#7A5A00;
-  font-size:14px;
-}
-
-/* RATING BOX */
-.rating-box{
-  max-width:1100px;
-  margin:30px auto;
-  background:linear-gradient(145deg,#3A1C00,#1E0C00);
-  color:#fff;
-  border-radius:30px;
-  padding:40px;
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr;
-  gap:30px;
-  box-shadow:0 30px 80px rgba(0,0,0,.4);
-}
-
-.rating-left h2{
-  font-size:72px;
-  color:var(--gold);
-  font-family:'Playfair Display',serif;
-}
-
-.rating-stars{
-  color:var(--gold);
-  font-size:20px;
-}
-
-.rating-left p{
-  font-size:13px;
-  color:#E7C97A;
-}
-
-.rating-bars div{
-  display:flex;
-  align-items:center;
-  margin-bottom:10px;
-  font-size:13px;
-}
-
-.bar{
-  flex:1;
-  height:6px;
-  background:#5A3A10;
-  border-radius:10px;
-  margin:0 10px;
-}
-
-.bar span{
-  display:block;
-  height:100%;
-  background:var(--gold);
-  border-radius:10px;
-}
-
-.write-review{
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-}
-
-.write-review button{
-  background:var(--gold);
-  color:#2B1400;
-  border:none;
-  padding:14px 30px;
-  border-radius:30px;
-  font-weight:600;
-  cursor:pointer;
-}
-
-/* REVIEWS GRID */
-.review-grid{
-  max-width:1100px;
-  margin:60px auto;
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:30px;
-  padding:0 20px;
-}
-
-.review-card{
-  background:linear-gradient(160deg,#3A1C00,#1F0D00);
-  border-radius:20px;
-  padding:25px;
-  color:#F6E6A8;
-  box-shadow:0 15px 40px rgba(0,0,0,.35);
-}
-
-.review-header{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-bottom:10px;
-}
-
-.avatar{
-  width:40px;
-  height:40px;
-  background:var(--gold);
-  color:#2B1400;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:700;
-}
-
-.review-name{
-  font-weight:600;
-}
-
-.review-stars-small{
-  color:var(--gold);
-  font-size:14px;
-}
-
-.review-outfit{
-  margin-top:10px;
-  font-weight:600;
-  color:var(--gold);
-}
-
-.review-text{
-  font-size:14px;
-  margin-top:10px;
-  line-height:1.6;
-}
-
-.verified{
-  margin-top:15px;
-  font-size:12px;
-  color:#E7C97A;
-}
-</style>
-</head>
-
-<body>
-
-<div class="testimonial-title">
-  <h1>TESTIMONIALS</h1>
-  <p>See what our community has to say about the Modasou experience.<br>
-     Real stories, real shades, real beauty.</p>
-</div>
-
-<!-- RATING SUMMARY -->
-<div class="rating-box">
-  <div class="rating-left">
-    <h2 id="avgRating">4.8</h2>
-    <div class="rating-stars">★★★★★</div>
-    <p id="totalReviews">Based on 0 reviews</p>
-  </div>
-
-  <div class="rating-bars" id="ratingBars"></div>
-
-  <div class="write-review">
-    <p>Loved your purchase?</p>
-    <button onclick="alert('Scroll down to submit review')">WRITE A REVIEW</button>
-  </div>
-</div>
-
-<!-- REVIEWS -->
-<div class="review-grid" id="reviews"></div>
-
-<script>
-const SUPABASE_URL = "https://gztneesmxwfhdmhqikel.supabase.co";
-const SUPABASE_KEY = "YOUR_ANON_KEY_HERE";
-
-async function loadReviews(){
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/testimonials?status=eq.approved&order=created_at.desc`,
-    { headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`} }
-  );
-
-  const data = await res.json();
-  document.getElementById("totalReviews").innerText =
-    `Based on ${data.length} reviews`;
-
-  let avg = (data.reduce((s,r)=>s+r.rating,0)/data.length).toFixed(1);
-  document.getElementById("avgRating").innerText = avg;
-
-  const bars = [5,4,3,2,1].map(s=>{
-    let c = data.filter(r=>r.rating===s).length;
-    let p = data.length ? (c/data.length*100) : 0;
-    return `
-      <div>${s}★
-        <div class="bar"><span style="width:${p}%"></span></div>
-        ${c}
-      </div>`;
-  }).join("");
-  document.getElementById("ratingBars").innerHTML = bars;
-
-  document.getElementById("reviews").innerHTML = data.map(r=>`
-    <div class="review-card">
-      <div class="review-header">
-        <div class="avatar">${r.customer_name[0]}</div>
-        <div>
-          <div class="review-name">${r.customer_name}</div>
-          <div class="review-stars-small">${"★".repeat(r.rating)}</div>
-        </div>
-      </div>
-
-      <div class="review-outfit">${r.outfit_type}</div>
-      <div class="review-text">${r.review_text}</div>
-      <div class="verified">✔ VERIFIED BUYER</div>
-    </div>
-  `).join("");
-}
-
-loadReviews();
-</script>
-
-
-
-</section>
-
-
-
-<!-- PRODUCT GRID -->
-
-  <section style="width:100%; padding:40px 0;">
-  <iframe 
-    src="https://submit-functionality--saadiyaqureshi7.replit.app"
-    width="100%"
-    height="900"
-    style="border:none;">
-  </iframe>
-
-
-  <!--<h2>Testimonials</h2>
-  <div class="product-grid">
-    <div class="product-card">
-
-      <div class="product-img">     <h3>coming soon</h3> </div>
-      <h3></h3>
-    
-    </div>
-    </div>-->
-  
-</section>
-<section> class="contact-section">
-  <h2>Contact Us</h2>
-  <p>Have questions or want to learn more about our services? Reach out to us!</p>
-  <a href="/contact.html" class="cta">Get in Touch →</a>
-
-</section>
-
-<!-- CONTACT -->
 <br>
+<section class="contact">
+  <h2>Contact Us</h2>
+  <a href="/contact.html">Get in Touch</a>
+</section>
 <!-- FOOTER -->
 <footer>
   
   <div class="footer-links">
-    <a href="reviews-display.html">Customer Reviews</a>
-<a href="submit-review.html">Write a Review</a>
+    
     <a href="/refund-policy.html" class="footer-link">REFUND POLICY</a>
     <!-- You can add more links here -->
   </div>
   
   <p id="p">© 2025 MODASOU - LUXURY, CUSTOMIZED</p>
 
-</footer>
+  </footer>
+
+
+
 <script>
 let currentSlide = 0;
 const totalSlides = 5; // Still 5 unique slides
@@ -1049,8 +754,7 @@ document.addEventListener('DOMContentLoaded', function() {
  
 
 
-<!-- Remove the old script and add this before closing </body> -->
-
+<!-- Remove the old script and add this before closing -->
 
 
 </body>
