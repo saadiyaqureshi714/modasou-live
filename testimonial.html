@@ -22,7 +22,6 @@
             color: #331300;
         }
 
-        /* NAVBAR - KEEP ORIGINAL */
         .navbar {
             width: 100%; 
             display: flex; 
@@ -49,7 +48,6 @@
             border: 1px solid #bb9457; 
             border-radius: 50%; 
             object-fit: cover;
-            
             padding: 5px;
         }
         
@@ -82,30 +80,13 @@
         .nav-links a:hover {
             color: #d4af37;
         }
-        
-        .nav-links a.active {
-            color: #d4af37;
-            font-weight: 600;
-        }
-        
-        .nav-links a.active::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background-color: #d4af37;
-        }
 
-        /* CONTAINER */
         .container {
             max-width: 1200px;
             margin: 0 auto;
             padding: 30px 20px;
         }
 
-        /* PAGE HEADER */
         .page-header {
             text-align: center;
             margin-bottom: 40px;
@@ -127,7 +108,6 @@
             font-size: 1.1rem;
         }
 
-        /* RATING SUMMARY */
         .rating-summary {
             background: white;
             padding: 30px;
@@ -209,7 +189,6 @@
             font-weight: 500;
         }
 
-        /* CONTROLS */
         .controls-bar {
             display: flex;
             justify-content: space-between;
@@ -263,7 +242,6 @@
             font-size: 0.9rem;
         }
 
-        /* WRITE REVIEW BUTTON */
         .write-review-card {
             background: linear-gradient(135deg, #8B5A2B, #B8860B);
             padding: 25px 30px;
@@ -306,7 +284,6 @@
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
         }
 
-        /* REVIEW FORM */
         .review-form-section {
             display: none;
             background: white;
@@ -322,14 +299,8 @@
         }
 
         @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .form-title {
@@ -469,9 +440,6 @@
             height: 28px;
             border-radius: 50%;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
 
         .form-actions {
@@ -498,6 +466,11 @@
             box-shadow: 0 5px 20px rgba(139, 90, 43, 0.3);
         }
 
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .btn-cancel {
             flex: 1;
             background: transparent;
@@ -515,7 +488,6 @@
             background: #fdf6e3;
         }
 
-        /* REVIEWS LIST */
         .reviews-list {
             display: flex;
             flex-direction: column;
@@ -663,7 +635,6 @@
             background: #fdf6e3;
         }
 
-        /* MODAL */
         .modal {
             display: none;
             position: fixed;
@@ -721,7 +692,6 @@
             font-size: 1rem;
         }
 
-        /* FOOTER */
         footer {
             background: #331300;
             color: #f5e6b8;
@@ -731,111 +701,49 @@
             text-align: center;
         }
 
-        .footer-logo {
-            font-family: 'Cinzel', serif;
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 15px;
-            background:linear-gradient(90deg, #f5e6b8, #d4af37, #b8962e); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent;
-        }
-
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-            margin: 20px 0;
-        }
-
-        .footer-links a {
-            color: #f5e6b8;
-            text-decoration: none;
-            transition: color 0.3s;
-        }
-
-        .footer-links a:hover {
-            color: #d4af37;
-        }
-
         .copyright {
-            margin-top: 20px;
             color: rgba(245, 230, 184, 0.7);
             font-size: 0.9rem;
-            border-top: 1px solid rgba(212, 175, 55, 0.3);
-            padding-top: 20px;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .navbar {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .nav-links {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .summary-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .controls-bar {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .write-review-card {
-                flex-direction: column;
-                gap: 15px;
-            }
+            .navbar { flex-direction: column; gap: 15px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .controls-bar { flex-direction: column; align-items: stretch; }
+            .write-review-card { flex-direction: column; gap: 15px; }
         }
     </style>
 </head>
 <body>
-    <!-- NAVIGATION -->
     <nav class="navbar">
         <div class="logo-container">
             <img src="/ModasouLogo.png" alt="ModaSou Logo" class="logo-img">
             <div class="logo-text">ModaSou</div>
         </div>
         <div class="nav-links">
-            <a href="/">Home</a>
-            
+            <a href="/index.html">Home</a>
         </div>
     </nav>
 
     <div class="container">
-        <!-- PAGE HEADER -->
         <div class="page-header">
             <h1 class="page-title">Customer Reviews</h1>
             <p class="page-subtitle">Read what our customers say about their ModaSou experience</p>
         </div>
 
-        <!-- RATING SUMMARY -->
         <div class="rating-summary">
             <div class="summary-grid">
                 <div class="overall-score">
-                    <div class="score-number" id="avgScore">4.8</div>
-                    <div class="score-stars" id="scoreStars">
-                        ★★★★★
-                    </div>
+                    <div class="score-number" id="avgScore">5.0</div>
+                    <div class="score-stars" id="scoreStars">★★★★★</div>
                     <div class="score-text" id="scoreText">Based on 0 reviews</div>
                 </div>
-                <div class="bars-container" id="ratingBars">
-                    <!-- Rating bars will be inserted here -->
-                </div>
+                <div class="bars-container" id="ratingBars"></div>
             </div>
         </div>
 
-        <!-- CONTROLS -->
         <div class="controls-bar">
             <div class="filters">
                 <button class="filter-chip active" data-filter="all">All Reviews</button>
@@ -850,19 +758,16 @@
             </select>
         </div>
 
-        <!-- WRITE REVIEW CARD -->
         <div class="write-review-card">
             <div class="write-review-text">
                 <h3>Share Your Experience</h3>
                 <p>Help others make informed decisions</p>
             </div>
             <button class="write-btn" id="writeReviewBtn">
-                <i class="fas fa-pen"></i>
-                Write a Review
+                <i class="fas fa-pen"></i> Write a Review
             </button>
         </div>
 
-        <!-- REVIEW FORM -->
         <div class="review-form-section" id="reviewFormSection">
             <h2 class="form-title">Write Your Review</h2>
             <form id="reviewForm">
@@ -893,7 +798,7 @@
                     </div>
                     <div class="form-field full">
                         <label class="field-label">Your Rating *</label>
-                        <div class="star-rating" id="starRating">
+                        <div class="star-rating">
                             <input type="radio" name="rating" value="5" id="s5">
                             <label for="s5">★</label>
                             <input type="radio" name="rating" value="4" id="s4">
@@ -926,7 +831,7 @@
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn-submit">
+                    <button type="submit" class="btn-submit" id="submitBtn">
                         <i class="fas fa-paper-plane"></i> Submit Review
                     </button>
                     <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
@@ -934,134 +839,77 @@
             </form>
         </div>
 
-        <!-- REVIEWS LIST -->
-        <div class="reviews-list" id="reviewsList">
-            <!-- Reviews will be inserted here -->
-        </div>
+        <div class="reviews-list" id="reviewsList"></div>
     </div>
 
-    <!-- SUCCESS MODAL -->
     <div class="modal" id="successModal">
         <div class="modal-box">
             <div class="modal-icon"><i class="fas fa-check-circle"></i></div>
             <h3 class="modal-title">Thank You!</h3>
-            <p class="modal-text">Your review has been submitted successfully. It will appear shortly after verification.</p>
+            <p class="modal-text">Your review has been submitted successfully!</p>
             <button class="modal-btn" id="closeModalBtn">Continue</button>
         </div>
     </div>
 
-    <!-- FOOTER -->
-    <footer  class="copyright">
-            &copy; 2026 ModaSou. All rights reserved.
-        
+    <footer>
+        <div class="copyright">&copy; 2026 ModaSou. All rights reserved.</div>
     </footer>
-        
 
-
-
-    
-<script>
-        // ADD THESE LINES AT THE TOP
+    <script>
         const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // Sample data (KEEP THIS - don't delete)
-    
-
-
-        // Sample data
-        let reviews = [
-            {
-                id: 1,
-                name: 'Priya Sharma',
-                email: 'priya@example.com',
-                product: 'Customised Blouse',
-                designer: 'Trupti',
-                rating: 5,
-                title: 'Absolutely Perfect Fit!',
-                text: 'I ordered a customised blouse for my sister\'s wedding and I am blown away by the quality and fit. The designer Trupti was very patient with all my requirements. The door-to-door service made it so convenient. Highly recommend ModaSou!',
-              //  photos: ['https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400', 'https://images.unsplash.com/photo-1583391265196-8c47b93d1d05?w=400'],
-                date: '2026-02-10',
-                helpful: 12
-            },
-            {
-                id: 2,
-                name: 'Anjali Desai',
-                email: 'anjali@example.com',
-                product: 'Saree',
-                designer: 'ModaSou Designer',
-                rating: 5,
-                title: 'Beautiful Saree, Excellent Service',
-                text: 'The saree quality is outstanding and the customization options are amazing. The whole process was seamless from measurement to delivery. Will definitely order again!',
-               // photos: ['https://images.unsplash.com/photo-1610030469939-a4e9e4d91d03?w=400'],
-                date: '2026-02-08',
-                helpful: 8
-            },
-            {
-                id: 3,
-                name: 'Meera Patel',
-                email: 'meera@example.com',
-                product: 'Lehenga',
-                designer: 'Anjali',
-                rating: 4,
-                title: 'Great Quality, Minor Delay',
-                text: 'The lehenga is beautiful and well-stitched. There was a small delay in delivery but the quality made up for it. The fabric is premium and the fit is good.',
-               // photos: [],
-                date: '2026-02-05',
-                helpful: 5
-            },
-            {
-                id: 4,
-                name: 'Riya Khanna',
-                email: 'riya@example.com',
-                product: 'Blouse',
-                designer: 'Priya',
-                rating: 5,
-                title: 'Exceeded Expectations!',
-                text: 'I was skeptical about ordering a blouse online but ModaSou proved me wrong. The fitting is perfect, the stitching is neat, and the fabric quality is excellent. Love it!',
-               // photos: ['https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400'],
-                date: '2026-02-01',
-                helpful: 15
-            },
-            {
-                id: 5,
-                name: 'Kavya Reddy',
-                email: 'kavya@example.com',
-                product: 'Kurta',
-                designer: 'Trupti',
-                rating: 4,
-                title: 'Good Experience Overall',
-                text: 'The kurta is comfortable and stylish. The customization process was easy. Only suggestion would be to add more color options. But overall very satisfied!',
-              //  photos: [],
-                date: '2026-01-28',
-                helpful: 3
-            }
-        ];
-
+        let reviews = [];
         let selectedPhotos = [];
         let currentFilter = 'all';
         let currentSort = 'recent';
 
-        // Initialize
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('Page loaded successfully!');
-            updateRatingBars();
-            displayReviews();
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadReviews();
             setupEventListeners();
         });
 
-        // Setup event listeners
+        async function loadReviews() {
+            try {
+                const { data, error } = await supabase
+                    .from('testimonials')
+                    .select('*')
+                    .eq('status', 'approved')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                reviews = (data || []).map(item => ({
+                    id: item.id,
+                    name: item.reviewer_name,
+                    email: item.reviewer_email,
+                    product: item.product_type,
+                    designer: item.designer || 'ModaSou Designer',
+                    rating: item.rating,
+                    title: item.review_title || '',
+                    text: item.review_text,
+                    photos: item.image_url ? [item.image_url] : [],
+                    date: item.created_at ? item.created_at.split('T')[0] : new Date().toISOString().split('T')[0],
+                    helpful: item.helpful_count || 0
+                }));
+
+                updateRatingBars();
+                displayReviews();
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                updateRatingBars();
+                displayReviews();
+            }
+        }
+
         function setupEventListeners() {
-            // Write review button
-            document.getElementById('writeReviewBtn').addEventListener('click', function() {
-                console.log('Write review clicked');
+            document.getElementById('writeReviewBtn').addEventListener('click', () => {
                 document.getElementById('reviewFormSection').classList.add('show');
                 document.getElementById('reviewFormSection').scrollIntoView({ behavior: 'smooth' });
             });
 
-            // Cancel button
-            document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('cancelBtn').addEventListener('click', () => {
                 document.getElementById('reviewFormSection').classList.remove('show');
                 document.getElementById('reviewForm').reset();
                 selectedPhotos = [];
@@ -1069,17 +917,13 @@
                 document.getElementById('photoPreviews').classList.remove('show');
             });
 
-            // Photo upload
-            document.getElementById('uploadArea').addEventListener('click', function() {
+            document.getElementById('uploadArea').addEventListener('click', () => {
                 document.getElementById('photoInput').click();
             });
 
             document.getElementById('photoInput').addEventListener('change', handlePhotoUpload);
-
-            // Form submit
             document.getElementById('reviewForm').addEventListener('submit', handleFormSubmit);
 
-            // Filter buttons
             document.querySelectorAll('.filter-chip').forEach(btn => {
                 btn.addEventListener('click', function() {
                     document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
@@ -1089,19 +933,16 @@
                 });
             });
 
-            // Sort dropdown
             document.getElementById('sortSelect').addEventListener('change', function() {
                 currentSort = this.value;
                 displayReviews();
             });
 
-            // Modal close
-            document.getElementById('closeModalBtn').addEventListener('click', function() {
+            document.getElementById('closeModalBtn').addEventListener('click', () => {
                 document.getElementById('successModal').classList.remove('show');
             });
         }
 
-        // Handle photo upload
         function handlePhotoUpload(e) {
             const files = Array.from(e.target.files);
             const previews = document.getElementById('photoPreviews');
@@ -1130,7 +971,6 @@
             });
         }
 
-        // Remove photo
         window.removePhoto = function(index) {
             selectedPhotos.splice(index, 1);
             const previews = document.getElementById('photoPreviews');
@@ -1140,10 +980,8 @@
             }
         };
 
-      // Handle form submit
         async function handleFormSubmit(e) {
             e.preventDefault();
-            console.log('Form submitted');
             
             const rating = document.querySelector('input[name="rating"]:checked');
             if (!rating) {
@@ -1151,12 +989,15 @@
                 return;
             }
 
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
             try {
-                // Upload photo if exists
                 let imageUrl = null;
                 if (selectedPhotos.length > 0) {
                     const file = selectedPhotos[0];
-                    const fileName = `${Date.now()}.${file.name.split('.').pop()}`;
+                    const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${file.name.split('.').pop()}`;
                     
                     const { error: uploadError } = await supabase.storage
                         .from('testimonial-images')
@@ -1170,8 +1011,7 @@
                     }
                 }
 
-                // Save to Supabase
-                await supabase.from('testimonials').insert([{
+                const { error } = await supabase.from('testimonials').insert([{
                     reviewer_name: document.getElementById('nameField').value,
                     reviewer_email: document.getElementById('emailField').value,
                     product_type: document.getElementById('productField').value,
@@ -1184,72 +1024,33 @@
                     helpful_count: 0
                 }]);
 
-                // Also add to local array for immediate display
-                const photoUrls = selectedPhotos.length > 0 ? [imageUrl].filter(Boolean) : [];
-                const newReview = {
-                    id: Date.now(),
-                    name: document.getElementById('nameField').value,
-                    email: document.getElementById('emailField').value,
-                    product: document.getElementById('productField').value,
-                    designer: document.getElementById('designerField').value || 'ModaSou Designer',
-                    rating: parseInt(rating.value),
-                    title: document.getElementById('titleField').value,
-                    text: document.getElementById('reviewField').value,
-                    photos: photoUrls,
-                    date: new Date().toISOString().split('T')[0],
-                    helpful: 0
-                };
+                if (error) throw error;
 
-                reviews.unshift(newReview);
-                
-                // Reset form
+                document.getElementById('successModal').classList.add('show');
                 document.getElementById('reviewForm').reset();
                 document.getElementById('reviewFormSection').classList.remove('show');
                 selectedPhotos = [];
                 document.getElementById('photoPreviews').innerHTML = '';
                 document.getElementById('photoPreviews').classList.remove('show');
 
-                // Show success modal
-                document.getElementById('successModal').classList.add('show');
-
-                // Update display
-                updateRatingBars();
-                displayReviews();
-
+                await loadReviews();
             } catch (error) {
                 console.error('Error:', error);
-                alert('Submission error. Review shown locally.');
-                
-                // Still show locally even if Supabase fails
-                const newReview = {
-                    id: Date.now(),
-                    name: document.getElementById('nameField').value,
-                    email: document.getElementById('emailField').value,
-                    product: document.getElementById('productField').value,
-                    designer: document.getElementById('designerField').value || 'ModaSou Designer',
-                    rating: parseInt(rating.value),
-                    title: document.getElementById('titleField').value,
-                    text: document.getElementById('reviewField').value,
-                    photos: [],
-                    date: new Date().toISOString().split('T')[0],
-                    helpful: 0
-                };
-                reviews.unshift(newReview);
-                updateRatingBars();
-                displayReviews();
+                alert('Error submitting review. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Review';
             }
         }
 
-        // Update rating bars
         function updateRatingBars() {
             const total = reviews.length;
             const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-            const avg = total > 0 ? (sum / total).toFixed(1) : 0;
+            const avg = total > 0 ? (sum / total).toFixed(1) : 5.0;
 
             document.getElementById('avgScore').textContent = avg;
             document.getElementById('scoreText').textContent = `Based on ${total} reviews`;
 
-            // Calculate distribution
             const dist = [0, 0, 0, 0, 0];
             reviews.forEach(r => {
                 if (r.rating >= 1 && r.rating <= 5) {
@@ -1274,16 +1075,13 @@
             document.getElementById('ratingBars').innerHTML = barsHTML;
         }
 
-        // Display reviews
         function displayReviews() {
             let filtered = [...reviews];
 
-            // Apply filter
             if (currentFilter === 'images') {
                 filtered = filtered.filter(r => r.photos && r.photos.length > 0);
             }
 
-            // Apply sort
             if (currentSort === 'helpful') {
                 filtered.sort((a, b) => b.helpful - a.helpful);
             } else if (currentSort === 'highest') {
@@ -1300,7 +1098,7 @@
                 container.innerHTML = `
                     <div style="text-align: center; padding: 60px 20px; color: #8B5A2B;">
                         <i class="fas fa-comments" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;"></i>
-                        <h3>No Reviews Found</h3>
+                        <h3>No Reviews Yet</h3>
                         <p>Be the first to share your experience!</p>
                     </div>
                 `;
@@ -1352,7 +1150,6 @@
             }).join('');
         }
 
-        // Get initials
         function getInitials(name) {
             const parts = name.split(' ');
             if (parts.length > 1) {
@@ -1360,8 +1157,6 @@
             }
             return name.substring(0, 2).toUpperCase();
         }
-
-        console.log('Script loaded successfully!');
     </script>
 </body>
 </html>
