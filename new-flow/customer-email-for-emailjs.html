@@ -1,0 +1,128 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #fff; border: 2px solid #d4af37; border-radius: 12px; overflow: hidden;">
+
+  <!-- Header -->
+  <div style="background: linear-gradient(135deg, #3b1f0f 0%, #2a140a 100%); padding: 40px 30px; text-align: center;">
+    <h1 style="color: #f6e7b2; margin: 0; font-size: 36px; font-family: 'Cinzel', serif; letter-spacing: 4px;">MODASOU</h1>
+    <p style="color: #d4af37; margin: 8px 0 0 0; font-size: 13px; letter-spacing: 2px;">LUXURY CUSTOM FASHION</p>
+  </div>
+
+  <!-- Success Banner -->
+  <div style="background: linear-gradient(135deg, #d4af37, #b8901f); padding: 24px 30px; text-align: center;">
+    <p style="margin: 0; font-size: 38px;">🎉</p>
+    <h2 style="margin: 8px 0 4px 0; color: white; font-size: 22px;">Order Confirmed!</h2>
+    <p style="margin: 0; color: rgba(255,255,255,0.9); font-size: 14px;">Thank you for choosing MODASOU, {{customer_first_name}}!</p>
+  </div>
+
+  <!-- Order ID Banner -->
+  <div style="background: #3b1f0f; padding: 18px; text-align: center;">
+    <p style="margin: 0; color: #8b5a2b; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Your Order ID</p>
+    <p style="margin: 6px 0 0 0; color: #d4af37; font-size: 22px; font-weight: 700; letter-spacing: 2px; font-family: monospace;">{{new_order_id}}</p>
+    <p style="margin: 6px 0 0 0; color: #f6e7b2; font-size: 11px;">Save this for tracking your order</p>
+  </div>
+
+  <div style="padding: 30px; background: #fffef9;">
+
+    <!-- What Happens Next -->
+    <div style="background: linear-gradient(135deg, #fffef0, #fff8e1); border: 2px solid #e8d87f; border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+      <h3 style="color: #3b1f0f; margin: 0 0 14px 0; font-size: 15px;">📋 What Happens Next</h3>
+      <p style="margin: 0 0 10px 0; color: #5a3a1a; font-size: 14px; line-height: 1.7;">
+        ✅ Our team has been notified and will prepare for your pickup<br>
+        📦 We'll collect your fabric on <strong style="color: #d4af37;">{{new_pickup_date}}</strong> between <strong>{{new_pickup_time}}</strong><br>
+        🧵 Our designers will craft your custom outfit with care<br>
+        💬 Updates will be sent to your WhatsApp: <strong>+91 {{new_customer_phone}}</strong><br>
+        📊 Track your order anytime from your dashboard
+      </p>
+    </div>
+
+    <!-- Pickup Details -->
+    <div style="margin-bottom: 25px;">
+      <h3 style="color: #3b1f0f; border-bottom: 2px solid #d4af37; padding-bottom: 8px; margin-bottom: 15px;">📅 Pickup Details</h3>
+      <table style="width: 100%; border-collapse: collapse; background: #fdf8f0; border-radius: 10px; overflow: hidden;">
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600; width: 40%;">Date</td>
+          <td style="padding: 10px 14px; color: #d4af37; font-weight: 700; font-size: 15px;">{{new_pickup_date}}</td>
+        </tr>
+        <tr style="background: #f5ede0;">
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600;">Time</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 500;">{{new_pickup_time}}</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600;">Address</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 500;">{{new_delivery_address}}, {{new_pincode}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Order Summary -->
+    <div style="margin-bottom: 25px;">
+      <h3 style="color: #3b1f0f; border-bottom: 2px solid #d4af37; padding-bottom: 8px; margin-bottom: 15px;">🪡 Your Order Summary</h3>
+      <table style="width: 100%; border-collapse: collapse; background: #fdf8f0; border-radius: 10px; overflow: hidden;">
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600; width: 40%;">Service</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 700;">{{new_service_type}}</td>
+        </tr>
+        <tr style="background: #f5ede0;">
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600;">Lining</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 500;">{{new_lining_choice}}</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600;">Top Fabric</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 500;">{{new_fabric_top}}</td>
+        </tr>
+        <tr style="background: #f5ede0;">
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600;">Bottom Fabric</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 500;">{{new_fabric_bottom}}</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 600;">Special Note</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-style: italic;">{{new_designer_notes}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Style Customizations -->
+    <div style="margin-bottom: 25px;">
+      <h3 style="color: #3b1f0f; border-bottom: 2px solid #d4af37; padding-bottom: 8px; margin-bottom: 15px;">✂️ Your Style Customizations</h3>
+      <table style="width: 100%; border-collapse: collapse; background: #fff9e6; border: 2px solid #e8d87f; border-radius: 10px; overflow: hidden;">
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 700; width: 40%;">Front Neck</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 600;">{{new_front_neck}}</td>
+        </tr>
+        <tr style="background: #fff3cc;">
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 700;">Back Neck</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 600;">{{new_back_neck}}</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px 14px; color: #8b5a2b; font-weight: 700;">Sleeve</td>
+          <td style="padding: 10px 14px; color: #3b1f0f; font-weight: 600;">{{new_sleeve}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Design Reference -->
+    <div style="margin-bottom: 25px;">
+      <h3 style="color: #3b1f0f; border-bottom: 2px solid #d4af37; padding-bottom: 8px; margin-bottom: 15px;">🎨 Your Design Reference</h3>
+      <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; text-align: center;">
+        {{{new_design_image}}}
+      </div>
+    </div>
+
+    <!-- Contact Box -->
+    <div style="background: #3b1f0f; border-radius: 12px; padding: 20px; text-align: center; margin-top: 10px;">
+      <p style="margin: 0 0 14px 0; color: #f6e7b2; font-size: 13px;">Have questions? We're here for you!</p>
+      <a href="https://wa.me/91{{new_customer_phone}}?text=Hi+MODASOU!+My+order+ID+is+{{new_order_id}}"
+         style="display: inline-block; background: #25d366; color: white; padding: 12px 28px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px;">
+        💬 WhatsApp Us
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div style="background: #f5ede0; padding: 20px; text-align: center;">
+    <p style="margin: 0; font-family: Georgia, serif; font-size: 18px; color: #d4af37; font-weight: 700;">MODASOU</p>
+    <p style="margin: 6px 0 0 0; color: #8b5a2b; font-size: 12px;">Luxury Custom Fashion — Crafted with ❤️ for you</p>
+    <p style="margin: 8px 0 0 0; color: #bbb; font-size: 11px;">You received this because you placed an order with MODASOU.</p>
+  </div>
+
+</div>

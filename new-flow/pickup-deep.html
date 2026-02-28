@@ -4,31 +4,119 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Schedule Pickup - MODASOU</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --chocolate: #3b1f0f;
       --dark-brown: #2a140a;
       --gold: #d4af37;
+      --gold-dark: #b8901f;
       --light-gold: #f6e7b2;
       --cream: #ffe6a7;
+      --success: #28a745;
+      --error: #dc3545;
+      --warning: #e07b00;
+      --info: #17a2b8;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: "Poppins", sans-serif;
+      font-family: 'Poppins', sans-serif;
     }
 
     body {
-      background-color: var(--cream);
+      background: linear-gradient(135deg, #fff8e1 0%, #ffe6a7 100%);
       color: var(--chocolate);
       min-height: 100vh;
     }
 
+    /* Toast Notifications */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      min-width: 280px;
+      max-width: 380px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      animation: toastIn 0.3s ease, toastOut 0.4s ease 3.8s forwards;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--error); }
+    .toast.info { background: var(--info); }
+    .toast.warning { background: var(--warning); }
+
+    .toast-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; }
+      to { opacity: 0; transform: translateX(110%); }
+    }
+
+    /* Loading Overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.88);
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #f0e0c0;
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading-text {
+      font-size: 15px;
+      color: var(--chocolate);
+      font-weight: 500;
+    }
+
+    /* Navbar */
     .navbar {
       width: 100%;
       display: flex;
@@ -50,208 +138,385 @@
     }
 
     .logo-img {
-      width: 60px;
-      height: 60px;
+      width: 55px;
+      height: 55px;
       border: 2px solid var(--gold);
       border-radius: 50%;
+      object-fit: cover;
     }
 
     .logo-text {
       font-family: 'Cinzel', serif;
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 600;
       background: linear-gradient(90deg, var(--light-gold), var(--gold), #b8962e);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .nav-link {
       color: var(--light-gold);
       text-decoration: none;
-      font-size: 16px;
-      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: 0.3s;
     }
 
+    .nav-link:hover {
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .nav-account {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--light-gold);
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .nav-account:hover {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold);
+    }
+
+    /* Order Banner */
+    .order-banner {
+      max-width: 750px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+    }
+
+    .order-id-pill {
+      background: linear-gradient(135deg, #3b1f0f, #6b3a20);
+      border-radius: 14px;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .oi-label {
+      color: #c9a47a;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .oi-value {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      color: var(--gold);
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    .oi-note {
+      color: #c9a47a;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    /* Main Content */
     .page-bg {
-      min-height: calc(100vh - 90px);
-      padding: 40px 20px;
+      min-height: calc(100vh - 86px);
+      padding: 28px 20px 60px;
     }
 
     .form-card {
-      max-width: 800px;
+      max-width: 750px;
       margin: auto;
       background: white;
-      padding: 40px;
+      padding: 44px;
       border-radius: 20px;
-      border: 2px solid var(--gold);
-      box-shadow: 0 8px 24px rgba(59, 31, 15, 0.1);
+      border: 2px solid #e8d87f;
+      box-shadow: 0 8px 32px rgba(59, 31, 15, 0.12);
     }
 
-    .form-card h2 {
-      color: var(--gold);
-      margin-bottom: 10px;
+    .card-header {
+      margin-bottom: 28px;
+      padding-bottom: 22px;
+      border-bottom: 2px solid #f5f0e8;
+    }
+
+    .card-title {
       font-family: 'Cinzel', serif;
       font-size: 28px;
-    }
-
-    .form-card h3 {
-      color: #5a4a2f;
-      margin-bottom: 30px;
-      font-size: 16px;
-      font-weight: 500;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
       color: var(--chocolate);
-      font-size: 14px;
+      margin-bottom: 6px;
     }
 
-    input, textarea, select {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 10px;
-      border: 2px solid #d7ccc8;
+    .card-subtitle {
       font-size: 15px;
-      background: #fff;
-      transition: all 0.3s;
+      color: #888;
     }
 
-    input:focus, textarea:focus, select:focus {
+    /* Auth Badge */
+    .auth-badge {
+      display: none;
+      background: linear-gradient(135deg, #f0fff0, #e8f5e8);
+      border: 1.5px solid #a8d8a8;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .auth-badge.show {
+      display: flex;
+    }
+
+    .auth-badge-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--chocolate);
+    }
+
+    .auth-badge-left strong {
+      color: var(--success);
+    }
+
+    .signout-btn {
+      background: none;
+      border: 1.5px solid var(--error);
+      color: var(--error);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .signout-btn:hover {
+      background: var(--error);
+      color: white;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--chocolate);
+      margin-bottom: 8px;
+    }
+
+    .req {
+      color: var(--error);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: 0.3s;
+      background: white;
+      color: var(--chocolate);
+    }
+
+    .form-input:focus {
       outline: none;
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
     }
 
-    textarea {
-      resize: none;
-      height: 120px;
+    .form-input.has-error {
+      border-color: var(--error) !important;
+      box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.08);
     }
 
-    .mobile-wrap {
+    textarea.form-input {
+      resize: vertical;
+      min-height: 110px;
+      font-family: inherit;
+    }
+
+    select.form-input {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      appearance: none;
+    }
+
+    .phone-wrap {
       display: flex;
-      border: 2px solid #d7ccc8;
+      border: 1.5px solid #ddd;
       border-radius: 10px;
       overflow: hidden;
-      background: #fff;
-      transition: all 0.3s;
+      background: white;
+      transition: 0.3s;
     }
 
-    .mobile-wrap:focus-within {
+    .phone-wrap:focus-within {
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+    }
+
+    .phone-wrap.has-error {
+      border-color: var(--error) !important;
     }
 
     .country-code {
-      padding: 14px 16px;
+      padding: 13px 16px;
       background: #f5f0e8;
       font-weight: 600;
-      border-right: 2px solid #d7ccc8;
+      font-size: 14px;
+      border-right: 1.5px solid #ddd;
       color: var(--chocolate);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .mobile-wrap input {
-      border: none;
-      flex: 1;
+    .phone-wrap .form-input {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
     }
 
-    button {
-      background: linear-gradient(135deg, var(--gold) 0%, #c9a227 100%);
-      color: var(--chocolate);
-      border: none;
-      padding: 16px 60px;
-      border-radius: 12px;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      transition: all 0.3s;
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
     }
 
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.6);
+    .field-hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
     }
 
-    button:disabled {
-      background: #999;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .auth-modal {
+    .field-error {
+      font-size: 12px;
+      color: var(--error);
+      margin-top: 6px;
       display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.75);
-      z-index: 9999;
       align-items: center;
-      justify-content: center;
+      gap: 5px;
     }
 
-    .auth-modal.show {
+    .field-error.show {
       display: flex;
     }
 
-    .auth-modal-content {
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c9a227, #b8901f);
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 6px 20px rgba(180, 130, 20, 0.4);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #b8901f, #a07818);
+      transform: translateY(-2px);
+    }
+
+    .submit-btn:disabled {
+      background: #ccc;
+      color: #888;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Auth Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
       background: white;
-      border-radius: 16px;
-      padding: 40px;
-      max-width: 450px;
-      width: 90%;
+      border-radius: 20px;
+      padding: 42px;
+      max-width: 470px;
+      width: 100%;
       position: relative;
-      animation: slideIn 0.3s ease-out;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      animation: modalIn 0.3s ease;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
-    @keyframes slideIn {
-      from {
-        transform: translateY(-50px);
-        opacity: 0;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
+    @keyframes modalIn {
+      from { transform: translateY(-40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
 
-    .auth-close {
+    .modal-close {
       position: absolute;
-      top: 15px;
-      right: 20px;
+      top: 14px;
+      right: 18px;
       background: none;
       border: none;
-      font-size: 32px;
+      padding: 4px 8px;
+      font-size: 26px;
       cursor: pointer;
-      color: #666;
-      width: auto;
-      padding: 0;
+      color: #bbb;
       line-height: 1;
+      border-radius: 6px;
+      transition: 0.2s;
+      width: auto;
+      box-shadow: none;
+      font-weight: 300;
     }
 
-    .auth-close:hover {
-      color: var(--gold);
-    }
-
-    .auth-modal h2 {
-      text-align: center;
-      margin-bottom: 30px;
+    .modal-close:hover {
       color: var(--chocolate);
+      background: #f0f0f0;
+    }
+
+    .modal-title {
       font-family: 'Cinzel', serif;
-      font-size: 24px;
-      background: linear-gradient(90deg, var(--chocolate), #8b5a2b);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 22px;
+      color: var(--chocolate);
+      text-align: center;
+      margin-bottom: 24px;
     }
 
     .auth-step {
@@ -262,732 +527,1150 @@
       display: block;
     }
 
-    .email-display {
-      background: var(--cream);
-      border: 2px solid var(--gold);
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 20px;
+    .email-pill {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: #fffdf5;
+      border: 1.5px solid var(--gold);
+      padding: 11px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
     }
 
-    .email-display span {
-      color: var(--chocolate);
-      font-weight: 600;
-    }
-
-    .change-email {
-      color: var(--gold);
-      text-decoration: none;
+    .email-pill-text {
       font-size: 14px;
+      font-weight: 600;
+      color: var(--chocolate);
+    }
+
+    .email-pill-change {
+      font-size: 13px;
+      color: var(--gold);
       cursor: pointer;
       font-weight: 600;
+      background: none;
+      border: none;
+      padding: 0;
+      width: auto;
+      box-shadow: none;
     }
 
-    .change-email:hover {
+    .email-pill-change:hover {
       text-decoration: underline;
-      color: #c9a227;
     }
 
-    .error-message {
-      background: #fee;
-      color: #c00;
-      padding: 12px;
+    .auth-error {
+      background: #fff0f0;
+      border: 1.5px solid #ffcccc;
+      color: var(--error);
+      padding: 11px 14px;
       border-radius: 8px;
-      margin-bottom: 15px;
-      font-size: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
       display: none;
+      line-height: 1.5;
     }
 
-    .error-message.show {
+    .auth-error.show {
       display: block;
     }
 
-    .auth-form .form-group {
+    .auth-group {
       margin-bottom: 16px;
     }
 
-    .auth-form input {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 8px;
-      border: 2px solid #d7ccc8;
+    .auth-label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--chocolate);
+      margin-bottom: 6px;
     }
 
-    .auth-form button {
+    .auth-input {
       width: 100%;
-      margin-top: 10px;
-      padding: 14px;
-      font-size: 16px;
-      background: linear-gradient(135deg, var(--gold) 0%, #c9a227 100%);
+      padding: 12px 15px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+      background: white;
       color: var(--chocolate);
+    }
+
+    .auth-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .auth-input.has-error {
+      border-color: var(--error);
+    }
+
+    select.auth-input {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    .auth-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
       border: none;
       border-radius: 8px;
+      background: linear-gradient(135deg, #c9a227, #b8901f);
+      color: white;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s;
-      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+      transition: 0.3s;
+      box-shadow: 0 4px 14px rgba(180, 130, 20, 0.35);
+      margin-top: 8px;
+      letter-spacing: 0.2px;
     }
 
-    .auth-form button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(212, 175, 55, 0.5);
+    .auth-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #b8901f, #a07818);
+      transform: translateY(-1px);
     }
 
-    .alt-link {
+    .auth-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .auth-alt {
       text-align: center;
-      margin-top: 20px;
-      font-size: 14px;
-      color: #666;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #888;
     }
 
-    .alt-link a {
+    .auth-alt-link {
       color: var(--gold);
-      text-decoration: none;
       cursor: pointer;
       font-weight: 600;
+      background: none;
+      border: none;
+      padding: 0;
+      width: auto;
+      box-shadow: none;
+      font-size: 13px;
     }
 
-    .alt-link a:hover {
+    .auth-alt-link:hover {
       text-decoration: underline;
-      color: #c9a227;
     }
 
-    .password-hint {
-      font-size: 12px;
-      color: #666;
-      margin-top: 5px;
-    }
-
-    .auth-badge {
-      background: rgba(212, 175, 55, 0.1);
-      border-left: 4px solid var(--gold);
-      padding: 12px 16px;
-      margin-bottom: 20px;
+    #hearAboutOther {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
       border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .auth-badge span {
       font-size: 14px;
+      margin-top: 8px;
+      transition: 0.3s;
       color: var(--chocolate);
+      background: white;
     }
 
-    .auth-badge .signout-link {
-      color: var(--gold);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+    #hearAboutOther:focus {
+      outline: none;
+      border-color: var(--gold);
     }
 
-    .auth-badge .signout-link:hover {
-      text-decoration: underline;
-    }
-
+    /* Footer */
     footer {
       text-align: center;
-      padding: 30px;
-      background: #331300;
+      padding: 28px;
+      background: var(--chocolate);
       color: var(--light-gold);
       margin-top: 60px;
+      font-size: 13px;
     }
 
+    /* Responsive Design */
     @media (max-width: 768px) {
-      .navbar {
-        padding: 15px 20px;
-      }
+      .navbar { padding: 12px 18px; }
+      .logo-text { font-size: 22px; }
+      .form-card { padding: 28px 18px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .modal-box { padding: 28px 18px; }
+    }
 
-      .logo-text {
-        font-size: 24px;
-      }
-
-      .form-card {
-        padding: 30px 20px;
-      }
-
-      .auth-modal-content {
-        padding: 30px 20px;
-      }
+    @media (max-width: 480px) {
+      .auth-badge { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .order-id-pill { flex-direction: column; }
+      .oi-note { text-align: left; }
     }
   </style>
 </head>
 <body>
 
-  <header class="navbar">
-    <a href="index.html" class="logo-container">
-      <img src="ModasouLogo.png" class="logo-img" alt="ModaSou Logo">
-      <div class="logo-text">MODASOU</div>
-    </a>
-    <div style="display: flex; gap: 20px; align-items: center;">
-      <a href="index.html" class="nav-link">Home</a>
-      <a href="#" class="nav-link" id="accountLink" onclick="handleAccountClick(event)">
-        <span id="accountText">Hello, Sign in</span>
-      </a>
-    </div>
-  </header>
-
-  <section class="page-bg">
-    <div class="form-card">
-      <h2>Schedule Cloth Pickup</h2>
-      <h3>Service 2: Material Ready, Design Needed</h3>
-
-      <!-- Authentication Status Badge (shows when logged in) -->
-      <div id="authBadge" class="auth-badge" style="display: none;">
-        <span id="authStatus">Signed in as: <strong id="signedInName"></strong> (<span id="signedInEmail"></span>)</span>
-        <a class="signout-link" onclick="signOut()">Sign Out</a>
-      </div>
-
-      <form id="pickupForm">
-        <div class="form-group">
-          <label>Delivery Contact Name</label>
-          <input type="text" id="fullname" placeholder="Who will receive the delivery?" required>
-          <div class="password-hint">This can be you or someone else (gift, family member, etc.)</div>
-        </div>
-
-        <div class="form-group">
-          <label>WhatsApp number for order updates</label>
-          <div class="mobile-wrap">
-            <span class="country-code">+91</span>
-            <input type="tel" id="watsapp_number" placeholder="10 digit number" maxlength="10" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Pickup Date</label>
-          <input type="date" id="pickup_date" required min="2026-02-14">
-        </div>
-
-        <div class="form-group">
-          <label>Pickup Time Slot</label>
-          <select id="pickup_time" required>
-            <option value="">Select Time Slot</option>
-            <option value="9:00 AM - 1:00 PM">9:00 AM – 1:00 PM</option>
-            <option value="1:00 PM - 6:00 PM">1:00 PM – 6:00 PM</option>
-            <option value="6:00 PM - 10:00 PM">6:00 PM – 10:00 PM</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Enter your full address</label>
-          <textarea id="address" placeholder="House no, Area, City" required></textarea>
-        </div>
-
-        <div class="form-group">
-          <label>City pincode</label>
-          <input type="text" id="pincode" placeholder="6-digit Pincode" maxlength="6" required>
-        </div>
-
-        <button type="submit" id="submitBtn">Schedule Cloth Pickup</button>
-      </form>
-    </div>
-  </section>
-
-  <div id="authModal" class="auth-modal">
-    <div class="auth-modal-content">
-      <button class="auth-close" onclick="closeAuthModal()">×</button>
-
-      <!-- STEP 1: Email Input -->
-      <div id="step1" class="auth-step active">
-        <h2>Sign in to Complete Order</h2>
-        <div class="error-message" id="emailError"></div>
-        <form id="emailForm">
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" id="emailInput" required autofocus>
-          </div>
-          <button type="submit">Continue</button>
-        </form>
-        <div class="alt-link" style="text-align: center;">
-New to ModaSou? <a href="#" onclick="event.preventDefault(); testSignup(); return false;">Create account</a></div>
-        <div class="alt-link">
-          By continuing, you agree to ModaSou's <a href="#">Conditions of Use</a> and <a href="#">Privacy Notice</a>.
-        </div>
-      </div>
-
-      <!-- STEP 2a: New User Signup -->
-      <div id="step2New" class="auth-step">
-        <h2>Create your ModaSou account</h2>
-        <div class="email-display">
-          <span id="displayEmail1"></span>
-          <a class="change-email" onclick="backToEmail()">Change</a>
-        </div>
-        <div class="error-message" id="signupError"></div>
-        <form id="signupForm" class="auth-form">
-          
-          <div class="form-group" id="signupEmailGroup" style="display: none;">
-  <label>Email</label>
-  <input type="email" id="signupEmail" required>
+<div id="toast-container"></div>
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p id="loading-text">Processing...</p>
 </div>
-          <div class="form-group">
-            <label>Your name</label>
-            <input type="text" id="signupName" placeholder="First and last name" required>
-          </div>
-          <div class="form-group">
-            <label>Mobile number</label>
-            <div class="mobile-wrap" style="border: 2px solid #d7ccc8; border-radius: 8px;">
-              <span class="country-code" style="padding: 12px; background: #f5f0e8; border-right: 2px solid #d7ccc8;">+91</span>
-              <input type="tel" id="signupPhone" placeholder="10 digit number" maxlength="10" required style="border: none; padding: 12px;">
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Password (at least 6 characters)</label>
-            <input type="password" id="signupPassword" required minlength="6">
-            <div class="password-hint">Passwords must be at least 6 characters.</div>
-          </div>
-          <div class="form-group">
-            <label>Re-enter password</label>
-            <input type="password" id="signupPasswordConfirm" required minlength="6">
-          </div>
-          <button type="submit">Create Account & Place Order</button>
-        </form>
-        <div class="alt-link">
-          Already have an account? <a onclick="backToEmail()">Sign in</a>
-        </div>
-      </div>
 
-      <!-- STEP 2b: Existing User Login -->
-      <div id="step2Existing" class="auth-step">
-        <h2>Welcome back!</h2>
-        <div class="email-display">
-          <span id="displayEmail2"></span>
-          <a class="change-email" onclick="backToEmail()">Change</a>
-        </div>
-        <div class="error-message" id="loginError"></div>
-        <form id="loginForm">
-          <div class="form-group">
-            <label>Enter your password</label>
-            <input type="password" id="loginPassword" required>
-          </div>
-          <button type="submit">Sign In & Place Order</button>
-        </form>
-        <div class="alt-link">
-          New to ModaSou? <a href="#" onclick="event.preventDefault(); testSignup(); return false;">Create account</a>
-        </div>
-      </div>
+<header class="navbar">
+  <a href="/index.html" class="logo-container">
+    <img src="/ModasouLogo.png" class="logo-img" alt="MODASOU" onerror="this.style.display='none'">
+    <div class="logo-text">MODASOU</div>
+  </a>
+  <div class="nav-links">
+    <a href="/index.html" class="nav-link">Home</a>
+    <div class="nav-account" id="navAccount">
+      <span>👤</span>
+      <span id="accountText">Hello, Sign in</span>
     </div>
   </div>
+</header>
 
-  <footer>
-    <p>© 2026 MODASOU - LUXURY, CUSTOMIZED</p>
-  </footer>
+<div class="order-banner" id="orderBanner" style="display:none;">
+  <div class="order-id-pill">
+    <div>
+      <div class="oi-label">📦 Your Order ID</div>
+      <div class="oi-value" id="bannerOrderId">—</div>
+    </div>
+    <div class="oi-note">Screenshot this<br>to track your order</div>
+  </div>
+</div>
 
-  <script>
-    // Global variables
-    let currentUser = null;
-    let currentEmail = '';
-    let isSubmitting = false;
+<section class="page-bg">
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-title">🚚 Schedule Cloth Pickup</div>
+      <div class="card-subtitle">We'll come to you — hand us your fabric, we'll handle the rest</div>
+    </div>
 
-    // User database (simulated - in real app, this would be on server)
-    const userDatabase = {};
+    <div class="auth-badge" id="authBadge">
+      <div class="auth-badge-left">
+        <span>✅</span>
+        <div>Signed in as <strong id="badgeName"></strong> &nbsp;·&nbsp; <span id="badgeEmail" style="color:#777;font-size:13px;"></span></div>
+      </div>
+      <button class="signout-btn" onclick="handleSignOut()">Sign out</button>
+    </div>
 
-    // Check if already logged in[]
-    window.onload = function() {
-      // Load users from localStorage
-      loadUserDatabase();
-      
-      const userEmail = localStorage.getItem('modasou_user_email_new');
-      const userId = localStorage.getItem('modasou_user_id_new');
-      const userName = localStorage.getItem('modasou_user_name_new');
-      const userPhone = localStorage.getItem('modasou_user_phone_new');
+    <form id="pickupForm" novalidate onsubmit="handleFormSubmit(event)">
+      <div class="form-group">
+        <label class="form-label">📛 Contact Name <span class="req">*</span></label>
+        <input type="text" class="form-input" id="contactName" placeholder="Who will hand over the fabric?" autocomplete="name">
+        <div class="field-hint">Can be you, a family member, or helper at home</div>
+        <div class="field-error" id="contactNameErr">⚠ Please enter a contact name (at least 2 characters)</div>
+      </div>
 
-      if (userEmail && userId) {
-        currentUser = {
-          id: userId,
-          email: userEmail,
-          name: userName,
-          phone: userPhone
-        };
-        
-        console.log("✅ User already logged in:", userEmail);
-        updateUIForLoggedInUser();
-      } else {
-        // Not logged in
-        document.getElementById('accountText').textContent = 'Hello, Sign in';
-        document.getElementById('authBadge').style.display = 'none';
-      }
+      <div class="form-group">
+        <label class="form-label">📱 WhatsApp Number <span class="req">*</span></label>
+        <div class="phone-wrap" id="phoneWrap">
+          <span class="country-code">+91</span>
+          <input type="tel" class="form-input" id="whatsappNumber" placeholder="10-digit mobile number" maxlength="10" autocomplete="tel-national" inputmode="numeric">
+        </div>
+        <div class="field-error" id="phoneErr">⚠ Please enter a valid 10-digit number</div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">📅 Pickup Date <span class="req">*</span></label>
+          <input type="date" class="form-input" id="pickupDate" autocomplete="off">
+          <div class="field-error" id="dateErr">⚠ Please select a date (tomorrow or later)</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🕐 Time Slot <span class="req">*</span></label>
+          <select class="form-input" id="pickupTime">
+            <option value="">Select Time Slot</option>
+            <option value="9:00 AM - 1:00 PM">9:00 AM – 1:00 PM (Morning)</option>
+            <option value="1:00 PM - 6:00 PM">1:00 PM – 6:00 PM (Afternoon)</option>
+            <option value="6:00 PM - 10:00 PM">6:00 PM – 10:00 PM (Evening)</option>
+          </select>
+          <div class="field-error" id="timeErr">⚠ Please select a time slot</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🏠 Full Pickup Address <span class="req">*</span></label>
+        <textarea class="form-input" id="address" placeholder="Flat/House no., Street name, Area, City"></textarea>
+        <div class="field-error" id="addressErr">⚠ Please enter your full address (min 10 characters)</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">📮 Pincode <span class="req">*</span></label>
+        <input type="text" class="form-input" id="pincode" placeholder="6-digit pincode" maxlength="6" inputmode="numeric">
+        <div class="field-error" id="pincodeErr">⚠ Please enter a valid 6-digit pincode</div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">📦 Schedule Cloth Pickup</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 MODASOU — LUXURY, CUSTOMIZED</p>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" onclick="handleModalBackdrop(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+
+    <!-- STEP 1: Email -->
+    <div class="auth-step active" id="stepEmail">
+      <div class="modal-title">Sign in or Create Account</div>
+      <div class="auth-error" id="emailErr"></div>
+      <div class="auth-group">
+        <label class="auth-label">Email address</label>
+        <input type="email" class="auth-input" id="emailInput" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <button class="auth-btn" id="emailNextBtn" onclick="handleEmailNext()">Continue →</button>
+      <div class="auth-alt" style="margin-top:10px;font-size:11px;color:#ccc;">By continuing you agree to MODASOU's Terms &amp; Privacy Policy</div>
+    </div>
+
+    <!-- STEP 2a: Login -->
+    <div class="auth-step" id="stepLogin">
+      <div class="modal-title">Welcome back! 👋</div>
+      <div class="email-pill">
+        <span class="email-pill-text" id="loginEmailShow"></span>
+        <button class="email-pill-change" onclick="goToStep('stepEmail')">Change</button>
+      </div>
+      <div class="auth-error" id="loginErr"></div>
+      <div class="auth-group">
+        <label class="auth-label">Password</label>
+        <input type="password" class="auth-input" id="loginPwd" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <button class="auth-btn" id="loginBtn" onclick="handleLogin()">Sign In &amp; Continue</button>
+      <div class="auth-alt">
+        <button class="auth-alt-link" onclick="goToForgot()" style="color:#aaa;font-size:12px;">Forgot password?</button>
+      </div>
+      <div class="auth-alt">Not your account? <button class="auth-alt-link" onclick="goToStep('stepEmail')">Use different email</button></div>
+    </div>
+
+    <!-- STEP 2b: Signup -->
+    <div class="auth-step" id="stepSignup">
+      <div class="modal-title">Create Your Account</div>
+      <div class="email-pill" id="signupEmailPill">
+        <span class="email-pill-text" id="signupEmailShow"></span>
+        <button class="email-pill-change" onclick="goToStep('stepEmail')">Change</button>
+      </div>
+      <div class="auth-error" id="signupErr"></div>
+      <div class="auth-group">
+        <label class="auth-label">Full Name <span class="req">*</span></label>
+        <input type="text" class="auth-input" id="signupName" placeholder="First and last name">
+      </div>
+      <div class="auth-group">
+        <label class="auth-label">Password <span class="req">*</span></label>
+        <input type="password" class="auth-input" id="signupPwd" placeholder="Minimum 8 characters">
+      </div>
+      <div class="auth-group">
+        <label class="auth-label">Confirm Password <span class="req">*</span></label>
+        <input type="password" class="auth-input" id="signupPwdConfirm" placeholder="Re-enter password">
+      </div>
+      <div class="auth-group">
+        <label class="auth-label">📣 How did you hear about us?</label>
+        <select class="auth-input" id="hearAbout" onchange="toggleOtherInput()">
+          <option value="">— Select an option —</option>
+          <option value="friends">👥 Friends / Word of mouth</option>
+          <option value="instagram">📸 Instagram</option>
+          <option value="facebook">📘 Facebook</option>
+          <option value="whatsapp">💬 WhatsApp</option>
+          <option value="youtube">▶️ YouTube</option>
+          <option value="linkedin">💼 LinkedIn</option>
+          <option value="twitter">🐦 Twitter / X</option>
+          <option value="google">🔍 Google Search</option>
+          <option value="adonmo">📺 Adonmo (Digital Billboard)</option>
+          <option value="newspaper">📰 Newspaper / Magazine</option>
+          <option value="others">✏️ Others (please specify)</option>
+        </select>
+        <input type="text" id="hearAboutOther" placeholder="Tell us where you heard about us..." autocomplete="off" style="display:none;">
+      </div>
+      <button class="auth-btn" id="signupBtn" onclick="handleSignup()">Create Account &amp; Continue</button>
+      <div class="auth-alt">Already have an account? <button class="auth-alt-link" onclick="goToStep('stepEmail')">Sign in</button></div>
+    </div>
+
+    <!-- STEP 3: Forgot Password -->
+    <div class="auth-step" id="stepForgot">
+      <div class="modal-title">Reset Password</div>
+      <div class="auth-error" id="forgotErr"></div>
+      <div class="auth-group">
+        <label class="auth-label">Email address</label>
+        <input type="email" class="auth-input" id="forgotEmail" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <button class="auth-btn" id="forgotBtn" onclick="handleForgot()">Send Reset Link</button>
+      <div class="auth-alt"><button class="auth-alt-link" onclick="goToStep('stepLogin')">← Back to sign in</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function() {
+  'use strict';
+
+  // Configuration
+  const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+  
+  // Initialize Supabase
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  // App State
+  const app = {
+    user: null,
+    pendingEmail: '',
+    isSubmitting: false,
+    orderDbId: null,
+    modasouOrderId: localStorage.getItem('modasou_display_order_id') || (() => {
+      const ts = Date.now().toString(36).toUpperCase();
+      const r = Math.random().toString(36).substring(2, 7).toUpperCase();
+      const id = 'MODASOU_' + ts + r;
+      localStorage.setItem('modasou_display_order_id', id);
+      return id;
+    })(),
+    editPickupId: new URLSearchParams(window.location.search).get('edit_id') || null
+  };
+
+  // Parse order ID from URL
+
+  (function() {
+    const raw = new URLSearchParams(window.location.search).get('order_id') || localStorage.getItem('modasou_order_id') || '';
+    if (raw) app.orderDbId = raw;
+  })();
+
+  // ========== UTILITY FUNCTIONS ==========
+  function toast(msg, type = 'info', dur = 4200) {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<span class="toast-icon">${icons[type] || '📢'}</span><span>${msg}</span>`;
+    container.appendChild(el);
+    
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+    }, dur + 400);
+  }
+
+  function setLoading(on, text = 'Processing...') {
+    const overlay = document.getElementById('loading-overlay');
+    const textEl = document.getElementById('loading-text');
+    if (textEl) textEl.textContent = text;
+    if (overlay) overlay.classList.toggle('active', on);
+  }
+
+  function toggleOtherInput() {
+    const select = document.getElementById('hearAbout');
+    const otherInput = document.getElementById('hearAboutOther');
+    if (select && otherInput) {
+      otherInput.style.display = select.value === 'others' ? 'block' : 'none';
+      if (select.value !== 'others') otherInput.value = '';
+    }
+  }
+
+  function showOrderBanner() {
+    const banner = document.getElementById('orderBanner');
+    const bannerId = document.getElementById('bannerOrderId');
+    if (!banner || !bannerId || !app.modasouOrderId) return;
+    
+    bannerId.textContent = app.modasouOrderId;
+    banner.style.display = 'block';
+  }
+
+  // ========== FORM VALIDATION ==========
+  function showErr(id, errId) {
+    const element = document.getElementById(id);
+    const errorEl = document.getElementById(errId);
+    if (element) element.classList.add('has-error');
+    if (errorEl) errorEl.classList.add('show');
+  }
+
+  function clearErr(id, errId) {
+    const element = document.getElementById(id);
+    const errorEl = document.getElementById(errId);
+    if (element) element.classList.remove('has-error');
+    if (errorEl) errorEl.classList.remove('show');
+  }
+
+  function validateForm() {
+    let ok = true;
+    const nm = document.getElementById('contactName')?.value.trim() || '';
+    const ph = document.getElementById('whatsappNumber')?.value.trim() || '';
+    const dt = document.getElementById('pickupDate')?.value || '';
+    const tm = document.getElementById('pickupTime')?.value || '';
+    const ad = document.getElementById('address')?.value.trim() || '';
+    const pn = document.getElementById('pincode')?.value.trim() || '';
+    
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minD = tomorrow.toISOString().split('T')[0];
+    
+    if (!nm || nm.length < 2) { showErr('contactName', 'contactNameErr'); ok = false; } 
+    else clearErr('contactName', 'contactNameErr');
+    
+    if (!/^\d{10}$/.test(ph)) { showErr('phoneWrap', 'phoneErr'); ok = false; } 
+    else clearErr('phoneWrap', 'phoneErr');
+    
+    if (!dt || dt < minD) { showErr('pickupDate', 'dateErr'); ok = false; } 
+    else clearErr('pickupDate', 'dateErr');
+    
+    if (!tm) { showErr('pickupTime', 'timeErr'); ok = false; } 
+    else clearErr('pickupTime', 'timeErr');
+    
+    if (!ad || ad.length < 10) { showErr('address', 'addressErr'); ok = false; } 
+    else clearErr('address', 'addressErr');
+    
+    if (!/^\d{6}$/.test(pn)) { showErr('pincode', 'pincodeErr'); ok = false; } 
+    else clearErr('pincode', 'pincodeErr');
+    
+    return ok;
+  }
+
+  // ========== AUTH STATE MANAGEMENT ==========
+  function applyLoggedInState(user) {
+    app.user = user;
+    const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User';
+    
+    const accountText = document.getElementById('accountText');
+    const badgeName = document.getElementById('badgeName');
+    const badgeEmail = document.getElementById('badgeEmail');
+    const authBadge = document.getElementById('authBadge');
+    
+    if (accountText) accountText.textContent = `Hello, ${name}`;
+    if (badgeName) badgeName.textContent = name;
+    if (badgeEmail) badgeEmail.textContent = user.email || '';
+    if (authBadge) authBadge.classList.add('show');
+    
+    localStorage.setItem('modasou_user_email_new', user.email || '');
+    localStorage.setItem('modasou_user_name_new', name);
+    
+    const contactName = document.getElementById('contactName');
+    if (contactName && !contactName.value) contactName.value = name;
+  }
+
+  function applyLoggedOutState() {
+    app.user = null;
+    
+    const accountText = document.getElementById('accountText');
+    const authBadge = document.getElementById('authBadge');
+    
+    if (accountText) accountText.textContent = 'Hello, Sign in';
+    if (authBadge) authBadge.classList.remove('show');
+  }
+
+  // ========== PICKUP SUBMISSION ==========
+ async function submitPickup() {
+  if (app.isSubmitting || !app.user) return;
+  
+  app.isSubmitting = true;
+  const btn = document.getElementById('submitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Scheduling...'; }
+  setLoading(true, 'Saving your pickup schedule...');
+  
+  try {
+    const contactName    = document.getElementById('contactName')?.value.trim() || '';
+    const whatsappNumber = document.getElementById('whatsappNumber')?.value.trim() || '';
+    const pickupDate     = document.getElementById('pickupDate')?.value || '';
+    const pickupTime     = document.getElementById('pickupTime')?.value || '';
+    const address        = document.getElementById('address')?.value.trim() || '';
+    const pincode        = document.getElementById('pincode')?.value.trim() || '';
+    const hearAbout      = app.user.user_metadata?.heard_from || null;
+
+    const payload = {
+      order_id:         app.orderDbId,
+      modasou_order_id: app.modasouOrderId,
+      user_id:          app.user.id,
+      user_email:       app.user.email,
+      hear_about_us:    hearAbout,
+      contact_name:     contactName,
+      whatsapp_number:  whatsappNumber,
+      pickup_date:      pickupDate,
+      pickup_time:      pickupTime,
+      address:          address,
+      pincode:          pincode,
+      status:           'pending'
     };
 
-    function loadUserDatabase() {
-      const stored = localStorage.getItem('modasou_users_new');
-      if (stored) {
-        Object.assign(userDatabase, JSON.parse(stored));
-      }
+    let data, error;
+    if (app.editPickupId) {
+      const r = await sb.from('pickup_schedules').update(payload).eq('id', app.editPickupId).select().single();
+      
+      data = r.data; error = r.error;
+    } else {
+      const r = await sb.from('pickup_schedules').insert(payload).select().single();
+      data = r.data; error = r.error;
+    }
+    if (error) throw error;
+
+    // Update linked order status — do NOT remove modasou_order_id yet, review page needs it
+    if (app.orderDbId) {
+      await sb.from('design_stitch_orders').update({ status: 'pending_cloth' }).eq('id', app.orderDbId);
     }
 
-    function saveUserDatabase() {
-      localStorage.setItem('modasou_users_new', JSON.stringify(userDatabase));
+    if (data) {
+      localStorage.setItem('modasou_pickup_id', data.id);
+      localStorage.setItem('modasou_pending_order_new', JSON.stringify({
+        pickupId:       data.id,
+        orderDbId:      app.orderDbId,
+        modasouOrderId: app.modasouOrderId,
+        contactName:    contactName,
+        phone:          whatsappNumber,
+        pickupDate:     pickupDate,
+        pickupTime:     pickupTime,
+        address:        address,
+        pincode:        pincode,
+        customerEmail:  app.user.email,
+        customerId:     app.user.id,
+        hearAboutUs:    hearAbout
+      }));
     }
 
-    function updateUIForLoggedInUser() {
-      if (!currentUser) return;
-      
-      // Update navbar
-      const displayName = currentUser.name || currentUser.email.split('@')[0];
-      document.getElementById('accountText').textContent = `Hello, ${displayName}`;
-      
-      // Show auth badge
-      document.getElementById('authBadge').style.display = 'flex';
-      document.getElementById('signedInName').textContent = currentUser.name || 'User';
-      document.getElementById('signedInEmail').textContent = currentUser.email;
-      
-      // Pre-fill form with user data (user can still change if sending as gift)
-      if (!document.getElementById('fullname').value) {
-        document.getElementById('fullname').value = currentUser.name || '';
-      }
-      if (!document.getElementById('watsapp_number').value) {
-        document.getElementById('watsapp_number').value = currentUser.phone || '';
-      }
-    }
-
-    // Handle account link click
-    function handleAccountClick(e) {
-      e.preventDefault();
-      if (currentUser) {
-        // Already logged in - go to dashboard
-        window.location.href = 'dashboard-new.html';
-      } else {
-        // Not logged in - show auth modal
-        showAuthModal();
-      }
-    }
-
-    // Sign out function
-    function signOut() {
-      // Clear localStorage
-      localStorage.removeItem('modasou_user_id_new');
-      localStorage.removeItem('modasou_user_email_new');
-      localStorage.removeItem('modasou_user_name_new');
-      localStorage.removeItem('modasou_user_phone_new');
-      
-      currentUser = null;
-      
-      // Update UI
-      document.getElementById('accountText').textContent = 'Hello, Sign in';
-      document.getElementById('authBadge').style.display = 'none';
-      
-      // Clear form fields (optional - user might want to keep them)
-      // document.getElementById('fullname').value = '';
-      // document.getElementById('watsapp_number').value = '';
-      
-      console.log("👋 User signed out");
-    }
-
-    // Handle form submission
-    document.getElementById('pickupForm').onsubmit = function(e) {
-      e.preventDefault();
-      handleFinalOrder();
-    };
-
-    function handleFinalOrder() {
-      // Prevent duplicate submissions
-      if (isSubmitting) {
-        console.log("⚠️ Already processing");
-        return;
-      }
-
-      // Check if user is logged in by checking currentUser object, NOT by name
-      if (!currentUser || !currentUser.id) {
-        console.log("❌ Not logged in - showing auth modal");
-        showAuthModal();
-        return;
-      }
-
-      console.log("✅ User authenticated, proceeding with order");
-      submitOrder();
-    }
-
-    // Show auth modal
-    function showAuthModal() {
-      document.getElementById('authModal').classList.add('show');
-      document.getElementById('emailInput').focus();
-    }
-
-    // Close auth modal
-    function closeAuthModal() {
-      document.getElementById('authModal').classList.remove('show');
-      hideAllErrors();
-    }
-
-    // Show/hide steps
-    function showStep(stepId) {
-      document.querySelectorAll('.auth-step').forEach(step => {
-        step.classList.remove('active');
-      });
-      document.getElementById(stepId).classList.add('active');
-    }
-
-    function backToEmail() {
-      showStep('step1');
-      hideAllErrors();
-    }
-
-    function hideAllErrors() {
-      document.querySelectorAll('.error-message').forEach(el => {
-        el.classList.remove('show');
-        el.textContent = '';
-      });
-    }
-
-    function showError(elementId, message) {
-      const el = document.getElementById(elementId);
-      el.textContent = message;
-      el.classList.add('show');
-    }
-
-    // STEP 1: Email Form
-    document.getElementById('emailForm').onsubmit = async function(e) {
-      e.preventDefault();
-      hideAllErrors();
-
-      const email = document.getElementById('emailInput').value.trim();
-      currentEmail = email;
-
-      // Simple email validation
-      if (!email || !email.includes('@')) {
-        showError('emailError', 'Please enter a valid email address');
-        return;
-      }
-
-      // PRE-FILL signup form with data user already entered in pickup form
-      const formName = document.getElementById('fullname').value.trim();
-      const formPhone = document.getElementById('watsapp_number').value.trim();
-      
-      if (formName) {
-        document.getElementById('signupName').value = formName;
-      }
-      if (formPhone) {
-        document.getElementById('signupPhone').value = formPhone;
-      }
-
-      // Check if email exists in our "database"
-      const emailExists = userDatabase[email] !== undefined;
-
-      document.getElementById('displayEmail1').textContent = email;
-      document.getElementById('displayEmail2').textContent = email;
-
-      if (emailExists) {
-        // Existing user - show login
-        showStep('step2Existing');
-        document.getElementById('loginPassword').focus();
-      } else {
-        // New user - show signup
-        showStep('step2New');
-        if (!formName) {
-          document.getElementById('signupName').focus();
-        } else if (!formPhone) {
-          document.getElementById('signupPhone').focus();
-        } else {
-          document.getElementById('signupPassword').focus();
-        }
-      }
-    };
-
-    // STEP 2a: Signup Form
-    document.getElementById('signupForm').onsubmit = async function(e) {
-      e.preventDefault();
-      hideAllErrors();
-
-      const name = document.getElementById('signupName').value.trim();
-      const email = document.getElementById('signupEmail').value.trim() || currentEmail;
-      const phone = document.getElementById('signupPhone').value.trim();
-      const password = document.getElementById('signupPassword').value;
-      const passwordConfirm = document.getElementById('signupPasswordConfirm').value;
-
-      // Validation
-      if (!name) {
-        showError('signupError', 'Please enter your name');
-        return;
-      }
-
-      if (!phone || phone.length !== 10 || !/^\d+$/.test(phone)) {
-        showError('signupError', 'Please enter a valid 10-digit mobile number');
-        return;
-      }
-
-      if (password.length < 6) {
-        showError('signupError', 'Password must be at least 6 characters');
-        return;
-      }
-
-      if (password !== passwordConfirm) {
-        showError('signupError', 'Passwords do not match');
-        return;
-      }
-
-      // Check if email already exists (double-check)
-       if (userDatabase[email]) {
-        showError('signupError', 'An account with this email already exists. Please sign in instead.');
-        return;
-      }
-
-      // Create account
-      const userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-      
-      // Save to "database"
-      // !
-      userDatabase[email] = {
-        id: userId,
-        email: email,
-        name: name,
-        phone: phone,
-        password: password // In real app, NEVER store plain text passwords!
-      };
-      saveUserDatabase();
-
-      // Save to localStorage for session
-      localStorage.setItem('modasou_user_id_new', userId);
-      localStorage.setItem('modasou_user_email_new', email);
-      localStorage.setItem('modasou_user_name_new', name);
-      localStorage.setItem('modasou_user_phone_new', phone);
-
-      currentUser = {
-        id: userId,
-        email: email,
-        name: name,
-        phone: phone
-      };
-
-      console.log("✅ Account created:", email);
-      
-      // Update UI
-      updateUIForLoggedInUser();
-
-      // Save pending order data
-      savePendingOrder();
-
-      // Close modal
-      closeAuthModal();
-      
-      // Redirect to review page
-      window.location.href = 'order-review-new.html';
-    };
-
-    // STEP 2b: Login Form
-    document.getElementById('loginForm').onsubmit = async function(e) {
-      e.preventDefault();
-      hideAllErrors();
-
-      const password = document.getElementById('loginPassword').value;
-
-      if (!password) {
-        showError('loginError', 'Please enter your password');
-        return;
-      }
-
-      // Check if user exists
-      const user = userDatabase[currentEmail];
-      
-      if (!user) {
-        showError('loginError', 'No account found with this email. Please create an account.');
-        return;
-      }
-
-      // Verify password (in real app, use proper password hashing)
-      if (user.password !== password) {
-        showError('loginError', 'Incorrect password. Please try again.');
-        return;
-      }
-
-      // Save to localStorage
-      localStorage.setItem('modasou_user_id_new', user.id);
-      localStorage.setItem('modasou_user_email_new', user.email);
-      localStorage.setItem('modasou_user_name_new', user.name);
-      localStorage.setItem('modasou_user_phone_new', user.phone || '');
-
-      currentUser = {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        phone: user.phone
-      };
-
-      console.log("✅ Login successful:", currentEmail);
-      
-      // Update UI
-      updateUIForLoggedInUser();
-
-      // Save pending order data
-      savePendingOrder();
-
-      // Close modal
-      closeAuthModal();
-      
-      // Redirect to review page
-      window.location.href = 'order-review-new.html';
-    };
-
-    // Submit order function
-    function submitOrder() {
-      if (isSubmitting) return;
-      isSubmitting = true;
-
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = "Processing...";
-
-      // Save pending order and redirect to review
-      savePendingOrder();
-      window.location.href = 'order-review-new.html';
-    }
-
-    // Save pending order data to localStorage
-    function savePendingOrder() {
-      const orderData = {
-        sessionId: 'session_' + Date.now(),
-        customerId: currentUser.id,
-        customerEmail: currentUser.email,
-        customerName: document.getElementById('fullname').value,
-        phone: document.getElementById('watsapp_number').value,
-        pickupDate: document.getElementById('pickup_date').value,
-        pickupTime: document.getElementById('pickup_time').value,
-        address: document.getElementById('address').value,
-        pincode: document.getElementById('pincode').value,
-        fabricData: JSON.parse(localStorage.getItem('modasou_fabric_data_new') || '{}'),
-        designData: JSON.parse(localStorage.getItem('modasou_design_data_new') || '{}'),
-        googleData: JSON.parse(localStorage.getItem('modasou_google_data_new') || '{}')
-      };
-
-      localStorage.setItem('modasou_pending_order_new', JSON.stringify(orderData));
-      console.log('📦 Order data saved for review');
-    }
-
-
-
-function testSignup() {
-  console.log('Test signup clicked');
-  
-  // Force show modal
-  const modal = document.getElementById('authModal');
-  modal.classList.add('show');
-  console.log('Modal shown:', modal.classList.contains('show'));
-  
-  // Hide all steps first
-  document.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
-  
-  // Get step2New
-  const step2 = document.getElementById('step2New');
-  console.log('Step2New exists:', step2 !== null);
-  
-  // Show it
-  step2.classList.add('active');
-  console.log('Step2New active:', step2.classList.contains('active'));
-  
-  // Hide email display, show email input
-  const emailDisplay = step2.querySelector('.email-display');
-  const emailGroup = document.getElementById('signupEmailGroup');
-  
-  emailDisplay.style.display = 'none';
-  emailGroup.style.display = 'block';
-  
-  console.log('Email display hidden, email group shown');
+    setLoading(false);
+    toast('Pickup scheduled! 🎉', 'success');
+    setTimeout(() => {
+      // Pass BOTH pickup_id AND order_id so review page can fetch everything
+      const isEdit = new URLSearchParams(window.location.search).get('edit') === '1';
+if (isEdit) {
+  // Return to review with updated data
+  window.location.href = '/new-flow/order-review-new-1.html?pickup_id=' + (data?.id || app.editPickupId || '') + '&order_id=' + (app.orderDbId || '');
+} else {
+  window.location.href = '/new-flow/order-review-new-1.html?pickup_id=' + (data?.id || '') + '&order_id=' + (app.orderDbId || '');
 }
 
 
+    }, 1200);
+
+  } catch (err) {
+    console.error('Submission error:', err);
+    setLoading(false);
+    localStorage.setItem('modasou_pending_order_new', JSON.stringify({
+      contactName:    document.getElementById('contactName')?.value.trim() || '',
+      phone:          document.getElementById('whatsappNumber')?.value.trim() || '',
+      pickupDate:     document.getElementById('pickupDate')?.value || '',
+      pickupTime:     document.getElementById('pickupTime')?.value || '',
+      address:        document.getElementById('address')?.value.trim() || '',
+      pincode:        document.getElementById('pincode')?.value.trim() || '',
+      modasouOrderId: app.modasouOrderId,
+      orderDbId:      app.orderDbId,
+      customerEmail:  app.user?.email || '',
+      savedLocally:   true
+    }));
+    toast('Connection issue — saved locally. Redirecting...', 'warning');
+    setTimeout(() => {
+      window.location.href = '/new-flow/order-review-new-1.html?order_id=' + (app.orderDbId || '');
+    }, 1800);
+  } finally {
+    app.isSubmitting = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📦 Schedule Cloth Pickup'; }
+  }
+}
+
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    if (app.isSubmitting) return;
+    
+    if (!validateForm()) {
+      toast('Please fix the highlighted errors', 'error');
+      const firstError = document.querySelector('.field-error.show');
+      if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    
+    if (!app.user) {
+      toast('Please sign in to schedule your pickup', 'warning');
+      openModal();
+      return;
+    }
+    
+    submitPickup();
+  }
+
+  // ========== AUTH MODAL FUNCTIONS ==========
+  function openModal() {
+    clearAllAuthErrors();
+    goToStep('stepEmail');
+    const modal = document.getElementById('authModal');
+    if (modal) modal.classList.add('show');
+    
+    setTimeout(() => {
+      document.getElementById('emailInput')?.focus();
+    }, 120);
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('authModal');
+    if (modal) modal.classList.remove('show');
+    clearAllAuthErrors();
+  }
+
+  function handleModalBackdrop(e) {
+    if (e.target === document.getElementById('authModal')) closeModal();
+  }
+
+  function goToStep(id) {
+    document.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
+    const step = document.getElementById(id);
+    if (step) step.classList.add('active');
+    clearAllAuthErrors();
+  }
+
+  function clearAllAuthErrors() {
+    document.querySelectorAll('.auth-error').forEach(e => {
+      e.textContent = '';
+      e.classList.remove('show');
+    });
+    document.querySelectorAll('.auth-input').forEach(i => i.classList.remove('has-error'));
+  }
+
+  function showAuthErr(id, html) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.innerHTML = html;
+      el.classList.add('show');
+    }
+  }
+
+  function setAuthBtn(id, disabled, text) {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.disabled = disabled;
+      if (text !== undefined) btn.textContent = text;
+    }
+  }
+
+  // ========== EMAIL CHECK ==========
+  async function handleEmailNext() {
+    const emailInput = document.getElementById('emailInput');
+    if (!emailInput) return;
+    
+    const email = emailInput.value.trim().toLowerCase();
+    
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showAuthErr('emailErr', 'Please enter a valid email address');
+      emailInput.classList.add('has-error');
+      return;
+    }
+    
+    setAuthBtn('emailNextBtn', true, 'Checking...');
+    clearAllAuthErrors();
+    
+    try {
+      app.pendingEmail = email;
+      
+      const loginEmailShow = document.getElementById('loginEmailShow');
+      const signupEmailShow = document.getElementById('signupEmailShow');
+      const forgotEmail = document.getElementById('forgotEmail');
+      
+      if (loginEmailShow) loginEmailShow.textContent = email;
+      if (signupEmailShow) signupEmailShow.textContent = email;
+      if (forgotEmail) forgotEmail.value = email;
+
+      // Check if user exists by attempting to sign in with OTP (without creating)
+      const { error } = await sb.auth.signInWithOtp({
+        email: email,
+        options: {
+          shouldCreateUser: false
+        }
+      });
+
+      if (!error) {
+        // User exists - go to login
+        goToStep('stepLogin');
+        setTimeout(() => document.getElementById('loginPwd')?.focus(), 100);
+      } else {
+        // User doesn't exist - go to signup
+        goToSignup(email);
+      }
+      
+    } catch (err) {
+      console.error('Email check error:', err);
+      goToSignup(email);
+    } finally {
+      setAuthBtn('emailNextBtn', false, 'Continue →');
+    }
+  }
+
+  // ========== LOGIN ==========
+  async function handleLogin() {
+    const pwd = document.getElementById('loginPwd')?.value || '';
+    
+    if (!pwd) {
+      showAuthErr('loginErr', 'Please enter your password');
+      return;
+    }
+    
+    setAuthBtn('loginBtn', true, 'Signing in...');
+    
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: app.pendingEmail,
+        password: pwd
+      });
+      
+      if (error) {
+        const msg = error.message.toLowerCase();
+        if (msg.includes('invalid login credentials')) {
+          showAuthErr('loginErr', '❌ Incorrect password. Please try again.');
+          document.getElementById('loginPwd')?.select();
+        } else if (msg.includes('email not confirmed')) {
+          showAuthErr('loginErr', '📧 Please verify your email first.');
+        } else {
+          showAuthErr('loginErr', error.message);
+        }
+        return;
+      }
+      
+      if (data?.user) {
+        applyLoggedInState(data.user);
+        closeModal();
+        toast(`Welcome back, ${data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || 'User'}! 🎉`, 'success');
+        
+        if (validateForm()) setTimeout(submitPickup, 700);
+      }
+      
+    } catch (err) {
+      console.error('Login error:', err);
+      showAuthErr('loginErr', 'An unexpected error occurred');
+    } finally {
+      setAuthBtn('loginBtn', false, 'Sign In & Continue');
+    }
+  }
+
+  // ========== SIGNUP ==========
+  function goToSignup(email) {
+    console.log('Showing signup for new user:', email);
+    
+    const signupEmailPill = document.getElementById('signupEmailPill');
+    const signupEmailShow = document.getElementById('signupEmailShow');
+    
+    if (signupEmailPill) signupEmailPill.style.display = 'flex';
+    if (signupEmailShow && email) signupEmailShow.textContent = email;
+    
+    app.pendingEmail = email;
+    
+    const contactName = document.getElementById('contactName')?.value.trim();
+    const signupName = document.getElementById('signupName');
+    if (contactName && signupName) signupName.value = contactName;
+    
+    goToStep('stepSignup');
+    setTimeout(() => document.getElementById('signupName')?.focus(), 100);
+  }
+
+  async function handleSignup() {
+    const email = app.pendingEmail || document.getElementById('signupEmailInput')?.value.trim().toLowerCase() || '';
+    const name = document.getElementById('signupName')?.value.trim() || '';
+    const pwd = document.getElementById('signupPwd')?.value || '';
+    const pwd2 = document.getElementById('signupPwdConfirm')?.value || '';
+    
+    const hearSel = document.getElementById('hearAbout')?.value || '';
+    const hearOther = document.getElementById('hearAboutOther')?.value.trim() || '';
+    const hearAbout = hearSel === 'others' ? (hearOther || 'others') : hearSel;
+
+    clearAllAuthErrors();
+    
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showAuthErr('signupErr', 'Please enter a valid email address');
+      return;
+    }
+    if (!name || name.length < 2) {
+      showAuthErr('signupErr', 'Please enter your full name');
+      return;
+    }
+    if (pwd.length < 8) {
+      showAuthErr('signupErr', 'Password must be at least 8 characters');
+      return;
+    }
+    if (pwd !== pwd2) {
+      showAuthErr('signupErr', 'Passwords do not match');
+      return;
+    }
+
+    setAuthBtn('signupBtn', true, 'Creating account...');
+    
+    try {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pwd,
+        options: {
+          data: {
+            full_name: name,
+            heard_from: hearAbout || null
+          }
+        }
+      });
+      
+      if (error) {
+        if (error.message.toLowerCase().includes('already')) {
+          showAuthErr('signupErr', 
+            `An account already exists. ` +
+            `<button class="auth-alt-link" onclick="app.pendingEmail='${email}';document.getElementById('loginEmailShow').textContent='${email}';goToStep('stepLogin')">Sign in instead</button>`
+          );
+        } else {
+          showAuthErr('signupErr', error.message);
+        }
+        return;
+      }
+      
+      if (data?.user && data.session) {
+        // Auto-logged in
+        applyLoggedInState(data.user);
+        closeModal();
+        toast('Account created! Welcome to MODASOU 🎉', 'success');
+        
+        if (validateForm()) setTimeout(submitPickup, 700);
+      } else {
+        // Email confirmation required
+        closeModal();
+        toast('Account created! Please check your email to confirm, then sign in.', 'info', 8000);
+      }
+      
+    } catch (err) {
+      console.error('Signup error:', err);
+      showAuthErr('signupErr', 'An unexpected error occurred');
+    } finally {
+      setAuthBtn('signupBtn', false, 'Create Account & Continue');
+    }
+  }
+
+  // ========== FORGOT PASSWORD ==========
+  function goToForgot() {
+    const forgotEmail = document.getElementById('forgotEmail');
+    if (forgotEmail) forgotEmail.value = app.pendingEmail;
+    goToStep('stepForgot');
+  }
+
+  async function handleForgot() {
+    const email = document.getElementById('forgotEmail')?.value.trim().toLowerCase() || '';
+    
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showAuthErr('forgotErr', 'Please enter a valid email address');
+      return;
+    }
+    
+    setAuthBtn('forgotBtn', true, 'Sending...');
+    
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/new-flow/order-review-new-1.html'
+      });
+      
+      if (error) throw error;
+      
+      closeModal();
+      toast('Password reset link sent to ' + email, 'success', 6000);
+      
+    } catch (err) {
+      console.error('Forgot password error:', err);
+      showAuthErr('forgotErr', err.message || 'Failed to send reset link.');
+    } finally {
+      setAuthBtn('forgotBtn', false, 'Send Reset Link');
+    }
+  }
+
+  // ========== NAVIGATION ==========
+  function handleNavAccount() {
+    if (app.user) {
+      window.location.href = '/dashboard-new.html';
+    } else {
+      openModal();
+    }
+  }
+
+  async function handleSignOut() {
+    setLoading(true, 'Signing out...');
+    await sb.auth.signOut();
+    applyLoggedOutState();
+    setLoading(false);
+    toast('Signed out', 'info');
+  }
+
+  // ========== INITIALIZATION ==========
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Set min date for pickup
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const pickupDate = document.getElementById('pickupDate');
+    if (pickupDate) {
+      pickupDate.min = tomorrow.toISOString().split('T')[0];
+    }
+
+    // Input validations
+    const whatsappInput = document.getElementById('whatsappNumber');
+    if (whatsappInput) {
+      whatsappInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        clearErr('phoneWrap', 'phoneErr');
+      });
+    }
+    
+    const pincodeInput = document.getElementById('pincode');
+    if (pincodeInput) {
+      pincodeInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 6);
+        clearErr('pincode', 'pincodeErr');
+      });
+    }
+    
+    // Clear errors on input
+    ['contactName', 'pickupDate', 'pickupTime', 'address'].forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.addEventListener('input', () => clearErr(id, id + 'Err'));
+        element.addEventListener('change', () => clearErr(id, id + 'Err'));
+      }
+    });
+
+    // Enter key handlers
+    document.getElementById('emailInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleEmailNext();
+    });
+    
+    document.getElementById('loginPwd')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+    
+    document.getElementById('signupPwd')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSignup();
+    });
+    
+    document.getElementById('signupPwdConfirm')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSignup();
+    });
+
+    // Check session
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        applyLoggedInState(data.session.user);
+      } else {
+        const name = localStorage.getItem('modasou_user_name_new');
+        if (name) {
+          const accountText = document.getElementById('accountText');
+          if (accountText) accountText.textContent = `Hello, ${name}`;
+        }
+      }
+    } catch (err) {
+      console.error('Session check error:', err);
+    }
+
+    // Auth state change listener
+    sb.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        applyLoggedInState(session.user);
+      } else {
+        applyLoggedOutState();
+      }
+    });
+
+    // Prefill form
+    const savedName = localStorage.getItem('modasou_user_name_new');
+    const savedPhone = localStorage.getItem('modasou_user_phone_new');
+    const contactName = document.getElementById('contactName');
+    const whatsappNumber = document.getElementById('whatsappNumber');
+    
+    if (savedName && contactName && !contactName.value) {
+      contactName.value = savedName;
+    }
+    
+    if (savedPhone && whatsappNumber && !whatsappNumber.value) {
+      whatsappNumber.value = savedPhone;
+    }
+
+    // Show order banner
+    showOrderBanner();
+
+    // Attach global functions
+    window.handleNavAccount = handleNavAccount;
+    window.handleSignOut = handleSignOut;
+    window.handleFormSubmit = handleFormSubmit;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.handleModalBackdrop = handleModalBackdrop;
+    window.goToStep = goToStep;
+    window.handleEmailNext = handleEmailNext;
+    window.handleLogin = handleLogin;
+    window.handleSignup = handleSignup;
+    window.goToForgot = goToForgot;
+    window.handleForgot = handleForgot;
+    window.toggleOtherInput = toggleOtherInput;
+  });
+
+})();
 </script>
-</body>
-</html>
+
+
+
+<script>
+(function prefillPickupIfEdit() {
+  const p = new URLSearchParams(location.search);
+  const editId = p.get('edit_id');
+  const orderId = p.get('order_id');
+  if (!editId) return;
+
+  if (orderId) localStorage.setItem('modasou_order_id', orderId);
+
+  // Wait for DOM + Supabase to be ready
+  document.addEventListener('DOMContentLoaded', function() {
+    const sb = window.supabase.createClient(
+      'https://gztneesmxwfhdmhqikel.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA'
+    );
+    sb.from('pickup_schedules').select('*').eq('id', editId).single()
+
+      .then(({ data }) => {
+        if (!data) { prefillPickupFromLocal(); return; }
+        fillPickupForm({
+          contactName: data.contact_name,
+          phone:       data.whatsapp_number,
+          pickupDate:  data.pickup_date,
+          pickupTime:  data.pickup_time,
+          address:     data.address,
+          pincode:     data.pincode,
+        });
+      })
+      .catch(() => prefillPickupFromLocal());
+  });
+})();
+
+function prefillPickupFromLocal() {
+  const loc = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  if (!loc.contactName && !loc.phone) return;
+  fillPickupForm(loc);
+}
+
+function fillPickupForm(d) {
+  // These match the ACTUAL IDs in pickup-deep.html
+  setVal('contactName',     d.contactName    || d.contact_name);
+  setVal('whatsappNumber',  d.phone          || d.whatsapp_number);
+  setVal('pickupDate',      d.pickupDate     || d.pickup_date);
+  setVal('address',         d.address);
+  setVal('pincode',         d.pincode);
+  // Time slot is a <select>
+  setSelectVal('pickupTime', d.pickupTime || d.pickup_time);
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el && val != null && String(val).trim() !== '') el.value = val;
+}
+function setSelectVal(id, val) {
+  const el = document.getElementById(id);
+  if (el && val) {
+    el.value = val;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+}
+</script></body></html>

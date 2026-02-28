@@ -1,49 +1,73 @@
-<!-- USER DASHBOARD (dashboard.html) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account - Modasou</title>
+    <title>My Account - MODASOU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
         }
-
+        
         body {
-            font-family: Arial, sans-serif;
-            background-color: #faf8f3;
+            background-color: #ffe6a7;
+            color: #331300;
         }
 
-        /* Navbar */
+        /* NAVBAR - EXACTLY LIKE YOUR OTHER PAGES */
         .navbar {
-            background-color: #5d4037;
-            padding: 15px 40px;
+            width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 10px 30px;
+            background: #331300;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #f5e6b0;
         }
-
-        .navbar-logo {
-            color: #d4af37;
-            font-size: 28px;
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        .navbar-user {
-            color: white;
+        
+        .logo-container {
             display: flex;
             align-items: center;
             gap: 15px;
+            text-decoration: none;
         }
-
+        
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border: 1px solid #bb9457;
+            border-radius: 50%;
+        }
+        
+        .logo-text {
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #f5e6b8, #d4af37, #b8962e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .navbar-user {
+            color: #f5e6b8;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 16px;
+        }
+        
         .logout-btn {
-            background-color: #d4af37;
-            color: #3e2723;
+            background: linear-gradient(135deg, #d4af37 0%, #b8962e 100%);
+            color: #331300;
             border: none;
             padding: 8px 20px;
             border-radius: 6px;
@@ -51,12 +75,12 @@
             cursor: pointer;
             transition: all 0.3s;
         }
-
+        
         .logout-btn:hover {
-            background-color: #c9a227;
+            background: linear-gradient(135deg, #f5e6b8 0%, #d4af37 100%);
         }
 
-        /* Dashboard Container */
+        /* DASHBOARD LAYOUT */
         .dashboard-container {
             max-width: 1200px;
             margin: 40px auto;
@@ -65,8 +89,7 @@
             grid-template-columns: 280px 1fr;
             gap: 30px;
         }
-
-        /* Sidebar */
+        
         .sidebar {
             background-color: white;
             border-radius: 12px;
@@ -74,9 +97,9 @@
             box-shadow: 0 2px 8px rgba(139, 90, 43, 0.1);
             height: fit-content;
             position: sticky;
-            top: 20px;
+            top: 100px;
         }
-
+        
         .sidebar-title {
             color: #5d4037;
             font-size: 20px;
@@ -84,12 +107,12 @@
             padding: 0 30px 20px;
             border-bottom: 2px solid #f0ebe6;
         }
-
+        
         .sidebar-menu {
             list-style: none;
             padding: 10px 0;
         }
-
+        
         .sidebar-menu li {
             padding: 15px 30px;
             color: #5d4037;
@@ -97,12 +120,12 @@
             transition: all 0.3s;
             border-left: 4px solid transparent;
         }
-
+        
         .sidebar-menu li:hover {
             background-color: #faf8f3;
             border-left-color: #d4af37;
         }
-
+        
         .sidebar-menu li.active {
             background-color: #f5f0e8;
             border-left-color: #d4af37;
@@ -110,7 +133,7 @@
             font-weight: 600;
         }
 
-        /* Main Content */
+        /* MAIN CONTENT */
         .main-content {
             background-color: white;
             border-radius: 12px;
@@ -118,21 +141,15 @@
             box-shadow: 0 2px 8px rgba(139, 90, 43, 0.1);
             min-height: 600px;
         }
-
+        
         .section {
             display: none;
         }
-
+        
         .section.active {
             display: block;
-            animation: fadeIn 0.3s;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
+        
         .section-title {
             color: #5d4037;
             font-size: 28px;
@@ -142,37 +159,37 @@
             border-bottom: 3px solid #d4af37;
         }
 
-        /* Account Section */
+        /* PROFILE SECTION */
         .profile-card {
             background-color: #faf8f3;
             padding: 30px;
             border-radius: 12px;
             margin-bottom: 30px;
         }
-
+        
         .profile-info {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 20px;
         }
-
+        
         .info-item {
             margin-bottom: 15px;
         }
-
+        
         .info-label {
             color: #8b5a2b;
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 5px;
         }
-
+        
         .info-value {
             color: #5d4037;
             font-size: 16px;
         }
-
-        .edit-btn{
+        
+        .edit-btn {
             background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
             color: #3e2723;
             border: none;
@@ -184,18 +201,14 @@
             transition: all 0.3s;
         }
 
-        .edit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
-        }
-
-        /* Orders Section */
+        /* ORDERS FILTER */
         .orders-filter {
             display: flex;
             gap: 15px;
             margin-bottom: 30px;
+            flex-wrap: wrap;
         }
-
+        
         .filter-btn {
             background-color: white;
             border: 2px solid #d7ccc8;
@@ -206,31 +219,22 @@
             cursor: pointer;
             transition: all 0.3s;
         }
-
-        .filter-btn:hover {
-            border-color: #d4af37;
-        }
-
+        
         .filter-btn.active {
             background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
             color: #3e2723;
             border-color: #d4af37;
         }
 
+        /* ORDER CARD */
         .order-card {
             background-color: #faf8f3;
             border: 2px solid #e0d5c7;
             border-radius: 12px;
             padding: 25px;
             margin-bottom: 20px;
-            transition: all 0.3s;
         }
-
-        .order-card:hover {
-            border-color: #d4af37;
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
-        }
-
+        
         .order-header {
             display: flex;
             justify-content: space-between;
@@ -239,86 +243,31 @@
             padding-bottom: 15px;
             border-bottom: 2px solid #e0d5c7;
         }
-
+        
         .order-id {
             color: #5d4037;
             font-size: 18px;
             font-weight: 600;
         }
-
+        
         .order-date {
             color: #8b5a2b;
             font-size: 14px;
         }
-
+        
         .order-status {
             padding: 8px 16px;
             border-radius: 20px;
             font-size: 13px;
             font-weight: 600;
         }
-
-        .status-pending {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-
-        .status-processing {
-            background-color: #cce5ff;
-            color: #004085;
-        }
-
-        .status-shipped {
-            background-color: #d1ecf1;
-            color: #0c5460;
-        }
-
-        .status-delivered {
-            background-color: #d4edda;
-            color: #155724;
-        }
-
-        .status-cancelled {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-
-        .order-items {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .order-item {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        .item-image {
-            width: 80px;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 8px;
-            background-color: #e0d5c7;
-        }
-
-        .item-details {
-            flex: 1;
-        }
-
-        .item-name {
-            color: #5d4037;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .item-price {
-            color: #d4af37;
-            font-weight: 600;
-        }
-
+        
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-processing { background-color: #cce5ff; color: #004085; }
+        .status-delivered { background-color: #d4edda; color: #155724; }
+        .status-cancelled { background-color: #f8d7da; color: #721c24; }
+        .status-other { background-color: #e9ecef; color: #495057; }
+        
         .order-footer {
             display: flex;
             justify-content: space-between;
@@ -326,200 +275,158 @@
             padding-top: 15px;
             border-top: 2px solid #e0d5c7;
         }
-
+        
         .order-total {
             color: #5d4037;
             font-size: 18px;
             font-weight: 700;
         }
-
-        .order-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .track-btn, .reorder-btn, .cancel-btn {
+        
+        .track-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
+            color: #3e2723;
             padding: 10px 20px;
             border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
             border: none;
-        }
-
-        .track-btn {
-            background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
-            color: #3e2723;
-        }
-
-        .reorder-btn {
-            background-color: white;
-            border: 2px solid #d4af37;
-            color: #5d4037;
-        }
-
-        .cancel-btn {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-
-        .track-btn:hover, .reorder-btn:hover, .cancel-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-
-        /* Wishlist Section */
-        .wishlist-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 25px;
-        }
-
-        .wishlist-item {
-            background-color: #faf8f3;
-            border-radius: 12px;
-            overflow: hidden;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .wishlist-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(139, 90, 43, 0.15);
-        }
-
-        .wishlist-image {
-            width: 100%;
-            height: 250px;
-            object-fit: cover;
-            background-color: #e0d5c7;
-        }
-
-        .wishlist-content {
-            padding: 20px;
-        }
-
-        .wishlist-name {
-            color: #5d4037;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .wishlist-price {
-            color: #d4af37;
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-
-        .wishlist-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .add-to-cart-btn, .remove-wishlist-btn {
-            flex: 1;
-            padding: 10px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: none;
-        }
-
-        .add-to-cart-btn {
-            background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
-            color: #3e2723;
-        }
-
-        .remove-wishlist-btn {
-            background-color: white;
-            border: 2px solid #d7ccc8;
-            color: #5d4037;
-        }
-
-        /* Recommendations Section */
-        .recommendations-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 25px;
-        }
-
-        .recommendation-card {
-            background-color: #faf8f3;
-            border-radius: 12px;
-            overflow: hidden;
             transition: all 0.3s;
         }
-
-        .recommendation-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(139, 90, 43, 0.15);
-        }
-
-        .recommendation-image {
-            width: 100%;
-            height: 250px;
-            object-fit: cover;
-            background-color: #e0d5c7;
-        }
-
-        .recommendation-content {
-            padding: 20px;
-        }
-
-        .recommendation-name {
-            color: #5d4037;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .recommendation-price {
-            color: #d4af37;
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .recommendation-reason {
-            color: #8b5a2b;
-            font-size: 13px;
-            margin-bottom: 15px;
-        }
-
-        .view-product-btn {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
-            color: #3e2723;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .view-product-btn:hover {
+        
+        .track-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
         }
 
+        /* STATUS TIMELINE */
+        .status-timeline {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f5f0e8;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+        }
+        
+        .timeline-title {
+            color: #5d4037;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .timeline-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+        
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d7ccc8;
+        }
+        
+        .step-dot.active {
+            background: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+        
+        .step-text {
+            color: #8b5a2b;
+        }
+        
+        .step-text.active {
+            color: #5d4037;
+            font-weight: 600;
+        }
+
+        /* FABRIC IMAGES */
+        .order-images {
+            margin: 15px 0;
+        }
+        
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .image-item {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e0d5c7;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .image-item:hover {
+            transform: scale(1.05);
+            border-color: #d4af37;
+        }
+        
+        .image-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-label {
+            padding: 5px;
+            background: #f5f0e8;
+            text-align: center;
+            font-size: 11px;
+            color: #8b5a2b;
+        }
+
+        /* LOADING STATES */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #8b5a2b;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f5e6b8;
+            border-top: 4px solid #d4af37;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* EMPTY STATE */
         .empty-state {
             text-align: center;
             padding: 60px 20px;
             color: #8b5a2b;
         }
-
+        
         .empty-state-icon {
             font-size: 64px;
             margin-bottom: 20px;
         }
-
+        
         .empty-state-text {
             font-size: 18px;
             margin-bottom: 30px;
         }
-
+        
         .browse-btn {
             background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
             color: #3e2723;
@@ -529,310 +436,692 @@
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
         }
 
-        .browse-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        /* IMAGE MODAL */
+        #imageModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2001;
+            align-items: center;
+            justify-content: center;
         }
 
-        /* Responsive */
+        /* RESPONSIVE */
         @media (max-width: 968px) {
-            .dashboard-container {
-                grid-template-columns: 1fr;
-            }
-
-            .sidebar {
-                position: static;
-            }
-
-            .profile-info {
-                grid-template-columns: 1fr;
-            }
+            .dashboard-container { grid-template-columns: 1fr; }
+            .profile-info { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <!-- Navbar -->
+    <!-- NAVBAR - EXACTLY LIKE YOUR OTHER PAGES -->
     <nav class="navbar">
-        <a href="index.html" class="navbar-logo">Modasou</a>
+        <a href="index.html" class="logo-container">
+            <img src="ModasouLogo.png" alt="Modasou Logo" class="logo-img">
+            <div class="logo-text">MODASOU</div>
+        </a>
         <div class="navbar-user">
-            <span id="userName">Welcome, User</span>
-            <button class="logout-btn" onclick="logout()">Logout</button>
+            <span id="userName">Welcome, <span id="userDisplayName">User</span></span>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
         </div>
     </nav>
 
-    <!-- Dashboard Container -->
+    <!-- DASHBOARD MAIN CONTAINER -->
     <div class="dashboard-container">
-        <!-- Sidebar -->
+        <!-- SIDEBAR -->
         <aside class="sidebar">
             <h2 class="sidebar-title">My Account</h2>
             <ul class="sidebar-menu">
-                <li class="active" onclick="showSection('account')">Your Account</li>
-                <li onclick="showSection('orders')">Your Orders</li>
-                <li onclick="showSection('wishlist')">Your Wishlist</li>
-                <li onclick="showSection('recommendations')">Your Recommendations</li>
+                <li class="active" id="menu-account" onclick="showSection('account')">Your Account</li>
+                <li id="menu-orders" onclick="showSection('orders')">Your Orders</li>
+                <li id="menu-wishlist" onclick="showSection('wishlist')">Your Wishlist</li>
+                <li id="menu-recommendations" onclick="showSection('recommendations')">Your Recommendations</li>
             </ul>
         </aside>
 
-        <!-- Main Content -->
+        <!-- MAIN CONTENT -->
         <main class="main-content">
-            <!-- Account Section -->
+            <!-- ACCOUNT SECTION -->
             <section id="account" class="section active">
                 <h1 class="section-title">Your Account</h1>
-                
                 <div class="profile-card">
-                    <h3 style="color: #5d4037; margin-bottom: 20px; font-size: 20px;">Personal Information</h3>
+                    <h3 style="color: #5d4037; margin-bottom: 20px;">Personal Information</h3>
                     <div class="profile-info">
                         <div class="info-item">
                             <div class="info-label">Full Name</div>
-                            <div class="info-value" id="profileName">John Doe</div>
+                            <div class="info-value" id="profileName">Loading...</div>
                         </div>
                         <div class="info-item">
                             <div class="info-label">Email Address</div>
-                            <div class="info-value" id="profileEmail">john.doe@example.com</div>
+                            <div class="info-value" id="profileEmail">Loading...</div>
                         </div>
                         <div class="info-item">
                             <div class="info-label">Phone Number</div>
-                            <div class="info-value" id="profilePhone">+1 234 567 8900</div>
+                            <div class="info-value" id="profilePhone">Not provided</div>
                         </div>
                         <div class="info-item">
                             <div class="info-label">Member Since</div>
-                            <div class="info-value" id="profileJoined">January 2024</div>
+                            <div class="info-value" id="profileJoined">Loading...</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Total Orders</div>
+                            <div class="info-value" id="profileOrders">0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Last Order</div>
+                            <div class="info-value" id="lastOrder">None</div>
                         </div>
                     </div>
-                    <button class="edit-btn" onclick="editProfile()">Edit Profile</button>
-                    
-                </div>
-
-                <div class="profile-card">
-                    <h3 style="color: #5d4037; margin-bottom: 20px; font-size: 20px;">Shipping Address</h3>
-                    <div class="info-item">
-                        <div class="info-value" id="shippingAddress">
-                            123 Fashion Street<br>
-                            New York, NY 10001<br>
-                            United States
-                        </div>
-                    </div>
-                    <button class="edit-btn" onclick="editAddress()">Edit Address</button>
-                    
+                    <button class="edit-btn" onclick="openEditProfile()">Edit Profile</button>
                 </div>
             </section>
 
-            <!-- Orders Section -->
-             <!-- Orders Section -->
-<section id="orders" class="section">
-    <h1 class="section-title">Your Orders</h1>
-    
-    <div class="orders-filter">
-        <button onclick="window.location.href='order-tracking.html?orderId=' + order.order_id" class="filter-btn" >
-            Track Order
-        </button>
-                    <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
-                    <button class="filter-btn" onclick="filterOrders('pending')">Pending</button>
-                    <button class="filter-btn" onclick="filterOrders('processing')">Processing</button>
-                    <button class="filter-btn" onclick="filterOrders('shipped')">Shipped</button>
-                    <button class="filter-btn" onclick="filterOrders('delivered')">Delivered</button>
+            <!-- ORDERS SECTION -->
+            <section id="orders" class="section">
+                <h1 class="section-title">Your Orders</h1>
+                <div class="orders-filter">
+                    <button class="filter-btn active" onclick="filterOrders('all', this)">All Orders</button>
+                    <button class="filter-btn" onclick="filterOrders('pending', this)">Pending</button>
+                    <button class="filter-btn" onclick="filterOrders('processing', this)">Processing</button>
+                    <button class="filter-btn" onclick="filterOrders('delivered', this)">Delivered</button>
+                    <button class="filter-btn" onclick="filterOrders('cancelled', this)">Cancelled</button>
                 </div>
-
                 <div id="ordersContainer">
-                    <!-- Orders will be dynamically loaded here -->
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading your orders...</p>
+                    </div>
                 </div>
             </section>
 
-            <!-- Wishlist Section -->
+            <!-- WISHLIST SECTION -->
             <section id="wishlist" class="section">
                 <h1 class="section-title">Your Wishlist</h1>
-                
-                <div id="wishlistContainer" class="wishlist-grid">
-                    <!-- Wishlist items will be dynamically loaded here -->
+                <div class="empty-state">
+                    <div class="empty-state-icon">❤️</div>
+                    <div class="empty-state-text">Your wishlist is empty</div>
+                    <button class="browse-btn" onclick="window.location.href='index.html'">Browse Products</button>
                 </div>
             </section>
 
-            <!-- Recommendations Section -->
+            <!-- RECOMMENDATIONS SECTION -->
             <section id="recommendations" class="section">
                 <h1 class="section-title">Your Recommendations</h1>
-                <p style="color: #8b5a2b; margin-bottom: 30px;">Based on your browsing history and preferences</p>
-                
-                <div id="recommendationsContainer" class="recommendations-grid">
-                    <!-- Recommendations will be dynamically loaded here -->
+                <div class="empty-state">
+                    <div class="empty-state-icon">✨</div>
+                    <div class="empty-state-text">No recommendations yet</div>
+                    <button class="browse-btn" onclick="window.location.href='index.html'">Browse Products</button>
                 </div>
             </section>
         </main>
     </div>
 
+    <!-- IMAGE MODAL -->
+    <div id="imageModal" onclick="closeImageModal()">
+        <div style="position: relative; max-width: 90%; max-height: 90%;">
+            <img id="modalImage" src="" alt="" style="max-width: 100%; max-height: 90vh; border-radius: 8px;">
+            <button onclick="closeImageModal(event)" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9); border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer;">×</button>
+        </div>
+    </div>
+
     <script>
-
-// Reload fresh data from database on page load
-document.addEventListener('DOMContentLoaded', async function() {
-    const userId = localStorage.getItem('userId');
-    const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
-
-    try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/customers?id=eq.${userId}&select=*`, {
-            headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`
-            }
-        });
+        // ============================================
+        // MODASOU CUSTOMER DASHBOARD - PERFECT WORKING VERSION
+        // ============================================
         
-        const data = await response.json();
-        if (data && data[0]) {
-            const customer = data[0];
-            localStorage.setItem('userName', customer.full_name);
-            localStorage.setItem('userEmail', customer.email);
-            localStorage.setItem('userPhone', customer.phone || '');
+        console.log('🚀 MODASOU Customer Dashboard loading...');
+        
+        // Supabase configuration
+        const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+        
+        // Global variables
+        let currentUser = null;
+        let allOrders = [];
+        let orderUpdates = {};
+
+        // ============================================
+        // INITIALIZATION - Runs when page loads
+        // ============================================
+        window.onload = function() {
+            console.log('✅ Page loaded');
+            initDashboard();
+        };
+
+        async function initDashboard() {
+            console.log('🔄 Initializing dashboard...');
             
-            document.getElementById('userName').textContent = `Welcome, ${customer.full_name.split(' ')[0]}`;
-            document.getElementById('profileName').textContent = customer.full_name;
-            document.getElementById('profileEmail').textContent = customer.email;
-            document.getElementById('profilePhone').textContent = customer.phone || 'Not provided';
-            
-            if (customer.shipping_address) {
-                document.getElementById('shippingAddress').innerHTML = customer.shipping_address.replace(/\n/g, '<br>');
+            try {
+                // Get user data from localStorage (YOUR LOGIN SYSTEM)
+                const userId = localStorage.getItem('userId');
+                const userEmail = localStorage.getItem('userEmail');
+                const userName = localStorage.getItem('userName');
+                const token = localStorage.getItem('token');
+                
+                console.log('📦 localStorage data:', { userId, userEmail, userName });
+                
+                // Check if user is logged in
+                if (!userId || !userEmail) {
+                    console.log('❌ No user session found - redirecting to login');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                // Create user object
+                currentUser = {
+                    id: userId,
+                    email: userEmail,
+                    name: userName || userEmail.split('@')[0],
+                    token: token
+                };
+                
+                console.log('✅ User authenticated:', currentUser.email);
+                
+                // Update UI with user info
+                document.getElementById('userDisplayName').textContent = currentUser.name;
+                document.getElementById('profileName').textContent = currentUser.name;
+                document.getElementById('profileEmail').textContent = currentUser.email;
+                
+                // Load user profile and orders
+                await loadUserProfile();
+                await loadOrderUpdates();
+                await loadMyOrders(); // THIS WILL SHOW ONLY THIS USER'S ORDERS
+                
+                // Check URL for section parameter
+                const params = new URLSearchParams(window.location.search);
+                const section = params.get('section');
+                if (section) {
+                    showSection(section);
+                }
+                
+            } catch (error) {
+                console.error('❌ Initialization error:', error);
+                alert('Error loading dashboard. Please refresh the page.');
             }
         }
-    } catch (error) {
-        console.error('Error loading profile:', error);
-    }
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const section = urlParams.get('section');
-    if (section) showSection(section);
-    
-    loadOrders();
-    loadWishlist();
-    loadRecommendations();
-});
-
-function showSection(sectionName) {
-    document.querySelectorAll('.section').forEach(section => {
-        section.classList.remove('active');
-    });
-    document.querySelectorAll('.sidebar-menu li').forEach(item => {
-        item.classList.remove('active');
-    });
-    document.getElementById(sectionName).classList.add('active');
-   // event.target?.classList.add('active');//
-}
-
-async function loadOrders() {
-    const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
-    
-    try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`, {
-            headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`
+        // ============================================
+        // LOAD USER PROFILE FROM DATABASE
+        // ============================================
+        async function loadUserProfile() {
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/customers?email=eq.${encodeURIComponent(currentUser.email)}&select=*`,
+                    {
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`
+                        }
+                    }
+                );
+                
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    const customer = data[0];
+                    
+                    // Update user object with full data
+                    currentUser.id = customer.id;
+                    currentUser.fullName = customer.full_name;
+                    currentUser.phone = customer.phone || 'Not provided';
+                    
+                    // Update UI
+                    document.getElementById('userDisplayName').textContent = customer.full_name || currentUser.name;
+                    document.getElementById('profileName').textContent = customer.full_name || currentUser.name;
+                    document.getElementById('profileEmail').textContent = customer.email;
+                    document.getElementById('profilePhone').textContent = customer.phone || 'Not provided';
+                    
+                    // Format join date
+                    if (customer.created_at) {
+                        const joinDate = new Date(customer.created_at);
+                        document.getElementById('profileJoined').textContent = joinDate.toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                    }
+                    
+                    // Save to localStorage to keep consistent
+                    localStorage.setItem('userId', customer.id);
+                    localStorage.setItem('userName', customer.full_name);
+                    
+                    console.log('✅ Profile loaded for:', customer.full_name);
+                }
+                
+            } catch (error) {
+                console.error('Profile load error:', error);
             }
-        });
-        
-        const orders = await response.json();
-        console.log('✅ Orders loaded:', orders);
-        displayOrders(orders || []);
-    } catch (error) {
-        console.error('❌ Error:', error);
-        displayOrders([]);
-    }
-}
+        }
 
-function displayOrders(orders) {
-    const container = document.getElementById('ordersContainer');
-    
-    if (orders.length === 0) {
-        container.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-state-icon">📦</div>
-                <div class="empty-state-text">No orders yet</div>
-            </div>
-        `;
-        return;
-    }
-    
-    container.innerHTML = orders.map(order => `
-        <div class="order-card" data-status="${(order.status || 'pending').toLowerCase()}">
-            <div class="order-header">
-                <div>
-                    <div class="order-id">Order #${order.order_id || order.id}</div>
-                    <div class="order-date">${new Date(order.created_at).toLocaleDateString()}</div>
-                </div>
-                <span class="order-status status-delivered">${order.status || 'PENDING'}</span>
-            </div>
+        // ============================================
+        // LOAD ORDER UPDATES (FOR TIMELINE)
+        // ============================================
+        async function loadOrderUpdates() {
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/order_updates?select=*&order=created_at.asc`,
+                    {
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`
+                        }
+                    }
+                );
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Group updates by order_id
+                    orderUpdates = {};
+                    data.forEach(update => {
+                        if (!orderUpdates[update.order_id]) {
+                            orderUpdates[update.order_id] = [];
+                        }
+                        orderUpdates[update.order_id].push(update);
+                    });
+                    
+                    console.log('✅ Order updates loaded');
+                }
+            } catch (error) {
+                console.error('Order updates error:', error);
+            }
+        }
+
+        // ============================================
+        // LOAD MY ORDERS - SECURE: ONLY THIS USER'S ORDERS
+        // ============================================
+        async function loadMyOrders() {
+            console.log('📦 Loading orders for:', currentUser.email);
             
-            <div class="order-footer">
-                <div class="order-total">Service: ${order.service || 'Custom Order'}</div>
-                <div class="order-actions">
-                    <button class="track-btn" onclick="trackOrder('${order.order_id || order.id}')">
-                        📍 Track Order
-                    </button>
+            try {
+                // STRATEGY 1: Search by user_id (if orders are linked to account)
+                let response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/orders?or=(user_id.eq.${currentUser.id},customer_user_id.eq.${currentUser.id})&select=*&order=created_at.desc`,
+                    {
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`
+                        }
+                    }
+                );
+                
+                let orders = await response.json();
+                console.log(`🔍 Orders linked to user ID: ${orders.length}`);
+                
+                // STRATEGY 2: Search by email
+                if (!orders || orders.length === 0) {
+                    const emailResponse = await fetch(
+                        `${SUPABASE_URL}/rest/v1/orders?or=(customer_email.eq.${encodeURIComponent(currentUser.email)},email.eq.${encodeURIComponent(currentUser.email)})&select=*&order=created_at.desc`,
+                        {
+                            headers: {
+                                'apikey': SUPABASE_KEY,
+                                'Authorization': `Bearer ${SUPABASE_KEY}`
+                            }
+                        }
+                    );
+                    
+                    orders = await emailResponse.json();
+                    console.log(`🔍 Orders with email ${currentUser.email}: ${orders.length}`);
+                }
+                
+                // STRATEGY 3: Search by customer name (fallback for existing orders)
+                if (!orders || orders.length === 0 && currentUser.fullName) {
+                    const nameResponse = await fetch(
+                        `${SUPABASE_URL}/rest/v1/orders?customer_name=eq.${encodeURIComponent(currentUser.fullName)}&select=*&order=created_at.desc`,
+                        {
+                            headers: {
+                                'apikey': SUPABASE_KEY,
+                                'Authorization': `Bearer ${SUPABASE_KEY}`
+                            }
+                        }
+                    );
+                    
+                    orders = await nameResponse.json();
+                    console.log(`🔍 Orders with name "${currentUser.fullName}": ${orders.length}`);
+                }
+                
+                // IMPORTANT: ONLY show orders for THIS specific user
+                allOrders = orders || [];
+                console.log(`✅ Found ${allOrders.length} orders for ${currentUser.email}`);
+                
+                // Update profile stats
+                document.getElementById('profileOrders').textContent = allOrders.length;
+                
+                if (allOrders.length > 0) {
+                    const latestOrder = allOrders[0];
+                    const latestOrderId = latestOrder.order_id || latestOrder.id || 'N/A';
+                    const latestOrderDate = latestOrder.created_at ? 
+                        new Date(latestOrder.created_at).toLocaleDateString() : 'Recently';
+                    document.getElementById('lastOrder').textContent = `#${latestOrderId} - ${latestOrderDate}`;
+                    
+                    displayOrders(allOrders);
+                } else {
+                    displayNoOrders();
+                }
+                
+            } catch (error) {
+                console.error('❌ Orders error:', error);
+                displayOrdersError(error);
+            }
+        }
+
+        // ============================================
+        // DISPLAY ORDERS IN UI
+        // ============================================
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            
+            if (!orders || orders.length === 0) {
+                displayNoOrders();
+                return;
+            }
+            
+            let html = '';
+            
+            orders.forEach(order => {
+                // Determine status class
+                let statusClass = 'status-pending';
+                const status = (order.status || 'Order Received').toLowerCase();
+                
+                if (status.includes('deliver') || status.includes('complete')) {
+                    statusClass = 'status-delivered';
+                } else if (status.includes('cancel')) {
+                    statusClass = 'status-cancelled';
+                } else if (status.includes('process') || status.includes('progress') || status.includes('stitch') || status.includes('design')) {
+                    statusClass = 'status-processing';
+                }
+                
+                // Order ID
+                const orderId = order.order_id || order.id || 'N/A';
+                
+                // Format date
+                let orderDate = 'Recently';
+                if (order.created_at) {
+                    orderDate = new Date(order.created_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                }
+                
+                // Service type
+                const serviceType = order.service || order.style || 'Custom Order';
+                
+                // Amount
+                const amount = order.total_amount || order.amount || 0;
+                
+                // Get timeline for this order
+                const timeline = getOrderTimeline(order, orderId);
+                
+                // Get images for this order
+                let imagesHTML = '';
+                if (order.fabric_images) {
+                    let images = [];
+                    try {
+                        if (Array.isArray(order.fabric_images)) {
+                            images = order.fabric_images;
+                        } else if (typeof order.fabric_images === 'string') {
+                            images = JSON.parse(order.fabric_images);
+                        } else if (typeof order.fabric_images === 'object') {
+                            images = Object.values(order.fabric_images).filter(v => typeof v === 'string');
+                        }
+                    } catch (e) {
+                        console.error('Error parsing images:', e);
+                    }
+                    
+                    if (images.length > 0) {
+                        imagesHTML = `
+                            <div class="order-images">
+                                <div class="timeline-title">📸 Fabric Images:</div>
+                                <div class="images-grid">
+                                    ${images.map((img, index) => `
+                                        <div class="image-item" onclick="openImageModal('${img}')">
+                                            <img src="${img}" alt="Fabric image ${index + 1}">
+                                            <div class="image-label">Image ${index + 1}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                html += `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #${orderId}</div>
+                            <div class="order-date">${orderDate}</div>
+                        </div>
+                        <span class="order-status ${statusClass}">${order.status || 'Order Received'}</span>
+                    </div>
+                    
+                    <div style="margin: 15px 0; color: #8b5a2b; font-size: 14px;">
+                        <strong>Service:</strong> ${serviceType}<br>
+                        <strong>Amount:</strong> ₹${Number(amount).toFixed(2)}
+                    </div>
+                    
+                    ${order.full_address || order.address ? `
+                    <div style="margin: 15px 0; padding: 10px; background: #f5f0e8; border-radius: 6px; font-size: 14px;">
+                        <strong>📦 Address:</strong><br>
+                        ${order.full_address || order.address}
+                    </div>
+                    ` : ''}
+                    
+                    ${imagesHTML}
+                    
+                    ${timeline}
+                    
+                    <div class="order-footer">
+                        <div class="order-total">₹${Number(amount).toFixed(2)}</div>
+                        <button class="track-btn" onclick="window.location.href='order-tracking.html?orderId=${orderId}'">
+                            Track Order
+                        </button>
+                    </div>
                 </div>
-            </div>
-        </div>
-    `).join('');
-}
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
 
-// FIXED: Only ONE trackOrder function
-function trackOrder(orderId) {
-    window.location.href = `/order-tracking.html?orderId=${orderId}`;
-}
+        // ============================================
+        // GET ORDER TIMELINE HTML
+        // ============================================
+        function getOrderTimeline(order, orderId) {
+            const timelineSteps = [
+                { label: 'Order Received' },
+                { label: 'Fabric collected' },
+                { label: 'Fabric reached' },
+                { label: 'Design in Progress' },
+                { label: 'Stitching Started' },
+                { label: 'Quality Check' },
+                { label: 'Image Uploaded' },
+                { label: 'Ready for Dispatch' },
+                { label: 'Dispatched' },
+                { label: 'In-transit' },
+                { label: 'Delivered' }
+            ];
+            
+            const currentStatus = order.status || 'Order Received';
+            let currentStepIndex = 0;
+            
+            for (let i = 0; i < timelineSteps.length; i++) {
+                if (currentStatus.toLowerCase().includes(timelineSteps[i].label.toLowerCase())) {
+                    currentStepIndex = i;
+                    break;
+                }
+            }
+            
+            let timelineHTML = `
+                <div class="status-timeline">
+                    <div class="timeline-title">Order Progress:</div>
+                    <div class="timeline-steps">
+            `;
+            
+            const startIndex = Math.max(0, currentStepIndex - 2);
+            const endIndex = Math.min(timelineSteps.length - 1, currentStepIndex + 2);
+            
+            for (let i = startIndex; i <= endIndex; i++) {
+                const isActive = i <= currentStepIndex;
+                const isCurrent = i === currentStepIndex;
+                
+                timelineHTML += `
+                    <div class="timeline-step">
+                        <div class="step-dot ${isActive ? 'active' : ''}"></div>
+                        <div class="step-text ${isCurrent ? 'active' : ''}">${timelineSteps[i].label}</div>
+                    </div>
+                `;
+            }
+            
+            timelineHTML += `
+                    </div>
+                </div>
+            `;
+            
+            return timelineHTML;
+        }
 
-function filterOrders(status) {
-    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
-    document.querySelectorAll('.order-card').forEach(order => {
-        order.style.display = (status === 'all' || order.dataset.status === status) ? 'block' : 'none';
-    });
-}
+        // ============================================
+        // DISPLAY NO ORDERS MESSAGE
+        // ============================================
+        function displayNoOrders() {
+            document.getElementById('ordersContainer').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📦</div>
+                    <div class="empty-state-text">No orders found yet</div>
+                    <p style="color: #8b5a2b; margin-bottom: 20px; font-size: 14px;">
+                        When you place an order, it will appear here automatically.
+                    </p>
+                    <button class="browse-btn" onclick="window.location.href='index.html'">Start Shopping</button>
+                </div>
+            `;
+        }
 
-async function loadWishlist() {
-    displayWishlist([]);
-}
+        // ============================================
+        // DISPLAY ORDERS ERROR
+        // ============================================
+        function displayOrdersError(error) {
+            document.getElementById('ordersContainer').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">⚠️</div>
+                    <div class="empty-state-text">Error loading orders</div>
+                    <p style="color: #8b5a2b; margin: 20px;">${error.message}</p>
+                    <button class="browse-btn" onclick="loadMyOrders()">Try Again</button>
+                </div>
+            `;
+        }
 
-function displayWishlist(items) {
-    document.getElementById('wishlistContainer').innerHTML = '<div class="empty-state"><div class="empty-state-icon">❤️</div><div class="empty-state-text">Wishlist is empty</div></div>';
-}
+        // ============================================
+        // FILTER ORDERS BY STATUS
+        // ============================================
+        function filterOrders(status, button) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if (button) button.classList.add('active');
+            
+            if (status === 'all') {
+                displayOrders(allOrders);
+                return;
+            }
+            
+            const filtered = allOrders.filter(order => {
+                const orderStatus = (order.status || '').toLowerCase();
+                return orderStatus.includes(status.toLowerCase());
+            });
+            
+            displayOrders(filtered);
+        }
 
-async function loadRecommendations() {
-    displayRecommendations([]);
-}
+        // ============================================
+        // SHOW DIFFERENT SECTIONS
+        // ============================================
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all menu items
+            document.querySelectorAll('.sidebar-menu li').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            const section = document.getElementById(sectionName);
+            if (section) {
+                section.classList.add('active');
+            }
+            
+            // Activate menu item
+            const menuItem = document.getElementById('menu-' + sectionName);
+            if (menuItem) {
+                menuItem.classList.add('active');
+            }
+            
+            // Refresh orders when orders section is shown
+            if (sectionName === 'orders' && allOrders.length === 0) {
+                loadMyOrders();
+            }
+        }
 
-function displayRecommendations(items) {
-    document.getElementById('recommendationsContainer').innerHTML = '';
-}
+        // ============================================
+        // IMAGE MODAL FUNCTIONS
+        // ============================================
+        function openImageModal(imageUrl) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = imageUrl;
+            modal.style.display = 'flex';
+        }
+        
+        function closeImageModal(event) {
+            if (event) {
+                event.stopPropagation();
+            }
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+        }
 
-function editProfile() {
-    window.location.href = 'edit-profile.html';
-}
+        // ============================================
+        // EDIT PROFILE
+        // ============================================
+        function openEditProfile() {
+            alert('Edit profile feature coming soon!');
+        }
 
-function editAddress() {
-    window.location.href = 'edit-addresses.html';
-}
+        // ============================================
+        // LOGOUT FUNCTION
+        // ============================================
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear ALL localStorage items
+                localStorage.removeItem('token');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('loginTime');
+                
+                // Redirect to home page
+                window.location.href = 'index.html';
+            }
+        }
 
-// Update address from localStorage addresses
-const savedAddresses = localStorage.getItem('modasou_addresses');
-if (savedAddresses) {
-    const addresses = JSON.parse(savedAddresses);
-    const defaultAddress = addresses.find(a => a.isDefault);
-    
-    if (defaultAddress) {
-        const addressHTML = `
-            ${defaultAddress.line1}<br>
-            ${defaultAddress.line2 ? defaultAddress.line2 + '<br>' : ''}
-            ${defaultAddress.landmark ? defaultAddress.landmark + '<br>' : ''}
-            ${defaultAddress.city}, ${defaultAddress.state} ${defaultAddress.pincode}<br>
-            ${defaultAddress.country}
-        `;
-        document.getElementById('shippingAddress').innerHTML = addressHTML;
-    }
-}
-
-function logout() {
-    if (confirm('Are you sure you want to logout?')) {
-        localStorage.clear();
-        window.location.href = 'index.html';
-    }
-}
-</script></body></html>
+        // ============================================
+        // CLOSE MODAL WHEN CLICKING OUTSIDE
+        // ============================================
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

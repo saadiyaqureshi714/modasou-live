@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skirts - Modasou</title>
+    <link rel="stylesheet" href="../navbar.css">
+    <style>
+        .design-section {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        .design-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 80px;
+            background: linear-gradient(135deg, #f5e6b0 0%, #ffe6a7 50%);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(51, 19, 0, 0.15);
+        }
+
+        .design-item:nth-child(even) {
+            direction: rtl;
+        }
+
+        .design-item:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .design-image {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(51, 19, 0, 0.3);
+        }
+
+        .design-content {
+            padding: 20px;
+        }
+
+        .design-title {
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            color: #331300;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .design-description {
+            font-size: 16px;
+            color: #4b2e1f;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .book-consultation-btn {
+            background-color: #331300;
+            color: #f5e6b0;
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .book-consultation-btn:hover {
+            background-color: #4b2e1f;
+            color: #d4af37;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(51, 19, 0, 0.4);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #331300 0%, #4b2e1f 100%);
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 4px solid #d4af37;
+        }
+
+        .page-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 48px;
+            background: linear-gradient(90deg, #f5e6b8, #d4af37, #b8962e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            font-size: 20px;
+            color: #f5e6b0;
+        }
+
+        .footer {
+            background-color: #331300;
+            color: #f5e6b0;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .design-item {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+
+            .design-item:nth-child(even) {
+                direction: ltr;
+            }
+
+            .design-title {
+                font-size: 24px;
+            }
+
+            .page-header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <img src="../logo.png" alt="Modasou Logo" class="logo-img">
+            <div class="logo-text">MODASOU</div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Skirt Collection</h1>
+        <p>From pencil to mermaid - elegant silhouettes for every occasion</p>
+    </div>
+
+    <div class="design-section">
+        <!-- Pencil Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-pencil.jpg" alt="Pencil Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Pencil Skirt</h2>
+                <p class="design-description">
+                    A slim, straight silhouette that tapers toward the hem, usually knee-length or midi. Common in formal, office, and structured elegant wear. Perfect for professional settings and business meetings, this classic design offers a sophisticated look that never goes out of style. Pair it with a blazer for the ultimate power ensemble.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Pencil Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Peg Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-peg.jpg" alt="Peg Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Peg Skirt</h2>
+                <p class="design-description">
+                    A fitted waist and hip with a narrow, tucked-in hem creating a pegged shape. Often cropped or knee-length with a tailored, modern aesthetic. This contemporary design is perfect for fashion-forward individuals who want to make a statement while maintaining a polished look.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Peg Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Cowl Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-cowl.jpg" alt="Cowl Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Cowl Skirt</h2>
+                <p class="design-description">
+                    Features soft, draped folds created by excess fabric falling in curves. Typically midi length with a fluid, relaxed, and sensual look. The elegant draping creates beautiful movement and a sophisticated silhouette that's perfect for evening events and special occasions.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Cowl Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Tulip Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-tulip.jpg" alt="Tulip Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Tulip Skirt</h2>
+                <p class="design-description">
+                    Overlapping panels curve inward at the hem, resembling a tulip shape. Usually knee-length and worn for semi-formal or feminine styling. This unique design creates an interesting visual element while maintaining a flattering silhouette that's both playful and elegant.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Tulip Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Petal Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-petal.jpg" alt="Petal Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Petal Skirt</h2>
+                <p class="design-description">
+                    Layered or overlapping panels shaped like petals around the waist or hem. Creates a soft, decorative silhouette suited for dressy or occasion wear. The delicate petal-like layers add dimension and movement, making it perfect for weddings, parties, and special celebrations.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Petal Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Peplum Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-peplum.jpg" alt="Peplum Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Peplum Skirt</h2>
+                <p class="design-description">
+                    A fitted skirt with an added flared ruffle at the waist. Accentuates the hips and is often used in statement or dressy outfits. The peplum detail creates a feminine silhouette that flatters the figure while adding a touch of drama to your ensemble.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Peplum Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Draped Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-draped.jpg" alt="Draped Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Draped Skirt</h2>
+                <p class="design-description">
+                    Fabric is gathered and arranged asymmetrically around the body. Can be mini to midi length, giving an elegant and sculptural look. The artistic draping creates a unique piece that combines comfort with high fashion, perfect for those who appreciate avant-garde styling.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Draped Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Sarong Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-sarong.jpg" alt="Sarong Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Sarong Skirt</h2>
+                <p class="design-description">
+                    A wrap-style skirt inspired by traditional sarongs, tied or fastened at the waist. Usually relaxed fit and associated with resort or casual wear. This versatile piece is perfect for beach vacations, summer outings, and laid-back occasions while maintaining an effortlessly chic look.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Sarong Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Slit Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-slit.jpg" alt="Slit Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Slit Skirt</h2>
+                <p class="design-description">
+                    A straight or fitted skirt with a vertical slit for movement. Length varies, commonly midi or maxi, balancing elegance and functionality. The strategic slit adds a touch of allure while ensuring ease of movement, making it ideal for both day and evening wear.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Slit Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Rara Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-rara.jpg" alt="Rara Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Rara Skirt</h2>
+                <p class="design-description">
+                    Tiered layers with a flared, short silhouette. Playful and youthful, often seen in casual or dance-inspired looks. The fun, flirty design with multiple tiers creates movement and energy, perfect for parties, festivals, and casual summer days.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Rara Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Bubble Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-bubble.jpg" alt="Bubble Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Bubble Skirt</h2>
+                <p class="design-description">
+                    A voluminous skirt where the hem is tucked under to create a rounded shape. Typically knee-length and used for bold, fashion-forward styles. This statement piece adds drama and personality to your outfit, perfect for those who aren't afraid to stand out.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Bubble Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Wraparound Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-wraparound.jpg" alt="Wraparound Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Wraparound Skirt</h2>
+                <p class="design-description">
+                    Constructed by wrapping one panel over another and securing at the waist. Adjustable fit with a versatile casual to semi-formal aesthetic. The wrap design offers flexibility in fit and styling, making it a practical yet stylish addition to any wardrobe.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Wraparound Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Fly Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-fly.jpg" alt="Fly Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Fly Skirt</h2>
+                <p class="design-description">
+                    Features a fly opening similar to trousers at the front. Straight or fitted in silhouette, often used in tailored or utility-inspired designs. This practical design element adds a modern, structured touch to the traditional skirt, perfect for contemporary professional wear.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Fly Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Straight Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-straight.jpg" alt="Straight Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Straight Skirt</h2>
+                <p class="design-description">
+                    Falls straight from hip to hem with minimal shaping. Knee to midi length, suitable for classic, formal, or minimalist styling. This timeless design is a wardrobe staple that offers versatility and elegance for professional and casual occasions alike.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Straight Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Gore Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-gore.jpg" alt="Gore Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Gore Skirt</h2>
+                <p class="design-description">
+                    Made from vertical panels that flare toward the hem. Creates a fitted waist with controlled fullness, often midi or maxi in length. The panel construction provides a flattering fit that moves beautifully, combining structure with fluid movement.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Gore Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Godet Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-godet.jpg" alt="Godet Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Godet Skirt</h2>
+                <p class="design-description">
+                    Has triangular godet inserts that add flare and movement at the hem. Common in midi or maxi lengths with a graceful, flowing aesthetic. The strategic inserts create beautiful movement while maintaining a fitted silhouette through the hips and thighs.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Godet Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Mermaid Skirt -->
+        <div class="design-item">
+            <div>
+                <img src="../images/skirt-mermaid.jpg" alt="Mermaid Skirt" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Mermaid Skirt</h2>
+                <p class="design-description">
+                    A fitted silhouette through the waist, hips, and knees that flares out at the hem. Usually midi to maxi length, associated with dramatic, elegant, and occasion wear. This show-stopping design hugs your curves before flaring out, creating a stunning hourglass silhouette perfect for formal events and celebrations.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Mermaid Skirt')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Modasou. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function bookConsultation(designName) {
+            alert('Booking consultation for: ' + designName + '\n\nOur team will contact you shortly to schedule your personalized fitting session.');
+        }
+    </script>
+</body>
+</html>

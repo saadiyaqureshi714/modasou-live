@@ -1184,3 +1184,69 @@ footer {
   max-width: 600px;
   margin: 0 auto 30px auto;
 }
+
+
+
+
+/* Logo fixes for mobile */
+@media (max-width: 768px) {
+  .logo-img {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    object-fit: contain; /* Changed from cover to contain */
+    padding: 2px; /* Add padding so logo doesn't touch border */
+    background: var(--chocolate); /* Add background */
+  }
+
+  .logo-container {
+    flex-shrink: 0;
+    gap: 10px; /* Reduce gap on mobile */
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-img {
+    width: 35px;
+    height: 35px;
+  }
+}
+
+@media (max-width: 375px) {
+  .logo-img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+
+
+.services-arrow {
+  position: fixed;        /* ✅ completely outside navbar flow */
+  top: 10px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: bounceDown 1s ease-in-out infinite;
+}
+
+.services-arrow span {
+  font-size: 10px;
+  color: #c9a84c;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.services-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(6px); }
+}

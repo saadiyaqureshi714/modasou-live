@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dress / Maxi Measurements — MODASOU</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--chocolate:#3b1f0f;--gold:#d4af37;--gold-dark:#b8901f;--light-gold:#f6e7b2;--cream:#ffe6a7;--success:#28a745;--error:#dc3545;}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{background:linear-gradient(135deg,#fff8e1 0%,#ffe6a7 100%);color:var(--chocolate);min-height:100vh;}
+    #toast-container{position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;}
+    .toast{min-width:280px;padding:14px 18px;border-radius:10px;color:white;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tIn .3s ease,tOut .4s ease 3.8s forwards;}
+    .toast.success{background:var(--success);}.toast.error{background:var(--error);}.toast.info{background:#17a2b8;}.toast.warning{background:#e07b00;}
+    @keyframes tIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes tOut{from{opacity:1}to{opacity:0;transform:translateX(110%)}}
+    #loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:9998;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+    #loading-overlay.active{display:flex;}
+    .spinner{width:48px;height:48px;border:5px solid #f0e0c0;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .navbar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background:#331300;position:sticky;top:0;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+    .logo-container{display:flex;align-items:center;gap:15px;text-decoration:none;}
+    .logo-img{width:55px;height:55px;border:2px solid var(--gold);border-radius:50%;object-fit:cover;}
+    .logo-text{font-family:'Cinzel',serif;font-size:28px;font-weight:600;background:linear-gradient(90deg,var(--light-gold),var(--gold),#b8962e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .nav-link{color:var(--light-gold);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:6px;transition:.3s;}
+    .nav-link:hover{color:var(--gold);background:rgba(212,175,55,.1);}
+    .flow-progress{max-width:860px;margin:24px auto 0;padding:0 20px;}
+    .fp-steps{display:flex;align-items:center;justify-content:center;gap:0;}
+    .fp-step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;}
+    .fp-circle{width:38px;height:38px;border-radius:50%;border:3px solid #ddd;background:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#aaa;transition:.3s;z-index:1;}
+    .fp-step.done .fp-circle{background:var(--success);border-color:var(--success);color:white;}
+    .fp-step.active .fp-circle{background:var(--gold);border-color:var(--gold);color:white;box-shadow:0 0 0 5px rgba(212,175,55,.2);}
+    .fp-label{font-size:11px;font-weight:600;color:#aaa;text-align:center;}
+    .fp-step.done .fp-label,.fp-step.active .fp-label{color:var(--chocolate);}
+    .fp-line{flex:1;height:3px;background:#ddd;margin-bottom:18px;}
+    .fp-line.done{background:var(--success);}
+    .page-header{max-width:860px;margin:28px auto 0;padding:0 20px;}
+    .header-card{background:linear-gradient(135deg,#3b1f0f,#6b3a20);border-radius:16px;padding:28px 32px;display:flex;align-items:center;gap:20px;}
+    .header-icon{font-size:48px;flex-shrink:0;}
+    .header-title{font-family:'Cinzel',serif;font-size:26px;color:var(--light-gold);margin-bottom:4px;}
+    .header-sub{font-size:14px;color:#c9a47a;}
+    .guide-section{max-width:860px;margin:24px auto 0;padding:0 20px;}
+    .guide-card{background:white;border-radius:16px;padding:24px;border:2px solid #e8d87f;box-shadow:0 4px 16px rgba(59,31,15,.08);}
+    .guide-card h3{font-family:'Cinzel',serif;font-size:18px;color:var(--chocolate);margin-bottom:16px;}
+    .guide-images{display:block;width:100%;}
+    .guide-images img{display:block;width:100%;height:auto;margin-bottom:24px;border-radius:12px;border:2px solid var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.12);}
+    .guide-images img:last-child{margin-bottom:0;}
+    .form-section{max-width:860px;margin:24px auto 0;padding:0 20px;}
+    .form-card{background:white;border-radius:16px;padding:32px;border:2px solid #e8d87f;box-shadow:0 4px 16px rgba(59,31,15,.08);}
+    .form-card h3{font-family:'Cinzel',serif;font-size:20px;color:var(--chocolate);margin-bottom:6px;}
+    .form-card p{font-size:13px;color:#888;margin-bottom:24px;}
+    .measure-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #f5f0e8;}
+    .measure-row:last-of-type{border-bottom:none;}
+    .measure-row label{font-size:14px;font-weight:500;color:var(--chocolate);flex:1;}
+    .input-wrap{display:flex;align-items:center;border:2px solid #e0d0b0;border-radius:10px;overflow:hidden;background:white;flex-shrink:0;transition:.3s;}
+    .input-wrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.1);}
+    .input-wrap input{width:80px;padding:10px 12px;border:none;outline:none;font-size:15px;text-align:center;font-family:'Poppins',sans-serif;}
+    .input-wrap input::-webkit-outer-spin-button,.input-wrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+    .input-wrap input[type=number]{-moz-appearance:textfield;}
+    .unit-label{background:#f5e6b0;padding:10px 12px;font-weight:600;color:var(--chocolate);font-size:13px;border-left:2px solid #e0d0b0;}
+    .method-section{max-width:860px;margin:24px auto 0;padding:0 20px;}
+    .method-card{background:white;border-radius:16px;padding:28px 32px;border:2px solid #e8d87f;box-shadow:0 4px 16px rgba(59,31,15,.08);}
+    .method-card h3{font-family:'Cinzel',serif;font-size:20px;color:var(--chocolate);margin-bottom:20px;}
+    .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .method-option{border:2.5px solid #e0d0b0;border-radius:14px;padding:24px 20px;cursor:pointer;transition:.3s;text-align:center;background:white;}
+    .method-option:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(212,175,55,.15);}
+    .method-option.selected{border-color:var(--gold);background:#fffdf5;box-shadow:0 0 0 3px rgba(212,175,55,.2);}
+    .method-option .m-icon{font-size:40px;margin-bottom:12px;display:block;}
+    .method-option h4{font-family:'Cinzel',serif;font-size:16px;color:var(--chocolate);margin-bottom:6px;}
+    .method-option p{font-size:12px;color:#888;line-height:1.5;}
+    .nav-buttons{max-width:860px;margin:24px auto 60px;padding:0 20px;display:flex;justify-content:space-between;gap:16px;}
+    .btn{padding:14px 28px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:.3s;display:flex;align-items:center;gap:8px;}
+    .btn:disabled{opacity:.5;cursor:not-allowed;}
+    .btn-back{background:#e8e8e8;color:#555;}
+    .btn-back:hover:not(:disabled){background:#d8d8d8;}
+    .btn-next{background:linear-gradient(135deg,#c9a227,#b8901f);color:white;margin-left:auto;box-shadow:0 4px 18px rgba(180,130,20,.4);}
+    .btn-next:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 22px rgba(180,130,20,.5);}
+    .tip-box{background:#fffdf0;border:2px solid var(--gold);border-radius:12px;padding:16px 20px;margin-bottom:20px;font-size:13px;color:var(--chocolate);display:flex;gap:10px;align-items:flex-start;}
+    .tip-box span{font-size:18px;flex-shrink:0;}
+    footer{text-align:center;padding:28px;background:var(--chocolate);color:var(--light-gold);margin-top:60px;font-size:13px;}
+    @media(max-width:768px){
+      .navbar{padding:12px 18px;}.logo-text{font-size:22px;}
+      .method-grid{grid-template-columns:1fr;}
+      .measure-row{flex-direction:column;align-items:flex-start;gap:8px;}
+      .input-wrap{width:100%;}.input-wrap input{flex:1;width:auto;}
+      .nav-buttons{flex-direction:column;}.btn-next{margin-left:0;}
+      .fp-label{display:none;}
+    }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="loading-overlay"><div class="spinner"></div><p>Saving...</p></div>
+
+<header class="navbar">
+  <a href="/index.html" class="logo-container">
+    <img src="/ModasouLogo.png" class="logo-img" alt="MODASOU" onerror="this.style.display='none'">
+    <div class="logo-text">MODASOU</div>
+  </a>
+  <a href="/index.html" class="nav-link">Home</a>
+</header>
+
+<div class="flow-progress">
+  <div class="fp-steps">
+    <div class="fp-step done"><div class="fp-circle">✓</div><div class="fp-label">Fabric &amp; Design</div></div>
+    <div class="fp-line done"></div>
+    <div class="fp-step active"><div class="fp-circle">2</div><div class="fp-label">Measurements</div></div>
+    <div class="fp-line"></div>
+    <div class="fp-step"><div class="fp-circle">3</div><div class="fp-label">Pickup</div></div>
+    <div class="fp-line"></div>
+    <div class="fp-step"><div class="fp-circle">4</div><div class="fp-label">Review</div></div>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="header-card">
+    <span class="header-icon">👗</span>
+    <div>
+      <div class="header-title">Dress / Maxi Measurements</div>
+      <div class="header-sub">Enter your measurements in inches as per the guide below</div>
+    </div>
+  </div>
+</div>
+
+<div class="guide-section">
+  <div class="guide-card">
+    <h3>📖 Measurement Guide</h3>
+    <div class="guide-images">
+      <img src="/dress maxi/img5.jpg" alt="Measurement Guide">
+      <img src="/dress maxi/img11.jpg" alt="Measurement Guide">
+      <img src="/dress maxi/img15.jpg" alt="Measurement Guide">
+      <img src="/dress maxi/img19.jpg" alt="Measurement Guide">
+      <img src="/dress maxi/img23.jpg" alt="Measurement Guide">
+      <img src="/dress maxi/img27.jpg" alt="Measurement Guide">
+    </div>
+  </div>
+</div>
+
+<!--<div class="method-section">
+  <div class="method-card">
+    <h3>How would you like to share measurements?</h3>
+    <div class="method-grid">
+      <div class="method-option selected" id="methodEnter" onclick="selectMethod('enter')">
+        <span class="m-icon">⌨️</span>
+        <h4>Enter Measurements</h4>
+        <p>Fill in your body measurements below for a precise custom fit</p>
+      </div>
+      <div class="method-option" id="methodCloth" onclick="selectMethod('cloth')">
+        <span class="m-icon">👕</span>
+        <h4>Send Reference Cloth</h4>
+        <p>Send us a well-fitting garment — we'll use it as the template</p>
+      </div>
+    </div>
+  </div>
+</div>-->
+
+<div class="form-section" id="measurementsSection">
+  <div class="form-card">
+    <h3>Enter Your Measurements</h3>
+    <p>All measurements in inches. Leave blank if not applicable.</p>
+    <div class="tip-box"><span>💡</span> Use a flexible measuring tape and take measurements over your innerwear for best results.</div>
+    <form id="measurementForm">
+      <div class="measure-row"><label>1. Bust round</label><div class="input-wrap"><input type="number" name="bust_round" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>2. Waist round</label><div class="input-wrap"><input type="number" name="waist_round" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>3. Hip round</label><div class="input-wrap"><input type="number" name="hip_round" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>4. Nape to bust length</label><div class="input-wrap"><input type="number" name="nape_to_bust" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>5. Nape to waist length</label><div class="input-wrap"><input type="number" name="nape_to_waist" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>6. Nape to hip length</label><div class="input-wrap"><input type="number" name="nape_to_hip" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>7. Across shoulder</label><div class="input-wrap"><input type="number" name="across_shoulder" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>8. Across chest</label><div class="input-wrap"><input type="number" name="across_chest" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>9. Armhole</label><div class="input-wrap"><input type="number" name="armhole" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>10. Short sleeve length</label><div class="input-wrap"><input type="number" name="short_sleeve_length" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>11. Short sleeve round</label><div class="input-wrap"><input type="number" name="short_sleeve_round" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>12. Elbow sleeve length</label><div class="input-wrap"><input type="number" name="elbow_sleeve_length" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>13. Elbow sleeve round</label><div class="input-wrap"><input type="number" name="elbow_sleeve_round" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>14. Full sleeve length</label><div class="input-wrap"><input type="number" name="full_sleeve_length" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>15. Full sleeve round</label><div class="input-wrap"><input type="number" name="full_sleeve_round" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>16. Dress length</label><div class="input-wrap"><input type="number" name="dress_length" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>17. Front neck depth</label><div class="input-wrap"><input type="number" name="front_neck_depth" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>18. Back neck depth</label><div class="input-wrap"><input type="number" name="back_neck_depth" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+      <div class="measure-row"><label>19. Nape to flair/bottom attach point</label><div class="input-wrap"><input type="number" name="nape_to_flare_point" step="0.1" placeholder="0"><span class="unit-label">in</span></div></div>
+    </form>
+  </div>
+</div>
+
+<div class="nav-buttons">
+  <button class="btn btn-back" onclick="goBack()">← Back</button>
+  <button class="btn btn-next" id="nextBtn" onclick="handleNext()">Continue to Pickup ➔</button>
+</div>
+
+<footer><p>© 2026 MODASOU — LUXURY, CUSTOMIZED</p></footer>
+
+<script>
+'use strict';
+const SUPABASE_URL  = 'https://gztneesmxwfhdmhqikel.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const SERVICE_NAME = 'dress';
+const MEASUREMENT_KEY = 'dress_measurements';
+const params = new URLSearchParams(location.search);
+let orderId = params.get('order_id') || localStorage.getItem('modasou_order_id') || null;
+const isEdit = params.get('edit') === '1';
+let measurementMethod = 'enter';
+
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='success'?'✅':type==='error'?'❌':type==='warning'?'⚠️':'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(), 4400);
+}
+
+function setLoading(on) {
+  document.getElementById('loading-overlay').classList.toggle('active', on);
+}
+
+function selectMethod(method) {
+  measurementMethod = method;
+  document.getElementById('methodEnter').classList.toggle('selected', method==='enter');
+  document.getElementById('methodCloth').classList.toggle('selected', method==='cloth');
+  document.getElementById('measurementsSection').style.display = method==='enter' ? 'block' : 'none';
+}
+
+function collectMeasurements() {
+  const form = document.getElementById('measurementForm');
+  const data = {};
+  new FormData(form).forEach((val, key) => {
+    data[key] = val.trim() === '' ? null : parseFloat(val);
+  });
+  return data;
+}
+
+function formatMeasurementsForEmail(measurements) {
+  if (!measurements) return '— Send Reference Cloth —';
+  const lines = Object.entries(measurements)
+    .filter(([,v]) => v !== null)
+    .map(([k,v]) => `${k.replace(/_/g,' ')}: ${v}"`)
+    .join('\n');
+  return lines || '— No measurements entered —';
+}
+
+async function handleNext() {
+  const btn = document.getElementById('nextBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  setLoading(true);
+
+  try {
+    const measurements = measurementMethod === 'enter' ? collectMeasurements() : null;
+
+    // Save to localStorage
+    const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+    localStorage.setItem('modasou_step1_local', JSON.stringify({
+      ...existing,
+      measurements,
+      measurementMethod,
+      measurementService: SERVICE_NAME,
+      measurementFormatted: formatMeasurementsForEmail(measurements),
+    }));
+
+    // Save to Supabase
+    if (orderId) {
+      const updateData = {
+        measurement_method: measurementMethod,
+        measurements: measurements,
+        [MEASUREMENT_KEY]: measurements,
+      };
+      const { error } = await sb.from('design_stitch_orders').update(updateData).eq('id', orderId);
+      if (error) console.warn('[MODASOU] Measurement save warning:', error.message);
+    }
+
+    toast('Measurements saved ✓', 'success');
+    setLoading(false);
+    setTimeout(() => {
+      window.location.href = isEdit
+        ? '/new-flow/order-review-new-1.html?order_id=' + (orderId || '')
+        : '/new-flow/pickup-deep.html?order_id=' + (orderId || '');
+    }, 600);
+
+  } catch(err) {
+    console.error(err);
+    setLoading(false);
+    toast('Saved locally. Continuing...', 'warning');
+    setTimeout(() => {
+      window.location.href = isEdit
+        ? '/new-flow/order-review-new-1.html?order_id=' + (orderId || '')
+        : '/new-flow/pickup-deep.html?order_id=' + (orderId || '');
+    }, 1000);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Continue to Pickup ➔';
+  }
+}
+
+function goBack() { history.back(); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (orderId) localStorage.setItem('modasou_order_id', orderId);
+  const saved = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  if (saved.measurements && saved.measurementService === SERVICE_NAME) {
+    const form = document.getElementById('measurementForm');
+    Object.entries(saved.measurements).forEach(([key, val]) => {
+      const input = form.querySelector(`[name="${key}"]`);
+      if (input && val !== null) input.value = val;
+    });
+    if (saved.measurementMethod === 'cloth') selectMethod('cloth');
+  }
+});
+</script>
+</body>
+</html>

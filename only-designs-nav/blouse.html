@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blouse - Modasou</title>
+    <link rel="stylesheet" href="navbar.css">
+    <style>
+        /* Design Item Section */
+        .design-section {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        .design-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 80px;
+            background: linear-gradient(135deg, #f5e6b0 0%, #ffe6a7 50%);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(51, 19, 0, 0.15);
+        }
+
+        .design-item:nth-child(even) {
+            direction: rtl;
+        }
+
+        .design-item:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .design-image {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(51, 19, 0, 0.3);
+        }
+
+        .design-content {
+            padding: 20px;
+        }
+
+        .design-title {
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            color: #331300;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .design-description {
+            font-size: 16px;
+            color: #4b2e1f;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .book-consultation-btn {
+            background-color: #331300;
+            color: #f5e6b0;
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .book-consultation-btn:hover {
+            background-color: #4b2e1f;
+            color: #d4af37;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(51, 19, 0, 0.4);
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #331300 0%, #4b2e1f 100%);
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 4px solid #d4af37;
+        }
+
+        .page-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 48px;
+            background: linear-gradient(90deg, #f5e6b8, #d4af37, #b8962e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            font-size: 20px;
+            color: #f5e6b0;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #331300;
+            color: #f5e6b0;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .design-item {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+
+            .design-item:nth-child(even) {
+                direction: ltr;
+            }
+
+            .design-title {
+                font-size: 24px;
+            }
+
+            .design-description {
+                font-size: 14px;
+            }
+
+            .page-header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <img src="logo.png" alt="Modasou Logo" class="logo-img">
+            <div class="logo-text">MODASOU</div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Blouse Collection</h1>
+        <p>Exquisite handcrafted blouse designs tailored for you</p>
+    </div>
+
+    <!-- Design Sections -->
+    <div class="design-section">
+        <!-- Design 1 -->
+        <div class="design-item">
+            <div>
+                <img src="images/blouse-1.jpg" alt="Embroidered Silk Blouse" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Embroidered Silk Blouse</h2>
+                <p class="design-description">
+                    A luxurious silk blouse featuring intricate zari embroidery work. 
+                    Perfect for weddings and festive occasions. Each piece is handcrafted 
+                    by our skilled artisans using premium quality silk and golden threads. 
+                    The detailed embroidery pattern showcases traditional Indian motifs 
+                    combined with contemporary design elements.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Embroidered Silk Blouse')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Design 2 -->
+        <div class="design-item">
+            <div>
+                <img src="images/blouse-2.jpg" alt="Velvet Designer Blouse" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Velvet Designer Blouse</h2>
+                <p class="design-description">
+                    Rich velvet blouse adorned with exquisite stone work and sequins. 
+                    This statement piece is perfect for evening celebrations and special 
+                    occasions. The deep velvet fabric provides a regal look while the 
+                    carefully placed embellishments add a touch of glamour. Available 
+                    in multiple rich colors to complement your saree or lehenga.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Velvet Designer Blouse')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Design 3 -->
+        <div class="design-item">
+            <div>
+                <img src="images/blouse-3.jpg" alt="Contemporary Cut Blouse" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Contemporary Cut Blouse</h2>
+                <p class="design-description">
+                    A modern take on traditional blouse design featuring unique cuts and 
+                    contemporary styling. Perfect for fashion-forward individuals who want 
+                    to blend tradition with modern aesthetics. This design features 
+                    asymmetric patterns, trendy necklines, and innovative back designs 
+                    that make a bold style statement.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Contemporary Cut Blouse')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Design 4 -->
+        <div class="design-item">
+            <div>
+                <img src="images/blouse-4.jpg" alt="Mirror Work Blouse" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Mirror Work Blouse</h2>
+                <p class="design-description">
+                    Traditional mirror work blouse showcasing the timeless art of Indian 
+                    embroidery. Each mirror is hand-stitched by our expert craftspeople, 
+                    creating a stunning piece that catches light beautifully. Perfect for 
+                    festive celebrations and cultural events. The intricate mirror patterns 
+                    are combined with colorful threadwork for a vibrant look.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Mirror Work Blouse')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Modasou. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function bookConsultation(designName) {
+            alert('Booking consultation for: ' + designName + '\n\nOur team will contact you shortly to schedule your personalized fitting session.');
+        }
+    </script>
+</body>
+</html>

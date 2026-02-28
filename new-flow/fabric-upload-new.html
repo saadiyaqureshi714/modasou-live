@@ -530,12 +530,335 @@
         padding: 20px;
       }
     }
+    /* MOBILE RESPONSIVE - Complete Fix */
+
+@media (max-width: 768px) {
+  /* Navbar adjustments */
+  
+
+  .user-icon {
+    font-size: 16px;
+  }
+
+  /* Header */
+  .header-info {
+    margin: 20px 10px;
+  }
+
+  .header-info h2 {
+    font-size: 24px;
+  }
+
+  .header-info h3 {
+    font-size: 16px;
+  }
+
+  .header-info p {
+    font-size: 13px;
+  }
+
+  /* Container - Single column on mobile */
+  .container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 0 10px;
+  }
+
+  /* Upload boxes */
+  .upload-box {
+    padding: 20px 15px;
+  }
+
+  .upload-box h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+  }
+
+  /* Form sections */
+  .form-section {
+    padding: 15px;
+    margin: 15px 0;
+  }
+
+  .form-section p {
+    font-size: 13px;
+  }
+
+  /* Buttons */
+  .upload-btn,
+  .final-submit {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  /* Rows - Stack on mobile */
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .row label {
+    min-width: unset;
+    font-size: 13px;
+  }
+
+  .row input {
+    width: 100%;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  /* Inline options - Stack on small screens */
+  .inline-options {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .inline-card {
+    width: 100%;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  /* Textarea */
+  textarea {
+    height: 100px;
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  /* Video/Image preview */
+  .video-preview video,
+  .image-preview img {
+    max-height: 200px;
+  }
+
+  /* Sample images grid - 2 columns on mobile */
+  #sample-images-container {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+  }
+
+  .design-card img {
+    height: 200px !important;
+  }
+
+  .design-card p {
+    font-size: 11px;
+  }
+
+  /* Preview overlay */
+  #preview-overlay {
+    padding: 10px;
+  }
+
+  #preview-image-large {
+    height: 200px;
+  }
+
+  .back-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  /* Google card */
+  .google-card {
+    margin: 20px 10px;
+    padding: 20px 15px;
+  }
+
+  .google-card h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+  }
+
+  .google-btn {
+    padding: 12px 20px;
+    font-size: 14px;
+    width: 100%;
+  }
+
+  .google-card input {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .google-card ul {
+    font-size: 11px;
+    padding-left: 15px;
+  }
+
+  #urlPreview {
+    max-height: 200px;
+  }
+
+  /* Navigation buttons */
+  .nav-buttons {
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 15px;
+    margin-bottom: 30px;
+  }
+
+  .nav-btn {
+    padding: 12px 20px;
+    font-size: 14px;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Footer */
+  footer {
+    padding: 20px 15px;
+    font-size: 12px;
+    margin-top: 40px;
+  }
+
+  /* Sample section wrapper */
+  .sample-section-wrapper {
+    padding: 8px;
+  }
+
+  .sample-section-wrapper h3 {
+    font-size: 16px;
+  }
+
+  #see-more-btn {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+
+/* Extra small screens (phones in portrait) */
+@media (max-width: 480px) {
+  .logo-text {
+    font-size: 18px;
+  }
+
+  .header-info h2 {
+    font-size: 20px;
+  }
+
+  .upload-box {
+    padding: 15px 10px;
+  }
+
+  .upload-box h2 {
+    font-size: 18px;
+  }
+
+  .form-section {
+    padding: 12px;
+  }
+
+  /* Single column for sample images on very small screens */
+  #sample-images-container {
+    grid-template-columns: 1fr !important;
+  }
+
+  .design-card img {
+    height: 250px !important;
+  }
+
+  .final-submit {
+    padding: 14px;
+    font-size: 15px;
+  }
+
+  .google-card {
+    padding: 15px 10px;
+  }
+}
+
+/* Landscape orientation fix */
+@media (max-width: 968px) and (orientation: landscape) {
+  .video-preview video,
+  .image-preview img {
+    max-height: 150px;
+  }
+
+  #preview-image-large {
+    height: 150px;
+  }
+
+  .design-card img {
+    height: 180px !important;
+  }
+}
+
+
+@media (max-width: 768px) {
+  /* Keep navbar items in one line */
+  .navbar {
+    padding: 12px 15px;
+    flex-wrap: nowrap; /* Changed from wrap to nowrap */
+    gap: 10px;
+  }
+
+  .logo-container {
+    flex-shrink: 0; /* Prevent logo from shrinking */
+  }
+
+  .logo-img {
+    width: 40px; /* Smaller on mobile */
+    height: 40px;
+  }
+
+  .logo-text {
+    font-size: 18px; /* Smaller text */
+  }
+
+  .nav-links {
+    flex-shrink: 0; /* Prevent nav from wrapping */
+    gap: 8px;
+  }
+
+  .nav-link {
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+
+  .nav-account {
+    padding: 5px 8px;
+    white-space: nowrap; /* Prevent text wrapping */
+  }
+
+  .nav-account span {
+    font-size: 13px;
+  }
+
+  .user-icon {
+    font-size: 14px;
+  }
+}
+
+/* Extra adjustments for very small screens */
+@media (max-width: 375px) {
+  .logo-text {
+    font-size: 16px;
+  }
+
+  .logo-img {
+    width: 35px;
+    height: 35px;
+  }
+
+  .nav-link {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  .nav-account span {
+    font-size: 12px;
+  }
+}
   </style>
 </head>
 <body>
 
   <header class="navbar">
-    <a href="index.html" class="logo-container">
+    <a href="/index.html" class="logo-container">
       <img src="/ModasouLogo.png" class="logo-img" alt="ModaSou Logo">
       <div class="logo-text">MODASOU</div>
     </a>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pants & Trousers - Modasou</title>
+    <link rel="stylesheet" href="../navbar.css">
+    <style>
+        .design-section {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        .design-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 80px;
+            background: linear-gradient(135deg, #f5e6b0 0%, #ffe6a7 50%);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(51, 19, 0, 0.15);
+        }
+
+        .design-item:nth-child(even) {
+            direction: rtl;
+        }
+
+        .design-item:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .design-image {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(51, 19, 0, 0.3);
+        }
+
+        .design-content {
+            padding: 20px;
+        }
+
+        .design-title {
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            color: #331300;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .design-description {
+            font-size: 16px;
+            color: #4b2e1f;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .book-consultation-btn {
+            background-color: #331300;
+            color: #f5e6b0;
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .book-consultation-btn:hover {
+            background-color: #4b2e1f;
+            color: #d4af37;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(51, 19, 0, 0.4);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #331300 0%, #4b2e1f 100%);
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 4px solid #d4af37;
+        }
+
+        .page-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 48px;
+            background: linear-gradient(90deg, #f5e6b8, #d4af37, #b8962e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            font-size: 20px;
+            color: #f5e6b0;
+        }
+
+        .footer {
+            background-color: #331300;
+            color: #f5e6b0;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .design-item {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+
+            .design-item:nth-child(even) {
+                direction: ltr;
+            }
+
+            .design-title {
+                font-size: 24px;
+            }
+
+            .page-header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <img src="../logo.png" alt="Modasou Logo" class="logo-img">
+            <div class="logo-text">MODASOU</div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Pants & Trousers Collection</h1>
+        <p>From palazzo to pegged - sophisticated bottoms for every style</p>
+    </div>
+
+    <div class="design-section">
+        <!-- Balloon Harem Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-balloon-harem.jpg" alt="Balloon Harem Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Balloon Harem Pant</h2>
+                <p class="design-description">
+                    Loose and voluminous through the hips with a gathered or tapered hem. Full-length with a relaxed, comfort-driven and ethnic-inspired aesthetic. Perfect for those who value comfort without compromising style, these pants offer freedom of movement while maintaining an elegant, cultural appeal.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Balloon Harem Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Zouave Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-zouave.jpg" alt="Zouave Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Zouave Pant</h2>
+                <p class="design-description">
+                    Dropped crotch with fullness through the thighs and a tapered lower leg. Cropped to mid-calf, associated with traditional and avant-garde styles. This unique silhouette combines historical influence with contemporary fashion, perfect for making a bold style statement.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Zouave Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Bermuda Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-bermuda.jpg" alt="Bermuda Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Bermuda Pant</h2>
+                <p class="design-description">
+                    Straight or slightly relaxed silhouette ending just above or at the knee. Used for smart-casual, summer, and resort wear. These versatile shorts offer a polished look that's perfect for warm weather while maintaining a sophisticated appearance suitable for various occasions.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Bermuda Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Bootcut Flare Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-bootcut.jpg" alt="Bootcut Flare Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Bootcut Flare Pant</h2>
+                <p class="design-description">
+                    Fitted through the waist and thighs with a slight flare from the knee. Full-length and commonly worn for balanced, semi-formal looks. The subtle flare creates a flattering silhouette that elongates the legs and balances proportions beautifully.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Bootcut Flare Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Bush Pants -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-bush.jpg" alt="Bush Pants" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Bush Pants</h2>
+                <p class="design-description">
+                    Relaxed fit trousers designed for durability and movement. Full-length with a functional, utility or outdoor aesthetic. Perfect for adventure seekers and those who appreciate practical design, these pants combine rugged functionality with everyday wearability.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Bush Pants')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Cargo Pants -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-cargo.jpg" alt="Cargo Pants" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Cargo Pants</h2>
+                <p class="design-description">
+                    Loose to straight silhouette featuring multiple patch pockets. Usually ankle-length, associated with utility, streetwear, and casual styling. The functional pockets add both style and practicality, making these pants perfect for urban exploration and casual weekend wear.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Cargo Pants')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Falad Pantalon Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-falad.jpg" alt="Falad Pantalon Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Falad Pantalon Pant</h2>
+                <p class="design-description">
+                    Wide, straight silhouette with a fluid drape. Full-length and often used in formal or traditional-inspired ensembles. The elegant drape and generous cut create a refined look that's perfect for ceremonial occasions and sophisticated events.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Falad Pantalon Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Gaucho Culottes Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-gaucho.jpg" alt="Gaucho Culottes Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Gaucho Culottes Pant</h2>
+                <p class="design-description">
+                    Wide-legged and cropped between knee and mid-calf length. Creates a skirt-like look with a bold, fashion-forward feel. These statement pants offer the comfort of trousers with the elegance of a skirt, perfect for making a stylish impression.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Gaucho Culottes Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Jodhpur Pants -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-jodhpur.jpg" alt="Jodhpur Pants" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Jodhpur Pants</h2>
+                <p class="design-description">
+                    Fitted from knee to ankle with extra volume at the hips. Ankle-length and inspired by equestrian and heritage wear. The distinctive silhouette combines riding tradition with contemporary fashion, creating a unique and sophisticated look.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Jodhpur Pants')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Long Jumpsuit -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-jumpsuit-long.jpg" alt="Long Jumpsuit" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Long Jumpsuit</h2>
+                <p class="design-description">
+                    One-piece garment with full-length trousers and a fitted or relaxed top. Used for statement dressing, from casual to formal occasions. This versatile piece offers effortless style and eliminates the need for coordination, making it perfect for any event.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Long Jumpsuit')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Short Jumpsuit -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-jumpsuit-short.jpg" alt="Short Jumpsuit" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Short Jumpsuit</h2>
+                <p class="design-description">
+                    One-piece outfit with shorts instead of full-length legs. Casual and youthful, often worn in summer or resort settings. This playful design combines comfort with style, perfect for warm weather and relaxed occasions while maintaining a put-together look.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Short Jumpsuit')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Palazzo Pants -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-palazzo.jpg" alt="Palazzo Pants" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Palazzo Pants</h2>
+                <p class="design-description">
+                    Very wide legs falling straight from the waist. Full-length with a flowy silhouette suited for comfort, elegance, and occasion wear. These luxurious pants offer maximum comfort while maintaining a sophisticated, elegant appearance perfect for both day and evening events.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Palazzo Pants')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Pintuck Pleat Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-pintuck.jpg" alt="Pintuck Pleat Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Pintuck Pleat Pant</h2>
+                <p class="design-description">
+                    Straight or slightly tapered trousers with stitched vertical pintucks. Full-length and associated with tailored, polished aesthetics. The delicate pintuck details add visual interest and texture while maintaining a refined, professional appearance.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Pintuck Pleat Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Sailor Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-sailor.jpg" alt="Sailor Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Sailor Pant</h2>
+                <p class="design-description">
+                    High-waisted with a wide leg and decorative front buttons. Full-length or cropped, inspired by nautical and vintage styles. The distinctive button detailing and high waist create a flattering silhouette with a timeless, maritime-inspired charm.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Sailor Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Wide Leg Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-wide-leg.jpg" alt="Wide Leg Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Wide Leg Pant</h2>
+                <p class="design-description">
+                    Loose silhouette from hip to hem with strong vertical lines. Full-length and used in contemporary, formal, or minimalist looks. The clean, wide silhouette creates an elegant, elongating effect that's both comfortable and sophisticated.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Wide Leg Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Straight Pants -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-straight.jpg" alt="Straight Pants" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Straight Pants</h2>
+                <p class="design-description">
+                    Even width from hip to hem without taper or flare. Ankle to full-length, suitable for classic and professional wear. This timeless design is a wardrobe essential that offers versatility and polished style for any occasion.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Straight Pants')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Stirrup Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-stirrup.jpg" alt="Stirrup Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Stirrup Pant</h2>
+                <p class="design-description">
+                    Slim-fitting trousers with a strap that goes under the foot. Ankle-length, often used in sporty or sleek fashion looks. The stirrup keeps the pants in place, creating a smooth, streamlined silhouette perfect for athletic or fashion-forward styling.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Stirrup Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Skort Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-skort.jpg" alt="Skort Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Skort Pant</h2>
+                <p class="design-description">
+                    Appears like a skirt from the front with shorts underneath. Short length, combining femininity with comfort and mobility. Perfect for active lifestyles, this clever design offers the best of both worlds - the look of a skirt with the practicality of shorts.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Skort Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Shorts Pant -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-shorts.jpg" alt="Shorts Pant" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Shorts Pant</h2>
+                <p class="design-description">
+                    Short-length trousers ending above the knee. Casual and practical, commonly used for everyday or warm-weather wear. These versatile shorts are essential for summer wardrobes, offering comfort and ease for casual outings and leisure activities.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Shorts Pant')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+
+        <!-- Pegged Pants -->
+        <div class="design-item">
+            <div>
+                <img src="../images/pants-pegged.jpg" alt="Pegged Pants" class="design-image">
+            </div>
+            <div class="design-content">
+                <h2 class="design-title">Pegged Pants</h2>
+                <p class="design-description">
+                    Relaxed at the waist and hips with a sharply tapered hem. Ankle-length and associated with tailored, modern silhouettes. The dramatic taper creates a contemporary look that's both comfortable and fashion-forward, perfect for style-conscious individuals.
+                </p>
+                <button class="book-consultation-btn" onclick="bookConsultation('Pegged Pants')">
+                    Book Consultation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Modasou. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function bookConsultation(designName) {
+            alert('Booking consultation for: ' + designName + '\n\nOur team will contact you shortly to schedule your personalized fitting session.');
+        }
+    </script>
+</body>
+</html>

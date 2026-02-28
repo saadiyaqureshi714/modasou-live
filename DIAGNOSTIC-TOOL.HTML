@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ModaSou - Database Diagnostic Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #4ec9b0;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .section {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #569cd6;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #3e3e42;
+            padding-bottom: 10px;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #1e3a1e;
+            border-left: 4px solid #4ec9b0;
+            color: #4ec9b0;
+        }
+
+        .status.error {
+            background: #3a1e1e;
+            border-left: 4px solid #f48771;
+            color: #f48771;
+        }
+
+        .status.warning {
+            background: #3a3a1e;
+            border-left: 4px solid #dcdcaa;
+            color: #dcdcaa;
+        }
+
+        pre {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border: 1px solid #3e3e42;
+            color: #ce9178;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #1177bb;
+        }
+
+        .btn:disabled {
+            background: #3e3e42;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        th {
+            background: #1e1e1e;
+            color: #4ec9b0;
+            font-weight: bold;
+        }
+
+        td {
+            color: #d4d4d4;
+        }
+
+        tr:hover {
+            background: #2d2d30;
+        }
+
+        .loader {
+            display: none;
+            border: 3px solid #3e3e42;
+            border-top: 3px solid #569cd6;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .loader.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fix-section {
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .fix-section h3 {
+            color: #dcdcaa;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            color: #ce9178;
+            font-size: 12px;
+            border-left: 3px solid #569cd6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 ModaSou Database Diagnostic Tool</h1>
+
+        <div class="section">
+            <h2>1. Connection Status</h2>
+            <div id="connectionStatus">
+                <div class="loader show"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2. Table Structure</h2>
+            <div id="tableStructure">
+                <div class="loader show"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>3. Current Data</h2>
+            <button class="btn" onclick="loadAllData()">Load All Rows</button>
+            <button class="btn" onclick="loadApprovedData()">Load Approved Only</button>
+            <div id="tableData"></div>
+        </div>
+
+        <div class="section">
+            <h2>4. Storage Bucket Check</h2>
+            <div id="storageStatus">
+                <div class="loader show"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>5. Test Insert</h2>
+            <button class="btn" onclick="testInsert()">Insert Test Review</button>
+            <div id="insertResult"></div>
+        </div>
+
+        <div class="section">
+            <h2>6. Recommended Fixes</h2>
+            <div id="fixes"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://gztneesmxwfhdmhqikel.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+        
+        let supabaseClient;
+        let issues = [];
+
+        async function initialize() {
+            console.log('Starting diagnostics...');
+            
+            // Check Supabase library
+            if (typeof supabase === 'undefined') {
+                showConnectionStatus(false, 'Supabase library not loaded');
+                return;
+            }
+
+            try {
+                supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                showConnectionStatus(true, 'Connected to Supabase');
+            } catch (error) {
+                showConnectionStatus(false, error.message);
+                return;
+            }
+
+            await checkTableStructure();
+            await checkStorage();
+            await loadApprovedData();
+            showFixes();
+        }
+
+        function showConnectionStatus(success, message) {
+            const container = document.getElementById('connectionStatus');
+            container.innerHTML = `
+                <div class="status ${success ? 'success' : 'error'}">
+                    ${success ? '✅' : '❌'} ${message}
+                </div>
+                <pre>URL: ${SUPABASE_URL}
+API Key: ${SUPABASE_ANON_KEY.substring(0, 30)}...</pre>
+            `;
+        }
+
+        async function checkTableStructure() {
+            const container = document.getElementById('tableStructure');
+            
+            try {
+                // Try to query with all expected columns
+                const { data, error } = await supabaseClient
+                    .from('testimonials')
+                    .select('*')
+                    .limit(1);
+
+                if (error) {
+                    container.innerHTML = `
+                        <div class="status error">❌ Error querying table: ${error.message}</div>
+                        <pre>${JSON.stringify(error, null, 2)}</pre>
+                    `;
+                    issues.push({
+                        type: 'error',
+                        title: 'Table Query Failed',
+                        description: error.message,
+                        fix: 'Check if the table exists and has proper RLS policies'
+                    });
+                    return;
+                }
+
+                if (data && data.length > 0) {
+                    const columns = Object.keys(data[0]);
+                    const expectedColumns = [
+                        'id', 'reviewer_name', 'reviewer_email', 'product_type', 
+                        'designer', 'rating', 'review_title', 'review_text', 
+                        'image_url', 'status', 'helpful_count', 'created_at'
+                    ];
+
+                    const missingColumns = expectedColumns.filter(col => !columns.includes(col));
+                    const extraColumns = columns.filter(col => !expectedColumns.includes(col));
+
+                    let statusHTML = '<div class="status success">✅ Table exists and is accessible</div>';
+                    
+                    statusHTML += '<h3 style="color: #4ec9b0; margin-top: 15px;">Found Columns:</h3>';
+                    statusHTML += `<pre>${columns.join(', ')}</pre>`;
+
+                    if (missingColumns.length > 0) {
+                        statusHTML += `<div class="status warning">⚠️ Missing columns: ${missingColumns.join(', ')}</div>`;
+                        issues.push({
+                            type: 'warning',
+                            title: 'Missing Columns',
+                            description: `Columns missing: ${missingColumns.join(', ')}`,
+                            fix: `ALTER TABLE testimonials ADD COLUMN ${missingColumns[0]} TEXT;`
+                        });
+                    }
+
+                    if (extraColumns.length > 0) {
+                        statusHTML += `<div class="status warning">ℹ️ Extra columns: ${extraColumns.join(', ')}</div>`;
+                    }
+
+                    container.innerHTML = statusHTML;
+                } else {
+                    container.innerHTML = `
+                        <div class="status warning">⚠️ Table exists but is empty</div>
+                        <p style="margin-top: 10px;">No data to inspect column structure. Table might be correct.</p>
+                    `;
+                }
+
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="status error">❌ Unexpected error: ${error.message}</div>
+                    <pre>${JSON.stringify(error, null, 2)}</pre>
+                `;
+            }
+        }
+
+        async function loadAllData() {
+            const container = document.getElementById('tableData');
+            container.innerHTML = '<div class="loader show"></div>';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('testimonials')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                displayData(data, 'All Rows');
+            } catch (error) {
+                container.innerHTML = `<div class="status error">❌ ${error.message}</div>`;
+            }
+        }
+
+        async function loadApprovedData() {
+            const container = document.getElementById('tableData');
+            container.innerHTML = '<div class="loader show"></div>';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('testimonials')
+                    .select('*')
+                    .eq('status', 'approved')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                displayData(data, 'Approved Rows');
+
+                if (!data || data.length === 0) {
+                    issues.push({
+                        type: 'warning',
+                        title: 'No Approved Reviews',
+                        description: 'No reviews with status="approved" found',
+                        fix: 'Either add reviews or change existing reviews to have status="approved"'
+                    });
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="status error">❌ ${error.message}</div>`;
+            }
+        }
+
+        function displayData(data, title) {
+            const container = document.getElementById('tableData');
+            
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="status warning">⚠️ No data found for: ${title}</div>
+                    <p style="margin-top: 10px;">The table exists but contains no rows matching the query.</p>
+                `;
+                return;
+            }
+
+            let html = `<div class="status success">✅ Found ${data.length} rows - ${title}</div>`;
+            html += '<div style="overflow-x: auto;"><table>';
+            
+            // Headers
+            const columns = Object.keys(data[0]);
+            html += '<tr>';
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += '</tr>';
+
+            // Rows
+            data.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    let value = row[col];
+                    if (value === null) value = '<em style="color: #858585;">null</em>';
+                    else if (typeof value === 'string' && value.length > 50) {
+                        value = value.substring(0, 50) + '...';
+                    }
+                    html += `<td>${value}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</table></div>';
+            container.innerHTML = html;
+        }
+
+        async function checkStorage() {
+            const container = document.getElementById('storageStatus');
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .storage
+                    .listBuckets();
+
+                if (error) {
+                    container.innerHTML = `
+                        <div class="status error">❌ Cannot access storage: ${error.message}</div>
+                    `;
+                    return;
+                }
+
+                const bucket = data.find(b => b.name === 'testimonial-images');
+                
+                if (bucket) {
+                    container.innerHTML = `
+                        <div class="status success">✅ Storage bucket "testimonial-images" exists</div>
+                        <pre>Bucket: ${bucket.name}
+Public: ${bucket.public}
+Created: ${bucket.created_at}</pre>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="status warning">⚠️ Storage bucket "testimonial-images" not found</div>
+                        <p style="margin-top: 10px;">Available buckets: ${data.map(b => b.name).join(', ') || 'None'}</p>
+                    `;
+                    issues.push({
+                        type: 'warning',
+                        title: 'Storage Bucket Missing',
+                        description: 'The "testimonial-images" bucket does not exist',
+                        fix: 'Create a public storage bucket named "testimonial-images" in Supabase Dashboard → Storage'
+                    });
+                }
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="status error">❌ Error checking storage: ${error.message}</div>
+                `;
+            }
+        }
+
+        async function testInsert() {
+            const container = document.getElementById('insertResult');
+            container.innerHTML = '<div class="loader show"></div>';
+
+            const testData = {
+                reviewer_name: 'Test User',
+                reviewer_email: 'test@example.com',
+                product_type: 'Blouse',
+                designer: 'Test Designer',
+                rating: 5,
+                review_title: 'Test Review',
+                review_text: 'This is a test review from the diagnostic tool',
+                status: 'approved',
+                helpful_count: 0
+            };
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('testimonials')
+                    .insert([testData])
+                    .select();
+
+                if (error) throw error;
+
+                container.innerHTML = `
+                    <div class="status success">✅ Test insert successful!</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                    <button class="btn" onclick="deleteTestReview(${data[0].id})">Delete Test Review</button>
+                `;
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="status error">❌ Insert failed: ${error.message}</div>
+                    <pre>${JSON.stringify(error, null, 2)}</pre>
+                `;
+                
+                if (error.message.includes('RLS')) {
+                    issues.push({
+                        type: 'error',
+                        title: 'Row Level Security (RLS) Blocking Inserts',
+                        description: error.message,
+                        fix: 'Disable RLS or add INSERT policy in Supabase Dashboard → Authentication → Policies'
+                    });
+                }
+            }
+        }
+
+        async function deleteTestReview(id) {
+            try {
+                await supabaseClient
+                    .from('testimonials')
+                    .delete()
+                    .eq('id', id);
+                
+                document.getElementById('insertResult').innerHTML = 
+                    '<div class="status success">✅ Test review deleted</div>';
+            } catch (error) {
+                alert('Error deleting: ' + error.message);
+            }
+        }
+
+        function showFixes() {
+            const container = document.getElementById('fixes');
+            
+            if (issues.length === 0) {
+                container.innerHTML = `
+                    <div class="status success">✅ No issues detected! Everything looks good.</div>
+                `;
+                return;
+            }
+
+            let html = '';
+            issues.forEach((issue, index) => {
+                html += `
+                    <div class="fix-section">
+                        <h3>${index + 1}. ${issue.title}</h3>
+                        <div class="status ${issue.type}">
+                            ${issue.type === 'error' ? '❌' : '⚠️'} ${issue.description}
+                        </div>
+                        <p style="margin-top: 10px;"><strong>Fix:</strong></p>
+                        <div class="code-block">${issue.fix}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', initialize);
+    </script>
+</body>
+</html>

@@ -1,448 +1,392 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ModaSou Hero</title>
+<title>MODASOU — Luxury, Customized</title>
 
-<!-- Google Font -->
- 
+<!-- FIX 11: 'diplsay' typo corrected to 'display' -->
 <link rel="stylesheet" href="style.css?v=2">
-<!-- Add this AFTER your existing style.css -->
 <link rel="stylesheet" href="navbar-mobile-fix.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&diplsay=swap" rel="stylesheet">
-   
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&diplsay=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-
- 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+<!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<!-- ── AUTH MODAL STYLES (same design language as pickup page) ── -->
+<style>
+  /* ── TOAST ── */
+  #idx-toast-container{position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+  .idx-toast{min-width:260px;max-width:360px;padding:13px 18px;border-radius:10px;color:white;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:idxToastIn .3s ease,idxToastOut .4s ease 3.8s forwards;pointer-events:auto;}
+  .idx-toast.success{background:#28a745;}.idx-toast.error{background:#dc3545;}.idx-toast.info{background:#17a2b8;}.idx-toast.warning{background:#e07b00;}
+  @keyframes idxToastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+  @keyframes idxToastOut{from{opacity:1}to{opacity:0;transform:translateX(110%)}}
 
+  /* ── AUTH MODAL OVERLAY ── */
+  #idx-auth-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9900;align-items:center;justify-content:center;padding:20px;}
+  #idx-auth-modal.show{display:flex;}
+  .idx-modal-box{background:white;border-radius:20px;padding:42px;max-width:470px;width:100%;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:idxModalIn .3s ease;max-height:92vh;overflow-y:auto;}
+  @keyframes idxModalIn{from{transform:translateY(-40px);opacity:0}to{transform:translateY(0);opacity:1}}
 
+  .idx-modal-close{position:absolute;top:14px;right:18px;background:none;border:none;padding:4px 8px;font-size:26px;cursor:pointer;color:#bbb;line-height:1;border-radius:6px;transition:.2s;}
+  .idx-modal-close:hover{color:#3b1f0f;background:#f0f0f0;}
 
+  .idx-modal-title{font-family:'Cinzel',serif;font-size:22px;color:#3b1f0f;text-align:center;margin-bottom:24px;}
+
+  /* steps */
+  .idx-step{display:none;}.idx-step.active{display:block;}
+
+  .idx-email-pill{display:flex;justify-content:space-between;align-items:center;background:#fffdf5;border:1.5px solid #d4af37;padding:11px 16px;border-radius:8px;margin-bottom:18px;}
+  .idx-pill-text{font-size:14px;font-weight:600;color:#3b1f0f;}
+  .idx-pill-change{font-size:13px;color:#d4af37;cursor:pointer;font-weight:600;background:none;border:none;padding:0;}
+  .idx-pill-change:hover{text-decoration:underline;}
+
+  .idx-auth-error{background:#fff0f0;border:1.5px solid #ffcccc;color:#dc3545;padding:11px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;display:none;line-height:1.5;}
+  .idx-auth-error.show{display:block;}
+
+  .idx-group{margin-bottom:16px;}
+  .idx-label{display:block;font-weight:600;font-size:13px;color:#3b1f0f;margin-bottom:6px;}
+  .idx-input{width:100%;padding:12px 15px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;transition:.3s;background:white;color:#3b1f0f;box-sizing:border-box;}
+  .idx-input:focus{outline:none;border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.12);}
+  .idx-input.has-error{border-color:#dc3545;}
+  select.idx-input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+  .idx-hint{font-size:11px;color:#aaa;margin-top:4px;}
+
+  .idx-btn{display:block;width:100%;padding:13px;border:none;border-radius:8px;background:linear-gradient(135deg,#c9a227,#b8901f);color:white;font-size:15px;font-weight:600;cursor:pointer;transition:.3s;box-shadow:0 4px 14px rgba(180,130,20,.35);margin-top:8px;letter-spacing:.2px;box-sizing:border-box;}
+  .idx-btn:hover:not(:disabled){background:linear-gradient(135deg,#b8901f,#a07818);transform:translateY(-1px);}
+  .idx-btn:disabled{background:#ccc;cursor:not-allowed;box-shadow:none;transform:none;}
+
+  .idx-alt{text-align:center;margin-top:16px;font-size:13px;color:#888;}
+  .idx-alt-link{color:#d4af37;cursor:pointer;font-weight:600;background:none;border:none;padding:0;font-size:13px;}
+  .idx-alt-link:hover{text-decoration:underline;}
+
+  /* "other" specify input */
+  #idx-hear-other{width:100%;padding:10px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;margin-top:8px;color:#3b1f0f;background:white;box-sizing:border-box;}
+  #idx-hear-other:focus{outline:none;border-color:#d4af37;}
+
+  .req{color:#dc3545;}
+</style>
 </head>
+<body>
 
+<!-- TOAST CONTAINER -->
+<div id="idx-toast-container"></div>
 
 <!-- NAVBAR -->
-<header class="navbar"><div class="only-logo">
-  <div class="logo">
-  <img src="ModasouLogo.png" alt="Modasou Logo">
-    <span class="trademark-icon">™</span>
+<header class="navbar">
+  <div class="only-logo">
+    <div class="logo">
+      <!-- FIX 8: absolute path so logo works from any subfolder -->
+      <img src="/ModasouLogo.png" alt="Modasou Logo" onerror="this.style.display='none'">
+      <span class="trademark-icon">™</span>
+    </div>
+    <h1 class="logo">MODASOU<sup>™</sup></h1>
+  </div>
 
-
-</div>
-<h1 class="logo">MODASOU<sup>™</sup></h1></div>
-
-  <!-- Hamburger Icon (for mobile) -->
   <div class="hamburger-menu">
-      <i class="fa-solid fa-bars"></i>
+    <i class="fa-solid fa-bars"></i>
   </div>
 
   <nav class="menu" id="main-menu">
 
-  
-
-  <div class="menu-item">
-    <a href="#">About Us</a>
-    <div class="dropdown">
-      <a href="/service pages/what-about.html">What is MODASOU?</a>
-      <a href="/aboutjourney.html">Story of MODASOU</a>
-      <a href="/birthabout.html">Birth Of Modasou</a>
-      
-    </div>
-  </div>
-
-  <div class="menu-item">
-    <a href="#">Services</a>
-    <div class="dropdown">
-      <div class="sub-item has-submenu">
-     <!--<a href="#">Stitch Only</a>-->
-      <div class="sub-dropdown">
-        <a href="/service pages/1stopton.html?service=blouse"> Blouse</a>
-       <a href="/service pages/1stopton.html?service=dress">Dress, Maxi</a>
-        <a href="/service pages/1stopton.html?service=top">Tops</a> 
-        <a href="/service pages/1stopton.html?service=kurta">Kurta</a>
-       
-        <a href="/service pages/1stopton.html?service=skirt">Skirts</a>
-        
-        <a href="/service pages/1stopton.html?service=pant">Pants/Trousers</a>
-         <a href="/service pages/1stopton.html?service=lehenga">Lehenga</a>
+    <div class="menu-item">
+      <a href="#">About Us</a>
+      <div class="dropdown">
+        <a href="/service pages/what-about.html">What is MODASOU?</a>
+        <a href="/aboutjourney.html">Story of MODASOU</a>
+        <a href="/birthabout.html">Birth Of Modasou</a>
       </div>
-      </div>
-       <div class="sub-item has-submenu">
-      <a href="#">Design And Stitch</a>
-       <div class="sub-dropdown">
-        <a href="/new-flow/fabric-upload-new.html?service=blouse"> Blouse</a>
-         <a href="/new-flow/fabric-upload-new.html?service=dress"> Dress, Maxi</a>
-          <a href="/new-flow/fabric-upload-new.html?service=top"> Tops</a>
-           <a href="/new-flow/fabric-upload-new.html?service=kurta"> Kurta</a>
-            <a href="/new-flow/fabric-upload-new.html?service=skirt">Skirts</a>
-             <a href="/new-flow/fabric-upload-new.html?service=pant"> Pants/Trousers</a>
-       <a href="/new-flow/fabric-upload-new.html?service=lehenga">Lehenga</a>
-        </div>
-        </div>
-         <div class="sub-item has-submenu">
-      <a href="#">Idea To Outfit</a>
-      <div class="sub-dropdown">
-        <a href="/service pages/comingsoon.html"> COMING SOON</a></div>
-      
     </div>
-  </div>
+
+
+
+    
+<div class="services-arrow" id="servicesArrow">
+  <span>Start</span>
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 4v12m0 0l-4-4m4 4l4-4" stroke="#c9a84c" stroke-width="2.5" 
+          stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
 </div>
-  <div class="menu-item">
-    <a href="#">Artisans</a>
-    <div class="dropdown">
-      
-      <a href="/designersprofile/trupti2.html">Trupti Bosamiya</a>
-      <a href="/designersprofile/sakshi4.html">Sakshi Abhijit Sawant</a>
-      <a href="/designersprofile/deepali.html">Deepali Bhole</a>
-      <a href="/designersprofile/aarti.html">Aarti Shroff</a>
-      <a href="/designersprofile/PRAKRITI-MISHRA.HTML">Prakriti Mishra</a>
-    </div>
-</div>
+    
 
     <div class="menu-item">
-      <a href="/cart.html">Cart</a></div>
+      <a href="#">Services</a>
+      <div class="dropdown">
+        <div class="sub-item has-submenu">
+          <div class="sub-dropdown">
+            <a href="/service pages/1stopton.html?service=blouse">Blouse</a>
+            <a href="/service pages/1stopton.html?service=dress">Dress, Maxi</a>
+            <a href="/service pages/1stopton.html?service=top">Tops</a>
+            <a href="/service pages/1stopton.html?service=kurta">Kurta</a>
+            <a href="/service pages/1stopton.html?service=skirt">Skirts</a>
+            <a href="/service pages/1stopton.html?service=pant">Pants/Trousers</a>
+            <a href="/service pages/1stopton.html?service=lehenga">Lehenga</a>
+          </div>
+        </div>
+        <div class="sub-item has-submenu">
+          <a href="#">Design And Stitch</a>
+          <div class="sub-dropdown">
+            <a href="/new-flow/design-stitch.html?service=blouse">Blouse</a>
+            <a href="/new-flow/design-stitch.html?service=dress">Dress, Maxi</a>
+            <a href="/new-flow/design-stitch.html?service=top">Tops</a>
+            <a href="/new-flow/design-stitch.html?service=kurta">Kurta</a>
+            <a href="/new-flow/design-stitch.html?service=skirt">Skirts</a>
+            <a href="/new-flow/design-stitch.html?service=pant">Pants/Trousers</a>
+            <a href="/new-flow/design-stitch.html?service=lehenga">Lehenga</a>
+          </div>
+        </div>
+        <div class="sub-item has-submenu">
+          <a href="#">Idea To Outfit</a>
+          <div class="sub-dropdown">
+            <a href="/service pages/comingsoon.html">COMING SOON</a>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <div class="menu-item">
+      <a href="#">Artisans</a>
+      <div class="dropdown">
+        <a href="/designersprofile/trupti2.html">Trupti Bosamiya</a>
+        <a href="/designersprofile/sakshi4.html">Sakshi Abhijit Sawant</a>
+        <a href="/designersprofile/deepali.html">Deepali Bhole</a>
+        <a href="/designersprofile/aarti.html">Aarti Shroff</a>
+        <a href="/designersprofile/PRAKRITI-MISHRA.HTML">Prakriti Mishra</a>
+      </div>
+    </div>
 
-    <!--<div class="dropdown">
-      
-      <a href="#"></a>
-      <a href="#"></a>
-    </div>-->
+    <div class="menu-item">
+      <a href="/cart.html">Cart</a>
+    </div>
+
     <div class="menu-item">
       <a href="testimonial.html">Testimonials</a>
     </div>
 
+    <!-- ════════════════════════════════════════
+         ACCOUNT DROPDOWN — FULLY FIXED
+         FIX 1: Uses Supabase session (not old localStorage token)
+         FIX 2: Opens inline modal (not /login.html)
+         FIX 6: Event listeners attached ONCE outside functions
+         FIX 10: guestView defaults to block via JS after check
+    ════════════════════════════════════════ -->
+    <div class="account-dropdown">
 
-  
-
-    <!-- PERSISTENT LOGIN NAVBAR COMPONENT -->
-<!-- Add this to your main navbar HTML -->
- 
-
-
-  
-  
-<!-- COMPLETE ACCOUNT DROPDOWN CODE -->
-<!-- Place this INSIDE <nav class="menu" id="main-menu"> -->
-
-<div class="account-dropdown">
-    <!-- Guest View (Not Logged In) -->
-    <div id="guestView" style="display: none;">
+      <!-- Guest View -->
+      <div id="guestView" style="display:none;">
         <button class="account-button" id="accountBtn">
-            <span>Hello, Sign in</span>
-            <span style="font-weight: 400;">Account & Lists</span>
+          <span>Hello, Sign in</span>
+          <span style="font-weight:400;">Account &amp; Lists</span>
         </button>
-        
         <div class="dropdown-menu" id="dropdownMenu">
-            <div class="dropdown-content">
-                <div class="dropdown-header">
-                    <h3>Welcome to Modasou</h3>
-                    <p>Sign in for the best experience</p>
-                </div>
-                
-                <button class="login-btn" onclick="handleLogin()">Sign In</button>
-                
-                <div class="divider">
-                    <span>New to Modasou?</span>
-                </div>
-                
-                <div class="signup-section">
-                    <p class="signup-text">Create your Modasou account</p>
-                    <button class="signup-btn" onclick="handleSignup()">Create Account</button>
-                </div>
+          <div class="dropdown-content">
+            <div class="dropdown-header">
+              <h3>Welcome to MODASOU</h3>
+              <p>Sign in for the best experience</p>
             </div>
-            
-            <div class="dropdown-footer">
-                <div class="footer-links">
-                  <a href="dashboard.html?section=account">Your Profile</a>
-<a href="dashboard.html?section=orders">Your Orders</a>
-<a href="dashboard.html?section=wishlist">Your Wishlist</a>
-<a href="dashboard.html?section=recommendations">Recommendations</a>
-                </div>
+            <!-- FIX 2: opens inline modal, NOT /login.html -->
+            <button class="login-btn" onclick="openAuthModal('login')">Sign In</button>
+            <div class="divider"><span>New to MODASOU?</span></div>
+            <div class="signup-section">
+              <p class="signup-text">Create your MODASOU account</p>
+              <button class="signup-btn" onclick="openAuthModal('signup')">Create Account</button>
             </div>
+          </div>
+          <div class="dropdown-footer">
+            <div class="footer-links">
+              <a href="/new-flow/dashboard-new.html?section=profile">Your Profile</a>
+              <a href="/new-flow/dashboard-new.html?section=orders">Your Orders</a>
+              <a href="/new-flow/dashboard-new.html?section=wishlist">Your Wishlist</a>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- Logged In View -->
-    <div id="loggedInView" style="display: none;">
+      <!-- Logged In View -->
+      <div id="loggedInView" style="display:none;">
         <button class="account-button-logged" id="accountBtnLogged">
-            <span style="font-size: 12px;">Hello, <span id="userFirstName">User</span></span>
-            <span style="font-weight: 600;">Account & Lists</span>
+          <span style="font-size:12px;">Hello, <span id="userFirstName">User</span></span>
+          <span style="font-weight:600;">Account &amp; Lists</span>
         </button>
-        
         <div class="dropdown-menu-logged" id="dropdownMenuLogged">
-            <div class="dropdown-content">
-                <div class="user-profile-header">
-                    <div class="user-avatar" id="userAvatar">
-                        <span id="userInitials">JD</span>
-                    </div>
-                    <div class="user-info">
-                        <div class="user-name" id="userFullName">John Doe</div>
-                        <div class="user-email" id="userEmailDisplay">john@example.com</div>
-                    </div>
-                </div>
-                
-                
-                
-                <div class="menu-section">
-                  
-                    <div class="menu-title">Your Account</div>
-                    <a href="/dashboard.html" class="menu-item">
-                        <span class="menu-icon">👤</span>
-                        <span>Your Profile</span>
-                    </a>
-                    <a href="/dashboard.html?section=orders" class="menu-item">
-                        <span class="menu-icon">📦</span>
-                        <span>Your Orders</span>
-                    </a>
-                    <a href="switch-accounts.html" class="menu-item">
-                        <span class="menu-icon">🔄</span>
-                        <span>Switch Accounts</span>
-                    </a>
-                    <a href="/dashboard.html?section=wishlist" class="menu-item">
-                        <span class="menu-icon">❤️</span>
-                        <span>Your Wishlist</span>
-                    </a>
-                    <a href="/dashboard.html?section=recommendations" class="menu-item">
-                        <span class="menu-icon">⭐</span>
-                        <span>Recommendations</span>
-                    </a>
-                </div>
-                
-                <div class="divider"></div>
-                
-                <div class="menu-section">
-                    <a href="settings.html" class="menu-item">
-                        <span class="menu-icon">⚙️</span>
-                        <span>Settings</span>
-                    </a>
-                    <a href="help.html" class="menu-item">
-                        <span class="menu-icon">❓</span>
-                        <span>Help Center</span>
-                    </a>
-                
-                
-                
-                
-                <button class="logout-btn" onclick="handleLogout()">
-                    <span class="menu-icon">🚪</span>
-                    <span>Sign Out</span>
-                </button></div>
+          <div class="dropdown-content">
+            <div class="user-profile-header">
+              <div class="user-avatar" id="userAvatar">
+                <span id="userInitials">—</span>
+              </div>
+              <div class="user-info">
+                <div class="user-name" id="userFullName">—</div>
+                <div class="user-email" id="userEmailDisplay">—</div>
+              </div>
             </div>
+            <div class="menu-section">
+              <div class="menu-title">Your Account</div>
+              <a href="/new-flow/dashboard-new.html?section=profile" class="menu-item"><span class="menu-icon">👤</span><span>Your Profile</span></a>
+              <a href="/new-flow/dashboard-new.html?section=orders" class="menu-item"><span class="menu-icon">📦</span><span>Your Orders</span></a>
+              <a href="/new-flow/dashboard-new.html?section=wishlist" class="menu-item"><span class="menu-icon">❤️</span><span>Your Wishlist</span></a>
+              <a href="/new-flow/dashboard-new.html?section=recommendations" class="menu-item"><span class="menu-icon">⭐</span><span>Recommendations</span></a>
+            </div>
+            <div class="divider"></div>
+            <div class="menu-section">
+              <a href="/settings.html" class="menu-item"><span class="menu-icon">⚙️</span><span>Settings</span></a>
+              <a href="/help.html" class="menu-item"><span class="menu-icon">❓</span><span>Help Center</span></a>
+              <!-- FIX 3: calls Supabase signOut -->
+              <button class="logout-btn" onclick="handleLogout()">
+                <span class="menu-icon">🚪</span><span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </div>
+      </div>
+
+    </div><!-- /account-dropdown -->
+  </nav>
+</header>
+
+<!-- ════════════════════════════════════════
+     AUTH MODAL — same as pickup-deep.html
+     FIX 2+7: inline modal instead of /login.html redirect
+════════════════════════════════════════ -->
+<div id="idx-auth-modal" onclick="handleModalBackdrop(event)">
+  <div class="idx-modal-box">
+    <button class="idx-modal-close" onclick="closeAuthModal()">×</button>
+
+    <!-- STEP 1: Email -->
+    <div class="idx-step active" id="idx-stepEmail">
+      <div class="idx-modal-title">Sign in or Create Account</div>
+      <div class="idx-auth-error" id="idx-emailErr"></div>
+      <div class="idx-group">
+        <label class="idx-label">Email address</label>
+        <input type="email" class="idx-input" id="idx-emailInput" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <button class="idx-btn" id="idx-emailNextBtn" onclick="idx_handleEmailNext()">Continue →</button>
+      <div class="idx-alt" style="margin-top:10px;font-size:11px;color:#ccc;">By continuing you agree to MODASOU's Terms &amp; Privacy Policy</div>
+      <div class="idx-alt">New to MODASOU? <button class="idx-alt-link" onclick="idx_goToSignup(null)">Create account</button></div>
     </div>
-</div></nav>
 
-<!-- JavaScript for Account Dropdown -->
-<script>
-// Check login state on page load
-document.addEventListener('DOMContentLoaded', function() {
-    checkLoginState();
-});
+    <!-- STEP 2a: Login -->
+    <div class="idx-step" id="idx-stepLogin">
+      <div class="idx-modal-title">Welcome back! 👋</div>
+      <div class="idx-email-pill">
+        <span class="idx-pill-text" id="idx-loginEmailShow"></span>
+        <button class="idx-pill-change" onclick="idx_goToStep('idx-stepEmail')">Change</button>
+      </div>
+      <div class="idx-auth-error" id="idx-loginErr"></div>
+      <div class="idx-group">
+        <label class="idx-label">Password</label>
+        <input type="password" class="idx-input" id="idx-loginPwd" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <button class="idx-btn" id="idx-loginBtn" onclick="idx_handleLogin()">Sign In</button>
+      <div class="idx-alt"><button class="idx-alt-link" onclick="idx_goToForgot()" style="color:#aaa;font-size:12px;">Forgot password?</button></div>
+      <div class="idx-alt">Not your account? <button class="idx-alt-link" onclick="idx_goToStep('idx-stepEmail')">Use different email</button></div>
+    </div>
 
-// Check if user is logged in
-function checkLoginState() {
-    const token = localStorage.getItem('token');
-    const userName = localStorage.getItem('userName');
-    const userEmail = localStorage.getItem('userEmail');
-    
-    if (token && userName) {
-        showLoggedInView(userName, userEmail);
-    } else {
-        showGuestView();
-    }
-}
+    <!-- STEP 2b: Signup -->
+    <div class="idx-step" id="idx-stepSignup">
+      <div class="idx-modal-title">Create Your Account</div>
+      <div class="idx-email-pill" id="idx-signupEmailPill">
+        <span class="idx-pill-text" id="idx-signupEmailShow"></span>
+        <button class="idx-pill-change" onclick="idx_goToStep('idx-stepEmail')">Change</button>
+      </div>
+      <div class="idx-auth-error" id="idx-signupErr"></div>
+      <div class="idx-group" id="idx-signupEmailGroup" style="display:none;">
+        <label class="idx-label">Email</label>
+        <input type="email" class="idx-input" id="idx-signupEmailInput" autocomplete="email">
+      </div>
+      <div class="idx-group">
+        <label class="idx-label">Full Name <span class="req">*</span></label>
+        <input type="text" class="idx-input" id="idx-signupName" placeholder="First and last name" autocomplete="name">
+      </div>
+      <div class="idx-group">
+        <label class="idx-label">Password <span class="req">*</span></label>
+        <input type="password" class="idx-input" id="idx-signupPwd" placeholder="Minimum 8 characters" autocomplete="new-password">
+        <div class="idx-hint">At least 8 characters</div>
+      </div>
+      <div class="idx-group">
+        <label class="idx-label">Confirm Password <span class="req">*</span></label>
+        <input type="password" class="idx-input" id="idx-signupConfirm" autocomplete="new-password">
+      </div>
+      <!-- Same social media options as pickup page -->
+      <div class="idx-group">
+        <label class="idx-label">📣 How did you hear about us?</label>
+        <select class="idx-input" id="idx-hearAbout" onchange="idx_toggleOther()">
+          <option value="">— Select an option —</option>
+          <option value="friends">👥 Friends / Word of mouth</option>
+          <option value="instagram">📸 Instagram</option>
+          <option value="facebook">📘 Facebook</option>
+          <option value="whatsapp">💬 WhatsApp</option>
+          <option value="youtube">▶️ YouTube</option>
+          <option value="linkedin">💼 LinkedIn</option>
+          <option value="twitter">🐦 Twitter / X</option>
+          <option value="google">🔍 Google Search</option>
+          <option value="adonmo">📺 Adonmo (Digital Billboard)</option>
+          <option value="newspaper">📰 Newspaper / Magazine</option>
+          <option value="others">✏️ Others (please specify)</option>
+        </select>
+        <input type="text" id="idx-hear-other" placeholder="Tell us where you heard about us..." style="display:none;" autocomplete="off">
+      </div>
+      <button class="idx-btn" id="idx-signupBtn" onclick="idx_handleSignup()">Create Account</button>
+      <div class="idx-alt">Already have an account? <button class="idx-alt-link" onclick="idx_goToStep('idx-stepEmail')">Sign in</button></div>
+    </div>
 
-// Show guest view (not logged in)
-function showGuestView() {
-    document.getElementById('guestView').style.display = 'block';
-    document.getElementById('loggedInView').style.display = 'none';
-    
-    const accountBtn = document.getElementById('accountBtn');
-    const dropdownMenu = document.getElementById('dropdownMenu');
-    
-    accountBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        dropdownMenu.classList.toggle('show');
-        accountBtn.classList.toggle('active');
-    });
-    
-    document.addEventListener('click', function(e) {
-        if (!accountBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
-            dropdownMenu.classList.remove('show');
-            accountBtn.classList.remove('active');
-        }
-    });
-    
-    dropdownMenu.addEventListener('click', function(e) {
-        e.stopPropagation();
-    });
-}
-
-// Show logged in view
-function showLoggedInView(userName, userEmail) {
-    document.getElementById('guestView').style.display = 'none';
-    document.getElementById('loggedInView').style.display = 'block';
-    
-    const firstName = userName.split(' ')[0];
-    document.getElementById('userFirstName').textContent = firstName;
-    document.getElementById('userFullName').textContent = userName;
-    document.getElementById('userEmailDisplay').textContent = userEmail || '';
-    
-    const initials = userName.split(' ')
-        .map(name => name.charAt(0))
-        .join('')
-        .toUpperCase()
-        .substring(0, 2);
-    document.getElementById('userInitials').textContent = initials;
-    
-    const accountBtnLogged = document.getElementById('accountBtnLogged');
-    const dropdownMenuLogged = document.getElementById('dropdownMenuLogged');
-    
-    accountBtnLogged.addEventListener('click', function(e) {
-        e.stopPropagation();
-        dropdownMenuLogged.classList.toggle('show');
-        accountBtnLogged.classList.toggle('active');
-    });
-    
-    document.addEventListener('click', function(e) {
-        if (!accountBtnLogged.contains(e.target) && !dropdownMenuLogged.contains(e.target)) {
-            dropdownMenuLogged.classList.remove('show');
-            accountBtnLogged.classList.remove('active');
-        }
-    });
-    
-    dropdownMenuLogged.addEventListener('click', function(e) {
-        e.stopPropagation();
-    });
-}
-
-// Handle login
-function handleLogin() {
-    window.location.href = '/login.html';
-}
-
-// Handle signup
-function handleSignup() {
-    window.location.href = '/signup.html';
-}
-
-// Handle logout
-function handleLogout() {
-    if (confirm('Are you sure you want to sign out?')) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('userName');
-        localStorage.removeItem('userEmail');
-        window.location.href = '/index.html';
-    }
-}
-
-// Auto-redirect if already logged in
-function checkIfAlreadyLoggedIn() {
-    const token = localStorage.getItem('token');
-    const currentPage = window.location.pathname;
-    
-    if (token && (currentPage.includes('login.html') || currentPage.includes('signup.html'))) {
-        window.location.href = '/dashboard.html';
-    }
-}
-
-if (window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html')) {
-    checkIfAlreadyLoggedIn();
-}
-</script>
-
-</header><body>
-
-
-
-<section class="hero">
-<section class="slider">
-
-  <div class="slider-track">
-
-
-    <section class="banner b1">
-      <h1>Your Style, Your Fit — 100% Customized Clothing</h1>
-      <p>
-        Designed exclusively for you by skilled ARTISANS.
-        Perfect measurements, premium fabrics, and styles that reflect your personality.
-      </p>
-      <!--<a href="/service pages/1stoption.html" class="cta">Start Your Custom Order →</a>-->
-    </section>
-
-    <section class="banner b2">
-      <h1>Made for You. Not Picked from a Rack.</h1>
-      <p>
-Custom-designed, made-to-measure outfits created by independent Artisans — based on your body, style, and purpose.
-      </p>
-     <!---<a href="designers" class="cta">Explore Designers →</a>-->
-    </section>
-
-    <section class="banner b3">
-      <h1>Customization Is the Product.
-</h1>
-      <p>
-Every outfit is individually crafted to your measurements — never mass-produced.
-
-<br>
-Designed intentionally. Made responsibly.
-      </p>
-      <!--<a href="designer" class="cta">Design My Outfit →</a>-->
-    </section>
-
-    <section class="banner b4">
-      <h1>
-Because Workwear Should Be Designed for You</h1>
-      <p>
-        
-Made-to-measure outfits created for your body and your workday — not standard sizes.
-      </p>
-      <!--<a href="designer" class="cta">Make My Outfit →</a>-->
-    </section>
-
-    <section class="banner b5">
-      <h1>Got an Idea? We’ll Transform It Into Reality</h1>
-      <p>
-        From design to fabric selection to tailoring —
-        MODASOU delivers a complete end-to-end experience.
-      </p>
-      <!--<a href="/service pages/comingsoon.html" class="cta">Start My Custom Look →</a>-->
-    </section>
-    
-    <section class="banner b1">
-      <h1>Your Style, Your Fit — 100% Customized Clothing</h1>
-      <p>
-        Designed exclusively for you by skilled ARTISANS.
-        Perfect measurements, premium fabrics, and styles that reflect your personality.
-      </p>
-      <!--<a href="/service pages/1stoption.html" class="cta">Start Your Custom Order →</a>-->
-    </section>
+    <!-- STEP 3: Forgot Password -->
+    <div class="idx-step" id="idx-stepForgot">
+      <div class="idx-modal-title">Reset Password</div>
+      <div class="idx-auth-error" id="idx-forgotErr"></div>
+      <div class="idx-group">
+        <label class="idx-label">Email address</label>
+        <input type="email" class="idx-input" id="idx-forgotEmail" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <button class="idx-btn" id="idx-forgotBtn" onclick="idx_handleForgot()">Send Reset Link</button>
+      <div class="idx-alt"><button class="idx-alt-link" onclick="idx_goToStep('idx-stepLogin')">← Back to sign in</button></div>
+    </div>
 
   </div>
-  <button class="nav-arrow left" onclick="prevSlide()">&#10094;</button>
-<button class="nav-arrow right" onclick="nextSlide()">&#10095;</button>
+</div>
 
+<!-- ── HERO / SLIDER ── -->
+<section class="hero">
+  <section class="slider">
+    <div class="slider-track">
+      <section class="banner b1">
+        <h1>Your Style, Your Fit — 100% Customized Clothing</h1>
+        <p>Designed exclusively for you by skilled ARTISANS. Perfect measurements, premium fabrics, and styles that reflect your personality.</p>
+      </section>
+      <section class="banner b2">
+        <h1>Made for You. Not Picked from a Rack.</h1>
+        <p>Custom-designed, made-to-measure outfits created by independent Artisans — based on your body, style, and purpose.</p>
+      </section>
+      <section class="banner b3">
+        <h1>Customization Is the Product.</h1>
+        <p>Every outfit is individually crafted to your measurements — never mass-produced.<br>Designed intentionally. Made responsibly.</p>
+      </section>
+      <section class="banner b4">
+        <h1>Because Workwear Should Be Designed for You</h1>
+        <p>Made-to-measure outfits created for your body and your workday — not standard sizes.</p>
+      </section>
+      <section class="banner b5">
+        <h1>Got an Idea? We'll Transform It Into Reality</h1>
+        <p>From design to fabric selection to tailoring — MODASOU delivers a complete end-to-end experience.</p>
+      </section>
+      <!-- Duplicate first for seamless loop -->
+      <section class="banner b1">
+        <h1>Your Style, Your Fit — 100% Customized Clothing</h1>
+        <p>Designed exclusively for you by skilled ARTISANS. Perfect measurements, premium fabrics, and styles that reflect your personality.</p>
+      </section>
+    </div>
+    <button class="nav-arrow left" onclick="prevSlide()">&#10094;</button>
+    <button class="nav-arrow right" onclick="nextSlide()">&#10095;</button>
+  </section>
 </section>
 
-
-  
-
-</section>
-
-<!-- Introduction Video Section -->
+<!-- Video Section -->
 <section class="modasou-video-section">
   <div class="video-wrapper">
     <h2>How it works?</h2>
-
     <div class="video-frame">
       <video controls poster="#">
         <source src="#" type="video/mp4">
@@ -452,12 +396,7 @@ Made-to-measure outfits created for your body and your workday — not standard 
   </div>
 </section>
 
-
-
-
- 
-
-<!-- BRAND STRIP -->
+<!-- BRAND STRIP — FIX 12: <spzn> typo fixed to <span> -->
 <section class="brands">
   <div class="brand-track">
     <span>Custom Ethnic Wear</span>
@@ -468,294 +407,555 @@ Made-to-measure outfits created for your body and your workday — not standard 
     <span>Blouse</span>
     <span>Dress</span>
     <span>Formal Wear</span>
-    <spzn>Casual Wear</spzn>
+    <span>Casual Wear</span>
   </div>
 </section>
 
-<!-- CATEGORY SECTION -->
-
-<!-- CATEGORY SECTION -->
+<!-- ARTISANS SECTION -->
 <section class="categories">
   <h2>Artisans</h2>
-
   <div class="category-grid">
-
-
     <a href="/designersprofile/trupti2.html" class="category-card">
-      <img src="/dp picture of designer/tirupti.jpeg" alt="Tirupti Bosamiya">
+      <img src="/dp picture of designer/tirupti.jpeg" alt="Trupti Bosamiya">
       <span>Trupti Bosamiya</span>
     </a>
-
     <a href="/designersprofile/sakshi4.html" class="category-card">
       <img src="/dp picture of designer/sakshi.jpeg" alt="Sakshi">
       <span>Sakshi Abhijit Sawant</span>
     </a>
-
     <a href="/designersprofile/aarti.html" class="category-card">
       <img src="/dp picture of designer/artishroff.png" alt="Aarti Shroff">
       <span>Aarti Shroff</span>
     </a>
-
     <a href="/designersprofile/deepali.html" class="category-card">
-      <img src="/dp picture of designer/depali.jpeg" alt="Deepali K. Bhole">
+      <img src="/dp picture of designer/depali.jpeg" alt="Deepali Bhole">
       <span>Deepali Bhole</span>
     </a>
-
     <a href="/designersprofile/PRAKRITI-MISHRA.HTML" class="category-card">
       <img src="/dp picture of designer/PRAKRITI.jpeg" alt="Prakriti Mishra">
       <span>Prakriti Mishra</span>
-    </a></div>
+    </a>
+  </div>
 </section>
+
 <br>
 <section class="contact">
   <h2>Contact Us</h2>
   <a href="/contact.html">Get in Touch</a>
 </section>
-<!-- FOOTER -->
+
 <footer>
-  
   <div class="footer-links">
-    
     <a href="/refund-policy.html" class="footer-link">REFUND POLICY</a>
-    <!-- You can add more links here -->
   </div>
-  
-  <p id="p">© 2025 MODASOU - LUXURY, CUSTOMIZED</p>
-
-  </footer>
+  <p id="p">© 2026 MODASOU — LUXURY, CUSTOMIZED</p>
+</footer>
 
 
-
+<!-- ════════════════════════════════════════════════════════
+     ALL JAVASCRIPT — SINGLE BLOCK, NO DUPLICATES
+════════════════════════════════════════════════════════ -->
 <script>
+'use strict';
+
+/* ════════════════════════════════
+   SUPABASE — FIX 5: client created
+════════════════════════════════ */
+const SUPABASE_URL  = 'https://gztneesmxwfhdmhqikel.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+/* current pending email during auth flow */
+let idx_pendingEmail = '';
+
+/* ════════════════════════════════
+   TOAST
+════════════════════════════════ */
+function idx_toast(msg, type = 'info', dur = 4000) {
+  const icons = { success:'✅', error:'❌', info:'ℹ️', warning:'⚠️' };
+  const el = document.createElement('div');
+  el.className = `idx-toast ${type}`;
+  el.innerHTML = `<span style="font-size:18px">${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('idx-toast-container').appendChild(el);
+  setTimeout(() => el.remove(), dur + 400);
+}
+
+/* ════════════════════════════════
+   AUTH STATE — FIX 1+4: reads Supabase session,
+   also writes modasou_user_*_new keys so pickup page
+   immediately recognises the logged-in user
+════════════════════════════════ */
+async function checkAuthState() {
+  const { data: { session } } = await sb.auth.getSession();
+
+  if (session?.user) {
+    applyLoggedIn(session.user);
+  } else {
+    /* FIX 4: also check new-flow localStorage cache (set by pickup page) */
+    const cachedName  = localStorage.getItem('modasou_user_name_new');
+    const cachedEmail = localStorage.getItem('modasou_user_email_new');
+    if (cachedName && cachedEmail) {
+      showLoggedInView(cachedName, cachedEmail);
+    } else {
+      showGuestView();
+    }
+  }
+}
+
+function applyLoggedIn(user) {
+  const name  = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
+  const email = user.email;
+
+  /* FIX 1: write shared keys so ALL pages (pickup, review, etc.) instantly know user */
+  localStorage.setItem('modasou_user_name_new',  name);
+  localStorage.setItem('modasou_user_email_new', email);
+
+  showLoggedInView(name, email);
+}
+
+/* ════════════════════════════════
+   SHOW GUEST / LOGGED-IN VIEW
+   FIX 6: event listeners attached ONCE on first call, never duplicated
+════════════════════════════════ */
+let _guestListenersAttached = false;
+let _loggedListenersAttached = false;
+
+function showGuestView() {
+  document.getElementById('guestView').style.display    = 'block';
+  document.getElementById('loggedInView').style.display = 'none';
+
+  /* FIX 6: attach click listeners only once */
+  if (!_guestListenersAttached) {
+    const btn  = document.getElementById('accountBtn');
+    const menu = document.getElementById('dropdownMenu');
+    btn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('show'); btn.classList.toggle('active'); });
+    document.addEventListener('click', e => { if (!btn.contains(e.target) && !menu.contains(e.target)) { menu.classList.remove('show'); btn.classList.remove('active'); } });
+    _guestListenersAttached = true;
+  }
+}
+
+function showLoggedInView(name, email) {
+  document.getElementById('guestView').style.display    = 'none';
+  document.getElementById('loggedInView').style.display = 'block';
+
+  const firstName = (name || '').split(' ')[0];
+  document.getElementById('userFirstName').textContent  = firstName;
+  document.getElementById('userFullName').textContent   = name  || '—';
+  document.getElementById('userEmailDisplay').textContent = email || '—';
+
+  const initials = (name || '?').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('userInitials').textContent = initials;
+
+  /* FIX 6: attach click listeners only once */
+  if (!_loggedListenersAttached) {
+    const btn  = document.getElementById('accountBtnLogged');
+    const menu = document.getElementById('dropdownMenuLogged');
+    btn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('show'); btn.classList.toggle('active'); });
+    document.addEventListener('click', e => { if (!btn.contains(e.target) && !menu.contains(e.target)) { menu.classList.remove('show'); btn.classList.remove('active'); } });
+    _loggedListenersAttached = true;
+  }
+}
+
+/* FIX 3: Supabase signOut + clears ALL modasou keys */
+async function handleLogout() {
+  if (!confirm('Are you sure you want to sign out?')) return;
+  await sb.auth.signOut();
+
+  /* FIX 9: clear ALL shared keys, not just old 3 */
+  ['token','userId','userName','userEmail',
+   'modasou_user_name_new','modasou_user_email_new','modasou_user_phone_new',
+   'modasou_display_order_id','modasou_order_id','modasou_pickup_id',
+   'modasou_pending_order_new','modasou_step1_local','modasou_order_confirmed'
+  ].forEach(k => localStorage.removeItem(k));
+
+  showGuestView();
+  idx_toast('Signed out successfully', 'info');
+}
+
+/* ════════════════════════════════
+   AUTH MODAL CONTROL
+   FIX 2+7: inline modal instead of /login.html redirect
+════════════════════════════════ */
+function openAuthModal(mode) {
+  /* close navbar dropdown if open */
+  document.getElementById('dropdownMenu')?.classList.remove('show');
+  document.getElementById('accountBtn')?.classList.remove('active');
+
+  idx_clearAllErrors();
+  if (mode === 'signup') {
+    idx_goToSignup(null);
+  } else {
+    idx_goToStep('idx-stepEmail');
+    setTimeout(() => document.getElementById('idx-emailInput')?.focus(), 120);
+  }
+  document.getElementById('idx-auth-modal').classList.add('show');
+}
+
+function closeAuthModal() {
+  document.getElementById('idx-auth-modal').classList.remove('show');
+  idx_clearAllErrors();
+}
+
+function handleModalBackdrop(e) {
+  if (e.target === document.getElementById('idx-auth-modal')) closeAuthModal();
+}
+
+function idx_goToStep(stepId) {
+  document.querySelectorAll('.idx-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(stepId)?.classList.add('active');
+  idx_clearAllErrors();
+}
+
+function idx_clearAllErrors() {
+  document.querySelectorAll('.idx-auth-error').forEach(e => { e.textContent = ''; e.classList.remove('show'); });
+  document.querySelectorAll('.idx-input').forEach(i => i.classList.remove('has-error'));
+}
+
+function idx_showErr(id, html) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = html;
+  el.classList.add('show');
+}
+
+function idx_setBtn(id, disabled, text) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.disabled = disabled;
+  if (text !== undefined) b.textContent = text;
+}
+
+function idx_toggleOther() {
+  const v = document.getElementById('idx-hearAbout').value;
+  const inp = document.getElementById('idx-hear-other');
+  inp.style.display = v === 'others' ? 'block' : 'none';
+  if (v !== 'others') inp.value = '';
+}
+
+/* ── STEP 1: Email probe ── */
+async function idx_handleEmailNext() {
+  const email = document.getElementById('idx-emailInput').value.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    idx_showErr('idx-emailErr', 'Please enter a valid email address');
+    document.getElementById('idx-emailInput').classList.add('has-error');
+    return;
+  }
+  idx_setBtn('idx-emailNextBtn', true, 'Checking...');
+  idx_clearAllErrors();
+
+  try {
+    idx_pendingEmail = email;
+    document.getElementById('idx-loginEmailShow').textContent  = email;
+    document.getElementById('idx-signupEmailShow').textContent = email;
+    document.getElementById('idx-forgotEmail').value           = email;
+
+    const { error: probeErr } = await sb.auth.signInWithPassword({ email, password: '___probe___' + Math.random() });
+    const msg = (probeErr?.message || '').toLowerCase();
+
+    if (!probeErr || msg.includes('invalid') || msg.includes('credentials')) {
+      idx_goToStep('idx-stepLogin');
+      setTimeout(() => document.getElementById('idx-loginPwd')?.focus(), 100);
+    } else if (msg.includes('email not confirmed')) {
+      idx_goToStep('idx-stepLogin');
+      idx_showErr('idx-loginErr', 'Your email is not confirmed yet. Check your inbox.');
+    } else {
+      idx_goToSignup(email);
+    }
+  } catch {
+    idx_goToStep('idx-stepLogin');
+    setTimeout(() => document.getElementById('idx-loginPwd')?.focus(), 100);
+  } finally {
+    idx_setBtn('idx-emailNextBtn', false, 'Continue →');
+  }
+}
+
+/* ── STEP 2a: Login ── */
+async function idx_handleLogin() {
+  const pwd = document.getElementById('idx-loginPwd').value;
+  if (!pwd) { idx_showErr('idx-loginErr', 'Please enter your password'); return; }
+  idx_setBtn('idx-loginBtn', true, 'Signing in...');
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email: idx_pendingEmail, password: pwd });
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('invalid') || msg.includes('credentials')) {
+        idx_showErr('idx-loginErr', '❌ Incorrect password. Please try again.');
+        document.getElementById('idx-loginPwd').select();
+      } else if (msg.includes('confirm')) {
+        idx_showErr('idx-loginErr', '📧 Please verify your email first. Check your inbox.');
+      } else {
+        idx_showErr('idx-loginErr', error.message);
+      }
+      return;
+    }
+    applyLoggedIn(data.user);
+    closeAuthModal();
+    const name = data.user.user_metadata?.full_name || data.user.email.split('@')[0];
+    idx_toast(`Welcome back, ${name}! 🎉`, 'success');
+  } finally {
+    idx_setBtn('idx-loginBtn', false, 'Sign In');
+  }
+}
+
+/* ── STEP 2b: Signup ── */
+function idx_goToSignup(email) {
+  const hasPill = email && email.length > 0;
+  document.getElementById('idx-signupEmailPill').style.display  = hasPill ? 'flex' : 'none';
+  document.getElementById('idx-signupEmailGroup').style.display = hasPill ? 'none'  : 'block';
+  if (email) {
+    document.getElementById('idx-signupEmailShow').textContent = email;
+    document.getElementById('idx-signupEmailInput').value      = email;
+    idx_pendingEmail = email;
+  }
+  idx_goToStep('idx-stepSignup');
+  setTimeout(() => document.getElementById('idx-signupName')?.focus(), 100);
+}
+
+async function idx_handleSignup() {
+  const email    = idx_pendingEmail || document.getElementById('idx-signupEmailInput').value.trim().toLowerCase();
+  const name     = document.getElementById('idx-signupName').value.trim();
+  const pwd      = document.getElementById('idx-signupPwd').value;
+  const pwd2     = document.getElementById('idx-signupConfirm').value;
+  const hearSel  = document.getElementById('idx-hearAbout').value;
+  const hearOther = document.getElementById('idx-hear-other').value.trim();
+  const hearAbout = hearSel === 'others' ? (hearOther || 'others') : hearSel;
+
+  idx_clearAllErrors();
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { idx_showErr('idx-signupErr', 'Please enter a valid email address'); return; }
+  if (!name || name.length < 2) { idx_showErr('idx-signupErr', 'Please enter your full name'); return; }
+  if (pwd.length < 8)           { idx_showErr('idx-signupErr', 'Password must be at least 8 characters'); return; }
+  if (pwd !== pwd2)             { idx_showErr('idx-signupErr', 'Passwords do not match'); return; }
+
+  idx_setBtn('idx-signupBtn', true, 'Creating account...');
+
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email, password: pwd,
+      options: { data: { full_name: name, heard_from: hearAbout || null } }
+    });
+
+    if (error) {
+      if (/already/i.test(error.message)) {
+        idx_showErr('idx-signupErr', `An account already exists. <button class="idx-alt-link" onclick="idx_pendingEmail='${email}';document.getElementById('idx-loginEmailShow').textContent='${email}';idx_goToStep('idx-stepLogin')">Sign in instead</button>`);
+      } else {
+        idx_showErr('idx-signupErr', error.message);
+      }
+      return;
+    }
+
+    if (data.user && data.session) {
+      applyLoggedIn(data.user);
+      closeAuthModal();
+      idx_toast('Account created! Welcome to MODASOU 🎉', 'success');
+    } else {
+      closeAuthModal();
+      idx_toast('Account created! Check your email to confirm, then sign in.', 'info', 8000);
+    }
+  } finally {
+    idx_setBtn('idx-signupBtn', false, 'Create Account');
+  }
+}
+
+/* ── Forgot Password ── */
+function idx_goToForgot() {
+  document.getElementById('idx-forgotEmail').value = idx_pendingEmail;
+  idx_goToStep('idx-stepForgot');
+}
+async function idx_handleForgot() {
+  const email = document.getElementById('idx-forgotEmail').value.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { idx_showErr('idx-forgotErr', 'Please enter a valid email address'); return; }
+  idx_setBtn('idx-forgotBtn', true, 'Sending...');
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/index.html' });
+    if (error) throw error;
+    closeAuthModal();
+    idx_toast('Password reset link sent to ' + email, 'success', 6000);
+  } catch (err) {
+    idx_showErr('idx-forgotErr', err.message || 'Failed to send reset link.');
+  } finally {
+    idx_setBtn('idx-forgotBtn', false, 'Send Reset Link');
+  }
+}
+
+/* Enter key shortcuts inside modal */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const active = document.querySelector('.idx-step.active');
+  if (!active) return;
+  const id = active.id;
+  if (id === 'idx-stepEmail')  idx_handleEmailNext();
+  if (id === 'idx-stepLogin')  idx_handleLogin();
+  if (id === 'idx-stepForgot') idx_handleForgot();
+});
+
+/* ════════════════════════════════
+   SLIDER
+════════════════════════════════ */
 let currentSlide = 0;
-const totalSlides = 5; // Still 5 unique slides
+const totalSlides = 5;
 const track = document.querySelector('.slider-track');
 let isSliding = false;
-let autoPlayInterval;
 
-function goToSlide(index, instant = false){
-  if(isSliding && !instant) return;
+function goToSlide(index, instant = false) {
+  if (isSliding && !instant) return;
   isSliding = true;
-  
-  if(instant) {
+  if (instant) {
     track.style.transition = 'none';
-    track.style.transform = `translateX(-${index * 100}%)`;
-    track.offsetHeight; // Force reflow
+    track.style.transform  = `translateX(-${index * 100}%)`;
+    track.offsetHeight; // force reflow
     track.style.transition = 'transform 1s ease-in-out';
   } else {
     track.style.transform = `translateX(-${index * 100}%)`;
   }
-
   currentSlide = index;
-
-  setTimeout(() => {
-    isSliding = false;
-  }, instant ? 0 : 1000);
+  setTimeout(() => { isSliding = false; }, instant ? 0 : 1000);
 }
 
-function nextSlide(){
-  const nextIndex = currentSlide + 1;
-  
-  goToSlide(nextIndex);
-  
-  // If we just showed the duplicate first slide (index 5)
-  if(nextIndex === totalSlides) {
-    setTimeout(() => {
-      goToSlide(0, true); // Jump instantly back to real first slide
-    }, 1000);
-  }
+function nextSlide() {
+  const next = currentSlide + 1;
+  goToSlide(next);
+  if (next === totalSlides) setTimeout(() => goToSlide(0, true), 1000);
 }
 
-function prevSlide(){
-  if(currentSlide > 0){
+function prevSlide() {
+  if (currentSlide > 0) {
     goToSlide(currentSlide - 1);
   } else {
-    // Jump to duplicate, then slide to last
     goToSlide(totalSlides, true);
-    setTimeout(() => {
-      goToSlide(totalSlides - 1);
-    }, 50);
+    setTimeout(() => goToSlide(totalSlides - 1), 50);
   }
 }
 
-function startAutoPlay() {
-  autoPlayInterval = setInterval(nextSlide, 4000);
-}
+setInterval(nextSlide, 4000);
 
-startAutoPlay();
-</script>
+/* ════════════════════════════════
+   HAMBURGER MENU
+════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function () {
+  /* ── FIX 4+5: Check Supabase session on load ── */
+  checkAuthState();
 
-<!-- Hamburger Menu Script --><script>
- /* ==========================================
-   IMPROVED HAMBURGER MENU JAVASCRIPT
-   ========================================== */
-/* ==========================================
-   COMPLETE HAMBURGER MENU WITH DROPDOWNS
-   ========================================== */
+  /* ── Listen for auth changes (e.g. login in another tab) ── */
+  sb.auth.onAuthStateChange((event, session) => {
+    if (session?.user) applyLoggedIn(session.user);
+    else {
+      localStorage.removeItem('modasou_user_name_new');
+      localStorage.removeItem('modasou_user_email_new');
+      showGuestView();
+    }
+  });
 
-document.addEventListener('DOMContentLoaded', function() {
+  /* ── Hamburger ── */
   const hamburger = document.querySelector('.hamburger-menu');
-  const menu = document.getElementById('main-menu');
-  const body = document.body;
+  const menu      = document.getElementById('main-menu');
+  const body      = document.body;
 
   if (hamburger && menu) {
-    // Toggle menu on hamburger click
-    hamburger.addEventListener('click', function(e) {
-      e.stopPropagation();
-      toggleMenu();
-    });
-
-    // Close menu when clicking on overlay
-    document.addEventListener('click', function(e) {
-      if (menu.classList.contains('active') && 
-          !menu.contains(e.target) && 
-          !hamburger.contains(e.target)) {
-        toggleMenu();
-      }
+    hamburger.addEventListener('click', e => { e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click', e => {
+      if (menu.classList.contains('active') && !menu.contains(e.target) && !hamburger.contains(e.target)) toggleMenu();
     });
 
     function toggleMenu() {
       menu.classList.toggle('active');
       hamburger.classList.toggle('active');
       body.classList.toggle('menu-open');
-      
-      // Prevent body scroll when menu is open
-      if (menu.classList.contains('active')) {
-        body.style.overflow = 'hidden';
-      } else {
-        body.style.overflow = '';
-        // Close all dropdowns when menu closes
-        closeAllDropdowns();
-      }
+      body.style.overflow = menu.classList.contains('active') ? 'hidden' : '';
+      if (!menu.classList.contains('active')) closeAllDropdowns();
     }
 
     function closeAllDropdowns() {
-      const allItems = menu.querySelectorAll('.menu-item, .sub-item');
-      allItems.forEach(item => item.classList.remove('active'));
+      menu.querySelectorAll('.menu-item, .sub-item').forEach(i => i.classList.remove('active'));
     }
 
-    // Handle main menu item clicks with dropdowns
-    const menuItems = menu.querySelectorAll('.menu-item');
-    
-    menuItems.forEach(item => {
-      const mainLink = item.querySelector(':scope > a');
-      const dropdown = item.querySelector(':scope > .dropdown');
-      
-      if (dropdown && mainLink) {
-        // Clone the link to remove all existing event listeners
-        const newMainLink = mainLink.cloneNode(true);
-        mainLink.parentNode.replaceChild(newMainLink, mainLink);
-        
-        newMainLink.addEventListener('click', function(e) {
+    menu.querySelectorAll('.menu-item').forEach(item => {
+      const link = item.querySelector(':scope > a');
+      const drop = item.querySelector(':scope > .dropdown');
+      if (drop && link) {
+        const newLink = link.cloneNode(true);
+        link.parentNode.replaceChild(newLink, link);
+        newLink.addEventListener('click', e => {
           if (window.innerWidth <= 768) {
-            e.preventDefault();
-            e.stopPropagation();
-            
-            // Toggle current item
-            const isActive = item.classList.contains('active');
-            
-            // Close other menu items
-            menuItems.forEach(otherItem => {
-              if (otherItem !== item) {
-                otherItem.classList.remove('active');
-              }
-            });
-            
-            // Toggle current
-            if (isActive) {
-              item.classList.remove('active');
-            } else {
-              item.classList.add('active');
-            }
+            e.preventDefault(); e.stopPropagation();
+            const wasActive = item.classList.contains('active');
+            menu.querySelectorAll('.menu-item').forEach(o => o !== item && o.classList.remove('active'));
+            item.classList.toggle('active', !wasActive);
           }
         });
       }
     });
 
-    // Handle sub-menu items (has-submenu)
-    const subItems = menu.querySelectorAll('.sub-item.has-submenu');
-    
-    subItems.forEach(subItem => {
-      const subLink = subItem.querySelector(':scope > a');
-      const subDropdown = subItem.querySelector('.sub-dropdown');
-      
-      if (subDropdown && subLink) {
-        // Clone the link to remove all existing event listeners
-        const newSubLink = subLink.cloneNode(true);
-        subLink.parentNode.replaceChild(newSubLink, subLink);
-        
-        newSubLink.addEventListener('click', function(e) {
+    menu.querySelectorAll('.sub-item.has-submenu').forEach(sub => {
+      const link = sub.querySelector(':scope > a');
+      const drop = sub.querySelector('.sub-dropdown');
+      if (drop && link) {
+        const newLink = link.cloneNode(true);
+        link.parentNode.replaceChild(newLink, link);
+        newLink.addEventListener('click', e => {
           if (window.innerWidth <= 768) {
-            e.preventDefault();
-            e.stopPropagation();
-            
-            // Toggle current sub-item
-            const isActive = subItem.classList.contains('active');
-            
-            // Close other sub-items in the same dropdown
-            const parentDropdown = subItem.closest('.dropdown');
-            if (parentDropdown) {
-              const siblingSubItems = parentDropdown.querySelectorAll('.sub-item.has-submenu');
-              siblingSubItems.forEach(otherSubItem => {
-                if (otherSubItem !== subItem) {
-                  otherSubItem.classList.remove('active');
-                }
-              });
-            }
-            
-            // Toggle current
-            if (isActive) {
-              subItem.classList.remove('active');
-            } else {
-              subItem.classList.add('active');
-            }
+            e.preventDefault(); e.stopPropagation();
+            const wasActive = sub.classList.contains('active');
+            const parent = sub.closest('.dropdown');
+            if (parent) parent.querySelectorAll('.sub-item.has-submenu').forEach(o => o !== sub && o.classList.remove('active'));
+            sub.classList.toggle('active', !wasActive);
           }
         });
       }
     });
 
-    // Close menu when clicking on final links (no sub-dropdowns)
-    const finalLinks = menu.querySelectorAll('.dropdown > a, .sub-dropdown > a, .menu-item:not(:has(.dropdown)) > a');
-    finalLinks.forEach(link => {
-      link.addEventListener('click', function(e) {
-        // Only close menu if this is a real link, not a dropdown trigger
-        if (window.innerWidth <= 768 && 
-            !link.parentElement.classList.contains('has-submenu') &&
-            link.getAttribute('href') && 
-            link.getAttribute('href') !== '#') {
-          setTimeout(() => {
-            toggleMenu();
-          }, 200);
+    menu.querySelectorAll('.dropdown > a, .sub-dropdown > a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768 && link.getAttribute('href') && link.getAttribute('href') !== '#') {
+          setTimeout(toggleMenu, 200);
         }
       });
     });
-  }
 
-  // Handle window resize
-  window.addEventListener('resize', function() {
-    if (window.innerWidth > 768) {
-      if (menu) {
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
         menu.classList.remove('active');
+        hamburger.classList.remove('active');
         body.classList.remove('menu-open');
         body.style.overflow = '';
+        closeAllDropdowns();
       }
-      if (hamburger) {
-        hamburger.classList.remove('active');
-      }
-      
-      // Remove all active classes from dropdowns
-      const allItems = menu.querySelectorAll('.menu-item, .sub-item');
-      allItems.forEach(item => item.classList.remove('active'));
+    });
+  }
+});
+
+
+
+function positionArrow() {
+  const allLinks = document.querySelectorAll('a, .menu-item > a');
+  let servicesLink = null;
+  
+  allLinks.forEach(el => {
+    if (el.textContent.trim().toLowerCase() === 'services') {
+      servicesLink = el;
     }
   });
-});
+
+  const arrow = document.getElementById('servicesArrow');
+  if (!servicesLink || !arrow) return;
+
+  const rect = servicesLink.getBoundingClientRect();
+  const arrowCenter = rect.left + (rect.width / 2) + window.scrollX -16;
+  arrow.style.left = arrowCenter + 'px';
+  arrow.style.transform = 'translateX(-50%)';
+  arrow.style.top = '5px';
+}
+
+// Run multiple times to catch late font/layout shifts on live servers
+window.addEventListener('load', positionArrow);
+window.addEventListener('resize', positionArrow);
+document.addEventListener('DOMContentLoaded', positionArrow);
+setTimeout(positionArrow, 300);
+setTimeout(positionArrow, 600);
+setTimeout(positionArrow, 1000);
+setTimeout(positionArrow, 2000); // ← catches Hostinger CDN delay
 </script>
-<!-- ...existing code... -->
- 
-
-
-<!-- Remove the old script and add this before closing -->
-
 
 </body>
 </html>

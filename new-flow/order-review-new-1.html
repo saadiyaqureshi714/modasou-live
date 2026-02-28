@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Your Order - MODASOU</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root{--chocolate:#3b1f0f;--dark-brown:#2a140a;--gold:#d4af37;--gold-dark:#b8901f;--light-gold:#f6e7b2;--cream:#ffe6a7;--success:#28a745;--error:#dc3545;--warning:#e07b00;}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{background:linear-gradient(135deg,#fff8e1 0%,#ffe6a7 100%);color:var(--chocolate);min-height:100vh;}
+    #toast-container{position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;}
+    .toast{min-width:280px;max-width:380px;padding:14px 18px;border-radius:10px;color:white;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:toastIn .3s ease,toastOut .4s ease 4s forwards;}
+    .toast.success{background:var(--success);}.toast.error{background:var(--error);}.toast.info{background:#17a2b8;}.toast.warning{background:var(--warning);}
+    @keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateX(110%)}}
+    #loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:9998;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+    #loading-overlay.active{display:flex;}
+    .spinner{width:48px;height:48px;border:5px solid #f0e0c0;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #loading-text{font-size:15px;color:var(--chocolate);font-weight:500;}
+    .navbar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background:#331300;position:sticky;top:0;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+    .logo-container{display:flex;align-items:center;gap:15px;text-decoration:none;}
+    .logo-img{width:55px;height:55px;border:2px solid var(--gold);border-radius:50%;object-fit:cover;}
+    .logo-text{font-family:'Cinzel',serif;font-size:28px;font-weight:600;background:linear-gradient(90deg,var(--light-gold),var(--gold),#b8962e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .nav-links{display:flex;align-items:center;gap:16px;}
+    .nav-link{color:var(--light-gold);text-decoration:none;font-size:15px;font-weight:500;padding:8px 14px;border-radius:6px;transition:.3s;}
+    .nav-link:hover{color:var(--gold);background:rgba(212,175,55,.1);}
+    .nav-user{color:var(--light-gold);font-size:14px;padding:8px 14px;}
+    .page-container{max-width:960px;margin:0 auto;padding:36px 20px 60px;}
+    .page-title{font-family:'Cinzel',serif;font-size:32px;color:var(--chocolate);margin-bottom:8px;}
+    .breadcrumb{color:#8b5a2b;font-size:14px;margin-bottom:24px;}
+    .order-id-banner{background:linear-gradient(135deg,#3b1f0f,#6b3a20);border-radius:16px;padding:24px 32px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    .order-id-banner .left .label{color:#c9a47a;font-size:13px;margin-bottom:4px;}
+    .order-id-banner .left .id-value{font-family:'Cinzel',serif;font-size:28px;color:var(--gold);letter-spacing:3px;font-weight:700;}
+    .order-id-banner .right{text-align:right;}
+    .order-id-banner .right .label{color:#c9a47a;font-size:12px;margin-bottom:6px;}
+    .review-section{background:white;border:2px solid #e8d87f;border-radius:16px;padding:28px 32px;margin-bottom:20px;box-shadow:0 4px 16px rgba(59,31,15,.08);transition:.3s;}
+    .review-section:hover{box-shadow:0 6px 24px rgba(59,31,15,.12);}
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #f0e8d0;}
+    .section-title{font-family:'Cinzel',serif;font-size:20px;color:var(--chocolate);display:flex;align-items:center;gap:10px;}
+    .section-title span{font-size:22px;}
+    .edit-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1.5px solid var(--gold);color:var(--gold-dark);padding:8px 18px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:.2s;white-space:nowrap;}
+    .edit-btn:hover{background:var(--gold);color:white;border-color:var(--gold);}
+    .detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+    .detail-item{padding:14px 16px;background:#fdf8f0;border-radius:10px;border:1px solid #ede0c8;}
+    .detail-item.full{grid-column:1/-1;}
+    .detail-label{color:#8b5a2b;font-size:12px;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+    .detail-value{color:var(--chocolate);font-size:15px;font-weight:500;line-height:1.5;}
+    .detail-value.empty{color:#bbb;font-style:italic;font-weight:400;}
+    .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:20px;}
+    .media-card{border-radius:12px;overflow:hidden;border:2px solid #e8d87f;background:#f5f0e8;box-shadow:0 2px 8px rgba(59,31,15,.1);}
+    .media-card video{width:100%;height:180px;object-fit:cover;display:block;background:#111;}
+    .media-card img{width:100%;height:180px;object-fit:cover;display:block;background:#f0f0f0;}
+    .media-card .media-label{padding:10px;background:var(--cream);text-align:center;font-size:12px;color:#8b5a2b;font-weight:600;}
+    .media-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:180px;color:#bbb;font-size:13px;gap:8px;}
+    .custom-tags{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;}
+    .status-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:600;}
+    .status-badge.pending{background:#fff3cd;color:#856404;border:1px solid #ffc107;}
+    .status-badge.confirmed{background:#d4edda;color:#155724;border:1px solid #28a745;}
+    .status-badge.pending_cloth{background:#cce5ff;color:#004085;border:1px solid #004085;}
+    .status-badge.draft{background:#e2e3e5;color:#495057;border:1px solid #6c757d;}
+    .confirm-section{background:linear-gradient(135deg,#fffef0,#fff8e1);border:2px solid var(--gold);border-radius:16px;padding:40px;text-align:center;box-shadow:0 8px 24px rgba(212,175,55,.2);margin-top:8px;}
+    .confirm-section h2{font-family:'Cinzel',serif;font-size:24px;color:var(--chocolate);margin-bottom:12px;}
+    .confirm-section p{color:#8b5a2b;font-size:15px;line-height:1.7;margin-bottom:28px;max-width:580px;margin-left:auto;margin-right:auto;}
+    .btn-group{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+    .btn-confirm{background:linear-gradient(135deg,#c9a227,#b8901f);color:white;border:none;padding:15px 48px;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;transition:.3s;box-shadow:0 6px 20px rgba(180,130,20,.4);letter-spacing:.3px;}
+    .btn-confirm:hover:not(:disabled){background:linear-gradient(135deg,#b8901f,#a07818);transform:translateY(-2px);}
+    .btn-confirm:disabled{background:#ccc;cursor:not-allowed;box-shadow:none;transform:none;color:#888;}
+    .btn-back-page{background:white;color:var(--chocolate);border:2px solid var(--gold);padding:15px 36px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:.3s;}
+    .btn-back-page:hover{background:var(--cream);}
+    .skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;height:20px;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    footer{text-align:center;padding:28px;background:var(--chocolate);color:var(--light-gold);font-size:13px;}
+    @media(max-width:768px){
+      .navbar{padding:12px 18px;}.logo-text{font-size:22px;}
+      .page-container{padding:24px 16px 50px;}
+      .review-section{padding:20px 18px;}
+      .detail-grid{grid-template-columns:1fr;}
+      .detail-item.full{grid-column:1;}
+      .btn-group{flex-direction:column;}
+      .btn-confirm,.btn-back-page{width:100%;}
+      .order-id-banner{flex-direction:column;}
+      .media-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+    }
+
+    /* Scroll hint indicator */
+    .scroll-hint{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:999;animation:fadeInUp 0.5s ease;cursor:pointer;}
+    .scroll-hint span{font-size:12px;color:#331300;font-weight:600;letter-spacing:1px;text-transform:uppercase;background:#f0f0f0;padding:4px 12px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+    .scroll-hint .arrow-down{width:36px;height:36px;background:#c9a84c;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(201,168,76,0.5);animation:pulse 1.2s ease-in-out infinite;}
+    .scroll-hint .arrow-down svg{width:18px;height:18px;stroke:white;fill:none;}
+    @keyframes pulse{0%,100%{transform:translateY(0) scale(1);box-shadow:0 4px 15px rgba(201,168,76,0.5);}50%{transform:translateY(5px) scale(1.05);box-shadow:0 8px 25px rgba(201,168,76,0.7);}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateX(-50%) translateY(20px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+    .scroll-hint.hidden{opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div id="loading-overlay"><div class="spinner"></div><p id="loading-text">Loading your order...</p></div>
+
+<header class="navbar">
+  <a href="/index.html" class="logo-container">
+    <img src="/ModasouLogo.png" class="logo-img" alt="MODASOU" onerror="this.style.display='none'">
+    <div class="logo-text">MODASOU</div>
+  </a>
+  <div class="nav-links">
+    <a href="/index.html" class="nav-link">Home</a>
+    <div class="nav-user">Hello, <strong id="navUserName">—</strong></div>
+  </div>
+</header>
+
+<div class="scroll-hint" id="scrollHint" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">
+  <span>⬇ Confirm Order Below</span>
+  <div class="arrow-down">
+    <svg viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14m0 0l-5-5m5 5l5-5"/>
+    </svg>
+  </div>
+</div>
+
+<div class="page-container">
+  <h1 class="page-title">📋 Confirm Your Order</h1>
+  <p class="breadcrumb">Check all details carefully — you can edit any section before confirming</p>
+
+  <div class="order-id-banner" id="orderIdBanner" style="display:none;">
+    <div class="left">
+      <div class="label">📦 Your Order ID</div>
+      <div class="id-value" id="bannerOrderId">—</div>
+    </div>
+    <div class="right">
+      <div class="label">Status</div>
+      <div id="bannerStatus"></div>
+    </div>
+  </div>
+
+  <div class="review-section">
+    <div class="section-header">
+      <div class="section-title"><span>👤</span> Account Information</div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Email</div>
+        <div class="detail-value" id="rv-email"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Account Name</div>
+        <div class="detail-value" id="rv-name"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">📣 How They Found Us</div>
+        <div class="detail-value" id="rv-hear"><div class="skeleton"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-section">
+    <div class="section-header">
+      <div class="section-title"><span>🚚</span> Pickup Details</div>
+      <button class="edit-btn" onclick="editSection('pickup')">✏️ Edit</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Contact Name</div>
+        <div class="detail-value" id="rv-contact"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">WhatsApp Number</div>
+        <div class="detail-value" id="rv-phone"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Pickup Date</div>
+        <div class="detail-value" id="rv-date"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Time Slot</div>
+        <div class="detail-value" id="rv-time"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Address</div>
+        <div class="detail-value" id="rv-address"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Pincode</div>
+        <div class="detail-value" id="rv-pincode"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value" id="rv-status"><div class="skeleton"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-section" id="fabricSection">
+    <div class="section-header">
+      <div class="section-title"><span>✂️</span> Fabric Details</div>
+      <button class="edit-btn" onclick="editSection('fabric')">✏️ Edit</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Service Type</div>
+        <div class="detail-value" id="rv-service"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Lining</div>
+        <div class="detail-value" id="rv-lining"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Top Fabric</div>
+        <div class="detail-value" id="rv-top"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Bottom Fabric</div>
+        <div class="detail-value" id="rv-bottom"><div class="skeleton"></div></div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Designer Note</div>
+        <div class="detail-value" id="rv-note"><div class="skeleton"></div></div>
+      </div>
+    </div>
+    <div class="media-grid" id="rv-media"></div>
+  </div>
+
+  <div class="review-section" id="designImageSection" style="display:none;">
+    <div class="section-header">
+      <div class="section-title"><span>🖼️</span> Design Image</div>
+      <button class="edit-btn" onclick="editSection('design')">✏️ Edit</button>
+    </div>
+    <div id="rv-design-image-container"></div>
+  </div>
+
+  <div class="review-section" id="customSection" style="display:none;">
+    <div class="section-header">
+      <div class="section-title"><span>🎨</span> Design Customizations</div>
+      <button class="edit-btn" onclick="editSection('customize')">✏️ Edit</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Design Source</div>
+        <div class="detail-value" id="rv-design-source">—</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Designer Reference</div>
+        <div class="detail-value" id="rv-designer">—</div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Style Selections</div>
+        <div id="rv-custom-tags" class="custom-tags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MEASUREMENTS SECTION ── -->
+  <div class="review-section" id="measureSection" style="display:none;">
+    <div class="section-header">
+      <div class="section-title"><span>📏</span> Measurements</div>
+      <button class="edit-btn" onclick="editSection('measurement')">✏️ Edit</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Method</div>
+        <div class="detail-value" id="rv-measure-method">—</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Service</div>
+        <div class="detail-value" id="rv-measure-service">—</div>
+      </div>
+      <div class="detail-item full" id="rv-measure-list-wrap" style="display:none;">
+        <div class="detail-label">Your Measurements</div>
+        <div id="rv-measure-list" style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-section">
+    <h2>Ready to Confirm? 🎉</h2>
+    <p>By confirming you agree to our terms.<br>We'll collect your fabric on the scheduled date and keep you updated via WhatsApp.</p>
+    <div class="btn-group">
+     <!--- <button class="btn-back-page" onclick="editSection('pickup')">← Go Back &amp; Edit</button>-->
+      <button class="btn-confirm" id="confirmBtn" onclick="confirmOrder()">✅ Confirm Order</button>
+    </div>
+  </div>
+</div>
+
+<footer><p>© 2026 MODASOU — LUXURY, CUSTOMIZED</p></footer>
+
+<script>
+'use strict';
+
+const SUPABASE_URL  = 'https://gztneesmxwfhdmhqikel.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const EMAILJS_PUBLIC_KEY        = 'hQmQFdknS4d8eAaZv';
+const EMAILJS_SERVICE_ID        = 'service_gja5yjb';
+const EMAILJS_ADMIN_TEMPLATE    = 'template_vec5e7l';
+const EMAILJS_CUSTOMER_TEMPLATE = 'template_axa1qie';
+const ADMIN_EMAIL               = 'admin@modasou.com';
+
+try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e) { console.error('[MODASOU] EmailJS init failed:', e); }
+
+/* ─── PAGE STATE ─── */
+const _p = new URLSearchParams(location.search);
+const page = {
+  user: null, pickupData: null, orderData: null, confirmed: false,
+  pickupId:  _p.get('pickup_id') || localStorage.getItem('modasou_pickup_id') || null,
+  orderDbId: null, modasouId: null,
+};
+
+(function resolveIds() {
+  const local = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  // IDs are UUIDs — do NOT parseInt, just use the string directly
+  page.orderDbId = _p.get('order_id') || local.orderDbId || localStorage.getItem('modasou_order_id') || null;
+  page.modasouId = localStorage.getItem('modasou_display_order_id') ||
+    local.modasouOrderId || _p.get('modasou_id') || null;
+})();
+
+/* ─── LOOKUP MAPS ─── */
+const HEAR_LABELS = {
+  friends:'👥 Friends / Word of mouth', instagram:'📸 Instagram', facebook:'📘 Facebook',
+  whatsapp:'💬 WhatsApp', youtube:'▶️ YouTube', linkedin:'💼 LinkedIn',
+  twitter:'🐦 Twitter / X', google:'🔍 Google Search', adonmo:'📺 Adonmo (Digital Billboard)',
+  newspaper:'📰 Newspaper / Magazine', others:'Other'
+};
+const SVC_LABELS = {
+  blouse:'Blouse', dress:'Dress / Maxi', top:'Top / Kurti', kurta:'Kurta',
+  skirt:'Skirt', lehenga:'Lehenga', pant:'Pants / Trousers'
+};
+
+/* ─── UTILS ─── */
+function toast(msg, type='info', dur=4200) {
+  const icons = { success:'✅', error:'❌', info:'ℹ️', warning:'⚠️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span style="font-size:18px">${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), dur + 400);
+}
+function setLoading(on, text='Loading...') {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading-overlay').classList.toggle('active', on);
+}
+function set(id, val, fallback='—') {
+  const el = document.getElementById(id); if (!el) return;
+  const v = (val !== null && val !== undefined && String(val).trim() !== '') ? val : fallback;
+  el.textContent = v;
+  el.classList.toggle('empty', v === fallback);
+}
+function formatDate(s) {
+  if (!s) return '—';
+  try {
+    const [y,m,d] = s.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  } catch(e) { return s; }
+}
+function statusBadge(s) {
+  const labels = { pending:'● Pending', confirmed:'✅ Confirmed', pending_cloth:'🧵 Awaiting Cloth', draft:'Draft' };
+  return `<span class="status-badge ${s||'pending'}">${labels[s] || s || 'Pending'}</span>`;
+}
+function showOrderBanner(id, status) {
+  if (!id) return;
+  document.getElementById('bannerOrderId').textContent = id;
+  document.getElementById('bannerStatus').innerHTML = statusBadge(status || 'pending');
+  document.getElementById('orderIdBanner').style.display = 'flex';
+}
+function isValidUrl(url) {
+  return url && typeof url === 'string' && url.trim() !== '' && !url.startsWith('blob:');
+}
+const isValidMedia = isValidUrl;
+
+/* ─────────────────────────────────────────────────────
+   getGoogleUrl() — THE SINGLE SOURCE OF TRUTH
+───────────────────────────────────────────────────── */
+function getGoogleUrl(orderDataObj) {
+  const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  const isUrl = v => v && typeof v === 'string' && v.trim() !== '' && !v.startsWith('blob:');
+  const candidates = [
+    orderDataObj?.google_image_url,
+    (orderDataObj?.design_source === 'url' || s1.designSource === 'url') ? orderDataObj?.design_image_url : null,
+    s1.googleUrl,
+    s1.design_image_url,
+    s1.designUrl,
+  ];
+  for (const c of candidates) {
+    if (isUrl(c)) return c;
+  }
+  return null;
+}
+
+/* ─── renderMedia ─── */
+function renderMedia(videoUrl, imageUrl, googleUrl, designSource) {
+  const mediaEl = document.getElementById('rv-media');
+  if (!mediaEl) return;
+  let html = '';
+
+  if (isValidUrl(videoUrl)) {
+    html += `<div class="media-card">
+      <video src="${videoUrl}" controls preload="metadata" playsinline></video>
+      <div class="media-label">🎥 Your Fabric Video</div>
+    </div>`;
+  } else {
+    html += `<div class="media-card">
+      <div class="media-placeholder"><span style="font-size:32px;">🎥</span><span>No video provided</span></div>
+      <div class="media-label" style="color:#bbb;">Fabric Video</div>
+    </div>`;
+  }
+
+
+  mediaEl.innerHTML = html;
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', async () => {
+  setLoading(true, 'Loading your order...');
+  if (page.modasouId) showOrderBanner(page.modasouId, 'pending');
+
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session?.user) {
+      const cachedEmail = localStorage.getItem('modasou_user_email_new');
+      if (!cachedEmail) {
+        const local = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+        if (!local.contactName) {
+          toast('Please sign in to view your order', 'warning');
+          setTimeout(() => { window.location.href = '/new-flow/pickup-deep.html'; }, 2000);
+          return;
+        }
+      }
+      page.user = {
+        email: cachedEmail || '',
+        name:  localStorage.getItem('modasou_user_name_new') || (cachedEmail ? cachedEmail.split('@')[0] : 'Customer'),
+        heard_from: null
+      };
+    } else {
+      page.user = {
+        id:         session.user.id,
+        email:      session.user.email,
+        name:       session.user.user_metadata?.full_name || session.user.email.split('@')[0],
+        heard_from: session.user.user_metadata?.heard_from || null
+      };
+    }
+
+    document.getElementById('navUserName').textContent = page.user.name;
+    set('rv-email', page.user.email);
+    set('rv-name',  page.user.name);
+
+    const local = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+    const hearRaw = page.user.heard_from || local.hearAboutUs || null;
+    set('rv-hear', hearRaw ? (HEAR_LABELS[hearRaw] || hearRaw) : null);
+
+    if (page.pickupId) {
+      await fetchPickup(page.pickupId);
+    } else {
+      loadPickupFromLocal();
+    }
+
+    if (page.orderDbId) await fetchOrder(page.orderDbId);
+    if (!page.orderData) await fetchOrderByUser();
+    if (!page.orderData) loadDesignFromLocal();
+
+    renderMeasurements();
+
+  } catch (err) {
+    console.error('[MODASOU] Init error:', err);
+    toast('Error loading order — showing saved data', 'warning');
+    loadPickupFromLocal();
+    loadDesignFromLocal();
+    renderMeasurements();
+  } finally {
+    setLoading(false);
+  }
+});
+
+/* ─── FETCHERS ─── */
+async function fetchPickup(pickupId) {
+  try {
+    const { data, error } = await sb.from('pickup_schedules').select('*').eq('id', pickupId).single();
+    if (error || !data) { loadPickupFromLocal(); return; }
+    page.pickupData = data;
+    const mid = data.modasou_order_id || page.modasouId;
+    if (mid) { page.modasouId = mid; showOrderBanner(mid, data.status); }
+    if (data.hear_about_us) set('rv-hear', HEAR_LABELS[data.hear_about_us] || data.hear_about_us);
+    if (!page.orderDbId && data.order_id) page.orderDbId = data.order_id || null;
+    renderPickup(data);
+  } catch (e) {
+    console.warn('[MODASOU] fetchPickup error:', e.message);
+    loadPickupFromLocal();
+  }
+}
+
+async function fetchOrder(orderId) {
+  try {
+    const { data, error } = await sb.from('design_stitch_orders').select('*').eq('id', orderId).single();
+    if (error || !data) return;
+    const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+    if (!data.fabric_video_url)  data.fabric_video_url  = s1.fabric_video_url || s1.videoUrl || null;
+    if (!data.design_source)     data.design_source     = s1.designSource || null;
+    if (!data.google_image_url && (data.design_source === 'url' || s1.designSource === 'url')) {
+      data.google_image_url = s1.googleUrl || s1.design_image_url || s1.designUrl || null;
+      if (data.google_image_url) {
+        sb.from('design_stitch_orders')
+          .update({ google_image_url: data.google_image_url, design_source: data.design_source || 'url' })
+          .eq('id', orderId)
+          .then(({ error: ue }) => {
+            if (!ue) console.log('[MODASOU] ✅ Saved google_image_url to DB for order', orderId);
+          });
+      }
+    }
+    if (!data.design_image_url)  data.design_image_url  = s1.design_image_url || s1.designUrl || s1.googleUrl || null;
+    page.orderData = data;
+    renderDesign(data);
+  } catch (e) {
+    console.warn('[MODASOU] fetchOrder failed:', e.message);
+  }
+}
+
+async function fetchOrderByUser() {
+  try {
+    let data = null;
+    const storedId = localStorage.getItem('modasou_order_id');
+    if (storedId) {
+      const r = await sb.from('design_stitch_orders').select('*').eq('id', storedId).single();
+      if (r.data) data = r.data;
+    }
+    if (!data && page.user?.id) {
+      const r = await sb.from('design_stitch_orders').select('*')
+        .eq('user_id', page.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if (r.data) data = r.data;
+    }
+    if (!data && page.user?.email) {
+      const r = await sb.from('design_stitch_orders').select('*')
+        .eq('user_email', page.user.email).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if (r.data) data = r.data;
+    }
+    if (!data) {
+      const sid = localStorage.getItem('modasou_session');
+      if (sid) {
+        const r = await sb.from('design_stitch_orders').select('*')
+          .eq('session_id', sid).order('created_at',{ascending:false}).limit(1).maybeSingle();
+        if (r.data) data = r.data;
+      }
+    }
+    if (data) {
+      const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+      if (!data.fabric_video_url) data.fabric_video_url = s1.fabric_video_url || s1.videoUrl || null;
+      if (!data.design_source)    data.design_source    = s1.designSource || null;
+      if (!data.google_image_url && (data.design_source === 'url' || s1.designSource === 'url')) {
+        data.google_image_url = s1.googleUrl || s1.design_image_url || s1.designUrl || null;
+        if (data.google_image_url) {
+          sb.from('design_stitch_orders')
+            .update({ google_image_url: data.google_image_url, design_source: data.design_source || 'url' })
+            .eq('id', data.id)
+            .then(({ error: ue }) => { if (!ue) console.log('[MODASOU] ✅ Saved google_image_url via fetchOrderByUser'); });
+        }
+      }
+      if (!data.design_image_url) data.design_image_url = s1.design_image_url || s1.designUrl || s1.googleUrl || null;
+      page.orderData = data;
+      page.orderDbId = data.id;
+      renderDesign(data);
+      if (page.pickupId && !page.pickupData?.order_id) {
+        sb.from('pickup_schedules').update({ order_id: data.id })
+          .eq('id', page.pickupId)
+          .then(() => console.log('[MODASOU] Linked order', data.id, '→ pickup', page.pickupId));
+      }
+    }
+  } catch (e) {
+    console.warn('[MODASOU] fetchOrderByUser failed:', e.message);
+  }
+}
+
+/* ─── RENDERERS ─── */
+function renderPickup(d) {
+  set('rv-contact', d.contact_name);
+  set('rv-phone',   d.whatsapp_number ? '+91 ' + d.whatsapp_number : '—');
+  set('rv-date',    formatDate(d.pickup_date));
+  set('rv-time',    d.pickup_time);
+  set('rv-address', d.address);
+  set('rv-pincode', d.pincode);
+  document.getElementById('rv-status').innerHTML = statusBadge(d.status);
+}
+
+function renderDesign(d) {
+  document.getElementById('fabricSection').style.display = 'block';
+  set('rv-service', d.service_type ? (SVC_LABELS[d.service_type] || d.service_type) : null);
+  set('rv-lining',  d.lining_preference);
+  set('rv-top',     d.top_fabric_meters ? d.top_fabric_meters + ' m' : null);
+  set('rv-bottom',  d.bottom_fabric_meters ? d.bottom_fabric_meters + ' m' : null);
+  set('rv-note',    d.designer_note || 'No special instructions');
+
+  const s1_local     = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  const designSource = d.design_source || s1_local.designSource || null;
+  const videoUrl     = d.fabric_video_url || d.videoUrl || null;
+  const googleUrl    = getGoogleUrl(d);
+  const imageUrl     = designSource === 'url' ? null : (d.design_image_url || d.designUrl || null);
+
+  renderMedia(videoUrl, imageUrl, googleUrl, designSource);
+
+  const designImgSection    = document.getElementById('designImageSection');
+  const designImgContainer  = document.getElementById('rv-design-image-container');
+  if (designImgSection && designImgContainer) {
+    const hasDesignImg = isValidUrl(imageUrl) || googleUrl;
+    designImgSection.style.display = hasDesignImg ? 'block' : 'none';
+    if (hasDesignImg) {
+      const displayUrl = imageUrl || googleUrl;
+      designImgContainer.innerHTML = `
+        <div style="padding:16px;">
+          <a href="${displayUrl}" target="_blank" rel="noopener"
+             style="font-size:13px;color:#b8901f;font-weight:600;display:block;margin-bottom:10px;">
+            🔗 View Design Image
+          </a>
+          <img src="${displayUrl}" alt="Design Reference" referrerpolicy="no-referrer"
+            style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:2px solid #e8d87f;"
+            onerror="this.style.display='none'">
+        </div>`;
+    }
+  }
+
+  document.getElementById('customSection').style.display = 'block';
+  const srcMap = { gallery:'Our Gallery 🖼', upload:'Uploaded Image ⬆', url:'Online URL 🔗' };
+  set('rv-design-source', srcMap[designSource] || designSource || '—');
+  set('rv-designer', d.design_designer || null);
+
+  const customContainer = document.getElementById('rv-custom-tags');
+  let styleImages = d.style_images || null;
+  if (typeof styleImages === 'string') { try { styleImages = JSON.parse(styleImages); } catch(e) { styleImages = null; } }
+
+  if (Array.isArray(styleImages) && styleImages.length > 0) {
+    customContainer.innerHTML = styleImages.map(item => {
+      const imgUrl = item.image_url || null;
+      const label  = item.label || '—';
+      const cat    = item.category || '';
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:100px;">
+        ${imgUrl
+          ? `<a href="${imgUrl}" target="_blank" rel="noopener">
+               <img src="${imgUrl}" alt="${label}" style="width:88px;height:96px;object-fit:cover;border-radius:10px;border:2px solid #d4af37;display:block;" onerror="this.style.display='none'"/>
+             </a>`
+          : `<div style="width:88px;height:96px;border:2px solid #d4af37;border-radius:10px;background:#fdf8f0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#3b1f0f;text-align:center;padding:6px;font-weight:600;">${label}</div>`
+        }
+        <div style="text-align:center;">
+          <div style="font-size:10px;color:#8b5a2b;font-weight:700;text-transform:uppercase;">${cat}</div>
+          <div style="font-size:13px;color:#3b1f0f;font-weight:600;">${label}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    const selections = [
+      { label:'Front Neck', value: d.front_neck },
+      { label:'Back Neck',  value: d.back_neck  },
+      { label:'Sleeve',     value: d.sleeve     },
+    ].filter(s => s.value);
+    customContainer.innerHTML = selections.length
+      ? selections.map(s => `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:100px;">
+            <div style="width:88px;height:96px;border:2px solid #d4af37;border-radius:10px;background:#fdf8f0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#3b1f0f;text-align:center;padding:4px;font-weight:600;">${s.value}</div>
+            <div style="text-align:center;">
+              <div style="font-size:10px;color:#8b5a2b;font-weight:700;text-transform:uppercase;">${s.label}</div>
+              <div style="font-size:13px;color:#3b1f0f;font-weight:600;">${s.value}</div>
+            </div>
+          </div>`).join('')
+      : '<span class="detail-value empty">Design style follows reference photo</span>';
+  }
+}
+
+/* ─── MEASUREMENTS RENDERER ─── */
+function renderMeasurements() {
+  const s1          = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  const method      = s1.measurementMethod  || null;
+  const service     = s1.measurementService || null;
+  const measurements = s1.measurements      || null;
+  if (!method && !measurements) return;
+
+  const section = document.getElementById('measureSection');
+  if (section) section.style.display = 'block';
+
+  const methodLabels  = { enter:'📐 Entered Measurements', cloth:'👕 Send Reference Cloth' };
+  const serviceLabels = { blouse:'Blouse', dress:'Dress / Maxi', top:'Top', kurta:'Kurta', skirt:'Skirt', lehenga:'Lehenga', pant:'Pants / Trousers' };
+
+  set('rv-measure-method',  methodLabels[method]   || method   || '—');
+  set('rv-measure-service', serviceLabels[service] || service  || '—');
+
+  if (method === 'enter' && measurements) {
+    const wrap = document.getElementById('rv-measure-list-wrap');
+    const list = document.getElementById('rv-measure-list');
+    if (wrap) wrap.style.display = 'block';
+    if (list) {
+      const entries = Object.entries(measurements).filter(([,v]) => v !== null && v !== undefined);
+      list.innerHTML = entries.length
+        ? entries.map(([k,v]) => `
+            <div style="background:#fffdf5;border:1px solid #e8d87f;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;color:#888;font-weight:500;">${k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</span>
+              <span style="font-size:15px;font-weight:700;color:#3b1f0f;">${v}"</span>
+            </div>`).join('')
+        : '<span style="color:#aaa;font-style:italic;">No measurements entered</span>';
+    }
+  }
+}
+
+function loadPickupFromLocal() {
+  const pending = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  if (!pending.contactName && !pending.phone) return;
+  const mid = pending.modasouOrderId || localStorage.getItem('modasou_display_order_id');
+  if (mid) showOrderBanner(mid, 'pending');
+  if (pending.hearAboutUs) set('rv-hear', HEAR_LABELS[pending.hearAboutUs] || pending.hearAboutUs);
+  renderPickup({
+    contact_name: pending.contactName, whatsapp_number: pending.phone,
+    pickup_date: pending.pickupDate,   pickup_time: pending.pickupTime,
+    address: pending.address,          pincode: pending.pincode, status: 'pending'
+  });
+}
+
+function loadDesignFromLocal() {
+  const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  const pending = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  const d = { ...pending, ...s1 };
+  if (!d.topMeter && !d.lining && !d.serviceType && !d.service_type) return;
+
+  const src = d.designSource || d.design_source || null;
+  renderDesign({
+    service_type:         d.serviceType   || d.service_type   || null,
+    top_fabric_meters:    d.topMeter      || d.top_fabric_meters || null,
+    bottom_fabric_meters: d.bottomMeter   || d.bottom_fabric_meters || null,
+    lining_preference:    d.lining        || d.lining_preference || null,
+    designer_note:        d.note          || d.designer_note  || 'No special instructions',
+    fabric_video_url:     isValidUrl(d.fabric_video_url) ? d.fabric_video_url : isValidUrl(d.videoUrl) ? d.videoUrl : null,
+    design_image_url:     src === 'url' ? null : (isValidUrl(d.design_image_url) ? d.design_image_url : isValidUrl(d.designUrl) ? d.designUrl : null),
+    google_image_url:     isValidUrl(d.googleUrl) ? d.googleUrl : isValidUrl(d.design_image_url) ? d.design_image_url : null,
+    design_source:        src,
+    design_designer:      d.designDesigner || d.design_designer || null,
+    front_neck:           d.frontNeck     || d.front_neck  || null,
+    back_neck:            d.backNeck      || d.back_neck   || null,
+    sleeve:               d.sleeve        || null,
+    style_images:         d.style_images  || null,
+  });
+}
+
+function editSection(section) {
+  const local = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  const pickupId  = page.pickupId  || '';
+  const orderDbId = page.orderDbId || local.orderDbId || '';
+  const svc = page.orderData?.service_type || local.serviceType || '';
+
+  if (section === 'pickup') {
+    window.location.href = `/new-flow/pickup-deep.html?edit_id=${pickupId}&order_id=${orderDbId}&edit=1`;
+  } else if (section === 'fabric') {
+    window.location.href = `/new-flow/design-stitch.html?service=${svc}&order_id=${orderDbId}&edit=1&start=1`;
+  } else if (section === 'design') {
+    window.location.href = `/new-flow/design-stitch.html?service=${svc}&order_id=${orderDbId}&edit=1&start=2b`;
+  } else if (section === 'customize') {
+    window.location.href = `/new-flow/design-stitch.html?service=${svc}&order_id=${orderDbId}&edit=1&start=2d`;
+  } else if (section === 'measurement') {
+    const service  = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}').measurementService
+                     || page.orderData?.service_type || svc || 'blouse';
+    const pageMap  = { blouse:'measurement-blouse', dress:'measurement-dress', top:'measurement-top', kurta:'measurement-kurta', skirt:'measurement-skirt', lehenga:'measurement-lehenga', pant:'measurement-pant' };
+    const pageName = pageMap[service] || 'measurement-blouse';
+    window.location.href = `/new-flow/${pageName}.html?order_id=${orderDbId}&edit=1`;
+  }
+}
+
+/* ─── CONFIRM ORDER ─── */
+async function confirmOrder() {
+  if (page.confirmed) return;
+  const btn = document.getElementById('confirmBtn');
+  btn.disabled = true; btn.textContent = '⏳ Confirming...';
+  setLoading(true, 'Confirming your order...');
+
+  try {
+    const s1  = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+    const loc = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+
+    if (!page.orderData && page.orderDbId) {
+      const { data: od } = await sb.from('design_stitch_orders').select('*').eq('id', page.orderDbId).single();
+      if (od) {
+        if (!od.design_source)    od.design_source    = s1.designSource || null;
+        if (!od.google_image_url) od.google_image_url = s1.googleUrl || s1.design_image_url || s1.designUrl || null;
+        if (!od.fabric_video_url) od.fabric_video_url = s1.fabric_video_url || s1.videoUrl || null;
+        page.orderData = od;
+      }
+    }
+    if (!page.orderData) {
+      page.orderData = {
+        service_type:         s1.serviceType      || null,
+        top_fabric_meters:    s1.topMeter         || null,
+        bottom_fabric_meters: s1.bottomMeter      || null,
+        lining_preference:    s1.lining           || null,
+        designer_note:        s1.note             || null,
+        fabric_video_url:     s1.fabric_video_url || s1.videoUrl    || null,
+        design_image_url:     s1.design_image_url || s1.designUrl   || null,
+        google_image_url:     s1.googleUrl        || s1.design_image_url || null,
+        design_source:        s1.designSource     || null,
+        design_designer:      s1.designDesigner   || null,
+        front_neck:           s1.frontNeck        || null,
+        back_neck:            s1.backNeck         || null,
+        sleeve:               s1.sleeve           || null,
+        style_images:         s1.style_images     || null,
+      };
+    }
+
+    if (!page.pickupData && page.pickupId) {
+      const { data: pd } = await sb.from('pickup_schedules').select('*').eq('id', page.pickupId).single();
+      if (pd) page.pickupData = pd;
+    }
+    if (!page.pickupData && loc.contactName) {
+      page.pickupData = {
+        contact_name: loc.contactName, whatsapp_number: loc.phone,
+        pickup_date: loc.pickupDate,   pickup_time: loc.pickupTime,
+        address: loc.address,          pincode: loc.pincode,
+        hear_about_us: loc.hearAboutUs, user_email: loc.customerEmail,
+        modasou_order_id: loc.modasouOrderId,
+      };
+    }
+
+    if (page.pickupId && parseInt(page.pickupId, 10) > 0) {
+      await sb.from('pickup_schedules')
+        .update({ status: 'confirmed', updated_at: new Date().toISOString() })
+        .eq('id', page.pickupId);
+    }
+    if (page.orderDbId) {
+      await sb.from('design_stitch_orders')
+        .update({ status: 'confirmed', modasou_order_id: page.modasouId })
+        .eq('id', String(page.orderDbId));
+    }
+
+    const modasouId = page.modasouId || page.pickupData?.modasou_order_id ||
+      loc.modasouOrderId || localStorage.getItem('modasou_display_order_id') ||
+      ('MODASOU_' + Date.now().toString(36).toUpperCase());
+    if (modasouId) localStorage.setItem('modasou_display_order_id', modasouId);
+
+    const customerEmail = (
+      (page.user?.email?.includes('@')             ? page.user.email             : null) ||
+      (page.pickupData?.user_email?.includes('@')  ? page.pickupData.user_email  : null) ||
+      (loc.customerEmail?.includes('@')            ? loc.customerEmail           : null) ||
+      ''
+    ).trim();
+
+    const safeVideoUrl  = isValidUrl(page.orderData?.fabric_video_url) ? page.orderData.fabric_video_url
+                        : isValidUrl(s1.fabric_video_url) ? s1.fabric_video_url
+                        : isValidUrl(s1.videoUrl)         ? s1.videoUrl : null;
+    const _designSrc    = page.orderData?.design_source || s1.designSource || null;
+    const safeGoogleUrl = _designSrc === 'url' ? getGoogleUrl(page.orderData) : null;
+    const safeImageUrl  = _designSrc === 'url' ? null
+                        : isValidUrl(page.orderData?.design_image_url) ? page.orderData.design_image_url
+                        : isValidUrl(s1.design_image_url) ? s1.design_image_url
+                        : isValidUrl(s1.designUrl)        ? s1.designUrl : null;
+
+    const svcLabel = SVC_LABELS[page.orderData?.service_type || s1.serviceType] ||
+                     page.orderData?.service_type || s1.serviceType || 'Not specified';
+
+    // Measurements for email
+    const _measureMethod  = s1.measurementMethod  || null;
+    const _measureService = s1.measurementService || null;
+    const _measurements   = s1.measurements       || null;
+    const _svcMap = { blouse:'Blouse', dress:'Dress / Maxi', top:'Top', kurta:'Kurta', skirt:'Skirt', lehenga:'Lehenga', pant:'Pants / Trousers' };
+    const new_measurements = (() => {
+      if (!_measureMethod) return 'Not provided';
+      if (_measureMethod === 'cloth') return `Service: ${_svcMap[_measureService]||_measureService||'—'}\nMethod: Customer will send a reference garment`;
+      if (!_measurements) return 'Not provided';
+      const lines = Object.entries(_measurements).filter(([,v])=>v!==null).map(([k,v])=>`${k.replace(/_/g,' ')}: ${v}"`).join('\n');
+      return `Service: ${_svcMap[_measureService]||_measureService||'—'}\n${lines||'No values entered'}`;
+    })();
+    const new_measurements_html = (() => {
+      if (!_measureMethod) return '<span style="color:#999;font-style:italic;">Not provided</span>';
+      const svcLabel2 = _svcMap[_measureService] || _measureService || '—';
+      if (_measureMethod === 'cloth') return `<div style="padding:14px;background:#fff8f0;border-radius:8px;border:2px solid #d4af37;"><strong style="color:#3b1f0f;">Service: ${svcLabel2}</strong><br><span style="color:#666;">Customer will send a reference garment for measurements</span></div>`;
+      if (!_measurements) return '<span style="color:#999;font-style:italic;">No measurements entered</span>';
+      const entries = Object.entries(_measurements).filter(([,v])=>v!==null);
+      if (!entries.length) return '<span style="color:#999;font-style:italic;">No measurements entered</span>';
+      const rows = entries.map(([k,v])=>`<tr><td style="padding:6px 12px;border-bottom:1px solid #f0e8d0;color:#666;font-size:13px;">${k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</td><td style="padding:6px 12px;border-bottom:1px solid #f0e8d0;font-weight:700;color:#3b1f0f;font-size:14px;">${v}"</td></tr>`).join('');
+      return `<div style="margin-bottom:8px;font-weight:700;color:#3b1f0f;">Service: ${svcLabel2}</div><table style="width:100%;border-collapse:collapse;background:white;border-radius:8px;overflow:hidden;border:1px solid #e8d87f;">${rows}</table>`;
+    })();
+
+    const emailVars = {
+      to_email:             String(customerEmail || ''),
+      to_name:              String(page.pickupData?.contact_name || loc.contactName || 'Valued Customer'),
+      reply_to:             'orders@modasou.com',
+      new_order_id:         String(modasouId || ''),
+      new_customer_name:    String(page.pickupData?.contact_name || loc.contactName || 'Customer'),
+      new_customer_email:   String(customerEmail || ''),
+      new_customer_phone:   String(page.pickupData?.whatsapp_number || loc.phone || ''),
+      customer_first_name:  String((page.pickupData?.contact_name || loc.contactName || 'Customer').split(' ')[0]),
+      new_how_found:        String(HEAR_LABELS[page.pickupData?.hear_about_us] || loc.hearAboutUs || 'Not specified'),
+      new_pickup_date:      String(formatDate(page.pickupData?.pickup_date || loc.pickupDate) || 'To be scheduled'),
+      new_pickup_time:      String(page.pickupData?.pickup_time || loc.pickupTime || 'To be scheduled'),
+      new_delivery_address: String(page.pickupData?.address || loc.address || ''),
+      new_pincode:          String(page.pickupData?.pincode  || loc.pincode || ''),
+      new_service_type:     String(svcLabel),
+      new_fabric_top:       String(page.orderData?.top_fabric_meters    ? page.orderData.top_fabric_meters + ' m'    : 'Not specified'),
+      new_fabric_bottom:    String(page.orderData?.bottom_fabric_meters ? page.orderData.bottom_fabric_meters + ' m' : 'Not specified'),
+      new_lining_choice:    String(page.orderData?.lining_preference || 'Not specified'),
+      new_front_neck:       String(page.orderData?.front_neck || 'Not selected'),
+      new_back_neck:        String(page.orderData?.back_neck  || 'Not selected'),
+      new_sleeve:           String(page.orderData?.sleeve     || 'Not selected'),
+      new_designer_notes:   String(page.orderData?.designer_note || 'No special instructions'),
+      new_fabric_video_url: String(safeVideoUrl || ''),
+      new_design_image_url: String(safeImageUrl || (_designSrc === 'url' ? safeGoogleUrl : '') || ''),
+      new_measurements,
+      new_measurements_html,
+      new_measurement_method:  String(_measureMethod === 'cloth' ? 'Send Reference Cloth' : _measureMethod === 'enter' ? 'Entered Measurements' : 'Not specified'),
+      new_measurement_service: String(_svcMap[_measureService] || _measureService || 'Not specified'),
+
+      new_fabric_video_btn: safeVideoUrl
+        ? `<a href="${safeVideoUrl}" target="_blank" style="display:inline-block;background:#3b1f0f;color:#d4af37;font-weight:700;font-size:14px;padding:12px 28px;border-radius:30px;text-decoration:none;">▶️ View Fabric Video</a>`
+        : '<span style="color:#999;font-style:italic;">No video uploaded</span>',
+
+      new_design_image_btn: _designSrc === 'url'
+        ? '<span style="color:#999;font-style:italic;">Google URL — see button below</span>'
+        : safeImageUrl
+          ? `<a href="${safeImageUrl}" target="_blank" style="display:inline-block;background:#d4af37;color:#3b1f0f;font-weight:700;font-size:14px;padding:12px 28px;border-radius:30px;text-decoration:none;">🔗 View Design Image</a>`
+          : '<span style="color:#999;font-style:italic;">No design image provided</span>',
+
+      new_google_image_btn: (() => {
+        if (_designSrc !== 'url' || !safeGoogleUrl) return '<span style="color:#999;font-style:italic;">Not applicable</span>';
+        const isBase64 = safeGoogleUrl.startsWith('data:');
+        const isHttp   = safeGoogleUrl.startsWith('http://') || safeGoogleUrl.startsWith('https://');
+        if (isBase64) {
+          return `<img src="${safeGoogleUrl}" width="200" style="border-radius:8px;border:2px solid #d4af37;display:block;margin:0 auto;" alt="Design Reference"/>
+                  <div style="margin-top:6px;font-size:12px;color:#888;text-align:center;">(Design image provided by customer)</div>`;
+        }
+        if (isHttp) {
+          return `<a href="${safeGoogleUrl}" target="_blank" style="display:inline-block;background:#1a73e8;color:white;font-weight:700;font-size:14px;padding:12px 28px;border-radius:30px;text-decoration:none;">🌐 View Google Design Image</a>
+                  <div style="margin-top:6px;font-size:11px;color:#888;word-break:break-all;">${safeGoogleUrl.length > 80 ? safeGoogleUrl.substring(0,80)+'...' : safeGoogleUrl}</div>`;
+        }
+        return `<div style="padding:10px;background:#f8f8f8;border-radius:8px;font-size:12px;color:#555;word-break:break-all;">Design URL: ${safeGoogleUrl.substring(0,120)}${safeGoogleUrl.length>120?'...':''}</div>`;
+      })(),
+
+      new_style_images_html: (() => {
+        let imgs = page.orderData?.style_images || s1.style_images || null;
+        if (typeof imgs === 'string') { try { imgs = JSON.parse(imgs); } catch(e) { imgs = null; } }
+        if (!Array.isArray(imgs) || !imgs.length) return 'None selected';
+        return imgs.map(i =>
+          i.image_url
+            ? `<a href="${i.image_url}" target="_blank" style="display:inline-block;margin:6px;text-align:center;text-decoration:none;">` +
+              `<img src="${i.image_url}" width="80" height="90" style="border-radius:8px;border:2px solid #d4af37;display:block;object-fit:cover;" alt="${i.label}"/>` +
+              `<div style="font-size:11px;color:#8b5a2b;font-weight:700;margin-top:4px;">${i.category}</div>` +
+              `<div style="font-size:13px;color:#3b1f0f;font-weight:600;">${i.label}</div></a>`
+            : `<span style="display:inline-block;margin:6px;padding:8px 12px;background:#fdf8f0;border:2px solid #d4af37;border-radius:8px;font-size:13px;color:#3b1f0f;font-weight:600;">${i.category}: ${i.label}</span>`
+        ).join('');
+      })(),
+    };
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ADMIN_TEMPLATE, {
+        ...emailVars, to_email: ADMIN_EMAIL, to_name: 'MODASOU Admin'
+      });
+      console.log('[MODASOU] ✅ Admin email sent');
+    } catch(e) { console.error('[MODASOU] ❌ Admin email failed:', e); }
+
+    if (customerEmail && customerEmail.includes('@') && customerEmail.toLowerCase() !== ADMIN_EMAIL) {
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CUSTOMER_TEMPLATE, emailVars);
+        console.log('[MODASOU] ✅ Customer email sent to', customerEmail);
+      } catch(e) {
+        console.error('[MODASOU] ❌ Customer email failed:', e);
+        localStorage.setItem('modasou_pending_email', JSON.stringify(emailVars));
+      }
+    }
+
+    try {
+      await sb.from('admin_notifications').insert({
+        type:             'new_order_confirmed',
+        modasou_order_id: modasouId,
+        order_id:         page.orderDbId || null,
+        pickup_id:        page.pickupId  || null,
+        customer_name:    emailVars.new_customer_name,
+        customer_email:   customerEmail,
+        customer_phone:   emailVars.new_customer_phone,
+        pickup_date:      page.pickupData?.pickup_date || loc.pickupDate,
+        pickup_time:      page.pickupData?.pickup_time || loc.pickupTime,
+        address:          page.pickupData?.address     || loc.address,
+        pincode:          page.pickupData?.pincode     || loc.pincode,
+        service_type:     page.orderData?.service_type,
+        fabric_video_url: safeVideoUrl,
+        design_image_url: safeImageUrl || safeGoogleUrl,
+        is_read:          false
+      });
+    } catch(e) { console.error('[MODASOU] Notification failed:', e); }
+
+    page.confirmed = true;
+
+    localStorage.setItem('modasou_confirmed_order', JSON.stringify({
+      modasouId, pickupId: page.pickupId, orderDbId: page.orderDbId,
+      contactName:   page.pickupData?.contact_name || loc.contactName || 'Customer',
+      phone:         page.pickupData?.whatsapp_number || loc.phone || '',
+      pickupDate:    page.pickupData?.pickup_date || loc.pickupDate,
+      pickupTime:    page.pickupData?.pickup_time || loc.pickupTime,
+      address:       page.pickupData?.address || loc.address,
+      pincode:       page.pickupData?.pincode || loc.pincode,
+      serviceType:   page.orderData?.service_type,
+      lining:        page.orderData?.lining_preference,
+      topFabric:     page.orderData?.top_fabric_meters,
+      bottomFabric:  page.orderData?.bottom_fabric_meters,
+      designerNote:  page.orderData?.designer_note || 'No special instructions',
+      frontNeck:     page.orderData?.front_neck,
+      backNeck:      page.orderData?.back_neck,
+      sleeve:        page.orderData?.sleeve,
+      designImageUrl: safeImageUrl || safeGoogleUrl,
+      googleImageUrl: safeGoogleUrl,
+      fabricVideoUrl: safeVideoUrl,
+      customerEmail
+    }));
+
+    ['modasou_pending_order_new','modasou_step1_local','modasou_order_id',
+     'modasou_display_order_id','modasou_pickup_id'].forEach(k => localStorage.removeItem(k));
+
+    setLoading(false);
+    toast('Order confirmed! 🎉', 'success');
+
+    setTimeout(() => {
+      const params = new URLSearchParams();
+      if (page.pickupId) params.set('pickup_id', page.pickupId);
+      if (modasouId)     params.set('order_id', modasouId);
+      window.location.href = '/new-flow/thank-you-new.html?' + params.toString();
+    }, 1400);
+
+  } catch(err) {
+    console.error('[MODASOU] Confirm error:', err);
+    setLoading(false);
+    toast('Issue confirming. Please try again.', 'error');
+    btn.disabled = false; btn.textContent = '✅ Confirm Order';
+  }
+}
+
+// Scroll hint hide logic
+const hint = document.getElementById('scrollHint');
+window.addEventListener('scroll', () => {
+  const scrolledToBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 150;
+  if (scrolledToBottom) {
+    hint.classList.add('hidden');
+  } else {
+    hint.classList.remove('hidden');
+  }
+});
+</script>
+</body>
+</html>

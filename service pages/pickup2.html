@@ -26,6 +26,130 @@ button:hover{ background:#b8962e; }
 button:disabled{ background: #999; cursor: not-allowed; }
 label{ display:block; margin-bottom:6px; font-weight:500; color: #3b1f0f; }
 
+
+/* Authentication Modal Styles - ADD THIS TO YOUR EXISTING <style> TAG */
+.auth-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-modal.show {
+    display: flex;
+}
+
+.auth-modal-content {
+    background: var(--light-gold);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 450px;
+    width: 90%;
+    position: relative;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.auth-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--chocolate);
+    width: auto;
+    padding: 0;
+}
+
+.auth-close:hover {
+    color: var(--gold);
+}
+
+.auth-modal h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: var(--chocolate);
+}
+
+.auth-tabs {
+    display: flex;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--gold);
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.auth-tab.active {
+    color: var(--chocolate);
+    border-bottom-color: var(--chocolate);
+}
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.error-message {
+    background: #fee;
+    color: #c00;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    display: none;
+}
+
+.error-message.show {
+    display: block;
+}
+
+.auth-form .form-group {
+    margin-bottom: 16px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.auth-form button {
+    width: 100%;
+    margin-top: 10px;
+}
 </style>
 </head>
 <body>
@@ -88,7 +212,55 @@ label{ display:block; margin-bottom:6px; font-weight:500; color: #3b1f0f; }
 </section>
 
 
+<!-- ========================================
+     STEP 2: ADD THIS HTML 
+     Add this RIGHT AFTER the closing </section> tag and BEFORE the <script> tag
+     ======================================== -->
 
+<!-- Authentication Modal -->
+<div id="authModal" class="auth-modal">
+    <div class="auth-modal-content">
+        <button class="auth-close" onclick="closeAuthModal()">×</button>
+        <h2>Sign In to Complete Order</h2>
+
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+            <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <div id="authError" class="error-message"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="auth-form active">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <button type="submit">Sign In</button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signupForm" class="auth-form">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="signupName" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="signupEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password (min 6 characters)</label>
+                <input type="password" id="signupPassword" required minlength="6">
+            </div>
+            <button type="submit">Create Account</button>
+        </form>
+    </div>
+</div>
 
 
 <script>
@@ -98,20 +270,229 @@ label{ display:block; margin-bottom:6px; font-weight:500; color: #3b1f0f; }
     'https://gztneesmxwfhdmhqikel.supabase.co', 
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA'
   );
+  /* ========================================
+   STEP 3: ADD THIS JAVASCRIPT CODE
+   Add this RIGHT AFTER the line: emailjs.init("V5fGF5JF2JAOD_AcW");
+   and BEFORE the handleFinalOrder function
+   ======================================== */
+
+// ===== AUTHENTICATION VARIABLES =====
+let currentUser = null;
+let pendingOrderData = null;
+
+// ===== CHECK IF USER IS ALREADY LOGGED IN =====
+(async function checkExistingSession() {
+  console.log("🔍 Checking for existing session...");
+  
+  const { data: { session } } = await m_db.auth.getSession();
+  
+  console.log("Session:", session);
+  
+  if (session?.user) {
+    currentUser = session.user;
+    console.log("✅ User logged in:", currentUser.email);
+  } else {
+    console.log("❌ NO session - currentUser = null");
+    currentUser = null;
+  }
+   updateNavbar();  // ← ADD THIS LINE
+  
+  console.log("Final currentUser:", currentUser);
+})();
+
+// ===== AUTHENTICATION MODAL FUNCTIONS =====
+function switchAuthTab(tab) {
+  const tabs = document.querySelectorAll('.auth-tab');
+  const forms = document.querySelectorAll('.auth-form');
+  
+  tabs.forEach(t => t.classList.remove('active'));
+  forms.forEach(f => f.classList.remove('active'));
+
+  if (tab === 'login') {
+    tabs[0].classList.add('active');
+    document.getElementById('loginForm').classList.add('active');
+  } else {
+    tabs[1].classList.add('active');
+    document.getElementById('signupForm').classList.add('active');
+  }
+
+  hideAuthError();
+}
+
+function showAuthModal() {
+  document.getElementById('authModal').classList.add('show');
+}
+
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('show');
+  hideAuthError();
+}
+
+function showAuthError(message) {
+  const errorDiv = document.getElementById('authError');
+  errorDiv.textContent = message;
+  errorDiv.classList.add('show');
+}
+
+function hideAuthError() {
+  const errorDiv = document.getElementById('authError');
+  errorDiv.classList.remove('show');
+}
+
+// ===== LOGIN HANDLER =====
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  hideAuthError();
+
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  
+  if (!email || !password) {
+    showAuthError('Please enter both email and password');
+    return;
+  }
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Signing in...';
+
+  try {
+    const { data, error } = await m_db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) throw error;
+    if (!data || !data.user) throw new Error('Login failed');
+
+    currentUser = data.user;
+    console.log("✅ Login successful:", currentUser.email);
+    closeAuthModal();
+    updateNavbar();  // Update navbar to show user name
+    
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await handleFinalOrder(null);
+
+  } catch (error) {
+    console.error("❌ Login failed:", error);
+    showAuthError(error.message || 'Login failed. Please check your credentials.');
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
+  }
+});
+// ===== SIGNUP HANDLER =====
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  hideAuthError();
+
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+
+  if (!name || !email || !password) {
+    showAuthError('Please fill in all fields');
+    return;
+  }
+
+  if (password.length < 6) {
+    showAuthError('Password must be at least 6 characters');
+    return;
+  }
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Creating account...';
+
+  try {
+    const { data: authData, error: authError } = await m_db.auth.signUp({
+  email: email,
+  password: password,
+  options: {
+    data: {
+      name: name,
+      phone: document.getElementById('watsapp_number').value
+    },
+    emailRedirectTo: undefined  // Disable email confirmation
+  }
+});
+
+    if (authError) throw authError;
+    if (!authData || !authData.user) throw new Error('Signup failed');
+
+    currentUser = authData.user;
+    console.log("✅ Account created:", currentUser.email);
+    closeAuthModal();
+    updateNavbar();  // Update navbar to show user name
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await handleFinalOrder(null);
+
+  } catch (error) {
+    console.error("❌ Signup failed:", error);
+    showAuthError(error.message || 'Failed to create account. Please try again.');
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
+  }
+});
+// ===== PROCEED WITH ORDER AFTER AUTHENTICATION =====
+async function proceedWithOrder() {
+  if (!currentUser) {
+    alert("Error: User not authenticated");
+    return;
+  }
+  
+  // Call the original order submission function
+  await handleFinalOrder(null);
+}
   let isSubmitting = false;
 
+
   async function handleFinalOrder(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    if (isSubmitting) {
-  console.log("⚠️ Already submitting");
-  return false;
-}
-isSubmitting = true;
-    
-    const btn = document.getElementById('submitBtn');
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  
+  // Prevent duplicate submissions
+  if (isSubmitting) {
+    console.log("⚠️ Already processing - ignoring duplicate click");
+    return false;
+  }
+
+  // Check authentication
+  console.log("🔐 Checking authentication...");
+  
+  if (!currentUser || !currentUser.id) {
+    console.log("❌ Not authenticated");
+    showAuthModal();
+    return false;
+  }
+
+  // Verify session
+  const { data: { session } } = await m_db.auth.getSession();
+  if (!session || !session.user) {
+    console.log("❌ Session expired");
+    currentUser = null;
+    showAuthModal();
+    return false;
+  }
+
+  console.log("✅ Authenticated:", currentUser.email);
+  
+  // Lock submission
+  isSubmitting = true;
+  
+  // Disable button immediately
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.style.cursor = 'not-allowed';
+  btn.style.opacity = '0.6';
+  btn.innerText = "Processing Order...";
+  
+  
     const sessionId = localStorage.getItem('modasou_session_id');
 
     if (!sessionId) {
@@ -139,7 +520,7 @@ isSubmitting = true;
   alert(`✅ Order already submitted!\n\nOrder ID: ${existingOrder.order_id}\nCustomer: ${customerName}\n\nWe will contact you soon!`);
   localStorage.removeItem('modasou_session_id');
   setTimeout(() => {
-    window.location.href = "/thank-you.html";
+    window.leocation.href = "/thank-you.html";
   }, 500);
   return false;
 }
@@ -242,7 +623,9 @@ isSubmitting = true;
         service: 'Fabric Pickup Service',
         status: 'pending',
         order_date: new Date().toISOString(),
-        created_at: new Date().toISOString()
+        created_at: new Date().toISOString(),
+        user_id: currentUser.id,
+    user_email: currentUser.email
       };
 
       // Customer info
@@ -330,6 +713,7 @@ isSubmitting = true;
         const emailParams = {
           order_id: uniqueOrderId,
           user_name: fullName,
+          user_email: currentUser.email,
           user_phone: whatsappNumber,
           pickup_date: pickupDate,
           pickup_time: pickupTime,
@@ -381,7 +765,7 @@ setTimeout(() => {
 
   // Attach event handlers
   const orderForm = document.getElementById('pickupForm');
-if (orderForm) {
+if (orderForm) {  
   orderForm.onsubmit = (e) => {
     e.preventDefault();
     handleFinalOrder(e);
@@ -389,4 +773,131 @@ if (orderForm) {
   };
 }
   
+
+
+
+  // ===== UPDATE NAVBAR AFTER LOGIN =====
+function updateNavbar() {
+  // Find the navbar account button
+  const accountBtn = document.querySelector('.navbar .menu-item a[href*="account"]') || 
+                     document.querySelector('nav a:contains("Sign in")');
+  
+  if (!accountBtn) {
+    console.log("Account button not found in navbar");
+    return;
+  }
+  
+  if (currentUser) {
+    // User is logged in - show their name
+    const userName = currentUser.user_metadata?.name || 
+                     currentUser.email.split('@')[0] || 
+                     'User';
+    
+    accountBtn.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 5px;">
+        <span>Hello, ${userName}</span>
+        <span style="font-size: 12px;">▼</span>
+      </div>
+    `;
+    
+    // Make it clickable to go to dashboard
+    accountBtn.href = '/dashboard.html';
+    
+  } else {
+    // User is logged out - show default
+    accountBtn.innerHTML = 'Hello, Sign in<br>Account & Lists';
+    accountBtn.href = '/login.html';
+  }
+}
+
+// Call this function after successful login/signup
+// Add this line at the end of both login and signup handlers:
+// updateNavbar();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function updateNavbar() {
+  const accountBtn = document.querySelector('.navbar .menu-item a[href*="account"]');
+  
+  if (!accountBtn) return;
+  
+  if (currentUser) {
+    const userName = currentUser.user_metadata?.name || 
+                     currentUser.email.split('@')[0];
+    
+    // Create dropdown container
+    const dropdown = document.createElement('div');
+    dropdown.style.position = 'relative';
+    dropdown.innerHTML = `
+      <button style="background: none; border: none; color: inherit; cursor: pointer; font-size: inherit;">
+        Hello, ${userName} ▼
+      </button>
+      <div id="accountDropdown" style="
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px 0;
+        min-width: 200px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        z-index: 1000;
+      ">
+        <a href="/dashboard.html" style="display: block; padding: 10px 20px; color: #333; text-decoration: none;">
+          📦 My Orders
+        </a>
+        <a href="/profile.html" style="display: block; padding: 10px 20px; color: #333; text-decoration: none;">
+          👤 Profile
+        </a>
+        <hr style="margin: 5px 0; border: none; border-top: 1px solid #eee;">
+        <a href="#" onclick="logout(); return false;" style="display: block; padding: 10px 20px; color: #d32f2f; text-decoration: none;">
+          🚪 Logout
+        </a>
+      </div>
+    `;
+    
+    // Toggle dropdown on click
+    dropdown.querySelector('button').onclick = () => {
+      const menu = document.getElementById('accountDropdown');
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    };
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!dropdown.contains(e.target)) {
+        const menu = document.getElementById('accountDropdown');
+        if (menu) menu.style.display = 'none';
+      }
+    });
+    
+    accountBtn.replaceWith(dropdown);
+    
+  } else {
+    accountBtn.innerHTML = 'Hello, Sign in';
+    accountBtn.href = '/login.html';
+  }
+}
+
+// Add logout function
+async function logout() {
+  await m_db.auth.signOut();
+  currentUser = null;
+  updateNavbar();
+  window.location.href = '/';
+}
 </script></body></html>

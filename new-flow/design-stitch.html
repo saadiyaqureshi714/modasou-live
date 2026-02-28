@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<!-- MODASOU design-stitch.html — PATCHED VERSION
+     Fixes applied:
+     1. handleFinalSubmit: do NOT clear modasou_order_id before navigating — review page needs it
+     2. handleStep1Next: also save fabricVideoUrl under 'fabric_video_url' key (not just 'videoUrl')
+        so review page loadDesignFromLocal() finds it reliably
+     3. handleStep2Next: save restoreOrderState localStorage data so edit mode works
+     NOTE: Only the JS functions are changed — HTML/CSS unchanged from original
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design & Stitch - MODASOU</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --chocolate: #3b1f0f;
+      --dark-brown: #2a140a;
+      --gold: #d4af37;
+      --light-gold: #f6e7b2;
+      --cream: #ffe6a7;
+      --brown-shadow: rgba(59,31,15,0.12);
+      --success: #28a745;
+      --error: #dc3545;
+      --info: #17a2b8;
+      --warning: #ffc107;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+    body { background: linear-gradient(135deg,#fff8e1 0%,#ffe6a7 100%); color:var(--chocolate); min-height:100vh; }
+
+    /* ─── TOAST ─── */
+    #toast-container { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+    .toast {
+      min-width:280px; max-width:380px; padding:14px 18px; border-radius:10px; color:white;
+      display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500;
+      box-shadow:0 6px 20px rgba(0,0,0,0.2);
+      animation: slideIn .3s ease, fadeOut .4s ease 3.6s forwards;
+    }
+    .toast.success { background:var(--success); }
+    .toast.error   { background:var(--error); }
+    .toast.info    { background:var(--info); }
+    .toast.warning { background:#e07b00; }
+    .toast i       { font-size:18px; flex-shrink:0; }
+    @keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes fadeOut { from{opacity:1} to{opacity:0;transform:translateX(120%)} }
+
+    /* ─── LOADING ─── */
+    #loading-overlay {
+      position:fixed; inset:0; background:rgba(255,255,255,.85); z-index:8888;
+      display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px;
+    }
+    #loading-overlay.active { display:flex; }
+    .spinner { width:50px; height:50px; border:5px solid #f0e0c0; border-top-color:var(--gold); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    #loading-overlay p { font-size:15px; color:var(--chocolate); font-weight:500; }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      width:100%; display:flex; justify-content:space-between; align-items:center;
+      padding:15px 40px; background:#331300; position:sticky; top:0; z-index:1000;
+      box-shadow:0 4px 12px rgba(0,0,0,0.3);
+    }
+    .logo-container { display:flex; align-items:center; gap:15px; text-decoration:none; }
+    .logo-img { width:55px; height:55px; border:2px solid var(--gold); border-radius:50%; object-fit:cover; }
+    .logo-text {
+      font-family:'Cinzel',serif; font-size:30px; font-weight:600;
+      background:linear-gradient(90deg,var(--light-gold),var(--gold),#b8962e);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .nav-links { display:flex; align-items:center; gap:20px; }
+    .nav-link { color:var(--light-gold); text-decoration:none; font-size:15px; font-weight:500; padding:8px 14px; border-radius:6px; transition:.3s; }
+    .nav-link:hover { color:var(--gold); background:rgba(212,175,55,.1); }
+    .nav-account { display:flex; align-items:center; gap:8px; color:var(--light-gold); cursor:pointer; padding:8px 14px; border-radius:6px; transition:.3s; font-size:15px; }
+    .nav-account:hover { background:rgba(212,175,55,.1); color:var(--gold); }
+
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+      text-align:center; padding:40px 20px 20px; background:white;
+      margin:24px auto 0; max-width:900px; border-radius:16px;
+      box-shadow:0 4px 20px var(--brown-shadow);
+    }
+    .page-header h1 { font-family:'Cinzel',serif; font-size:40px; color:var(--chocolate); margin-bottom:12px; }
+    .page-header p { font-size:16px; color:#666; max-width:580px; margin:0 auto; line-height:1.7; }
+    .service-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:linear-gradient(135deg,var(--gold),#c9a227); color:white;
+      padding:6px 18px; border-radius:20px; font-size:14px; font-weight:600; margin-top:14px;
+    }
+
+    /* ─── MAIN PROGRESS BAR ─── */
+    .progress-container { max-width:900px; margin:28px auto 0; padding:0 20px; }
+    .progress-steps { display:flex; justify-content:space-between; align-items:center; position:relative; margin-bottom:40px; }
+    .progress-line { position:absolute; top:23px; left:0; right:0; height:4px; background:#ddd; z-index:0; }
+    .progress-line-fill { height:100%; background:linear-gradient(90deg,var(--gold),#c9a227); transition:width .4s ease; width:0%; }
+    .step { display:flex; flex-direction:column; align-items:center; z-index:1; position:relative; }
+    .step-circle {
+      width:46px; height:46px; border-radius:50%; background:white;
+      border:4px solid #ddd; display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:18px; color:#999; transition:.3s; margin-bottom:8px;
+    }
+    .step.active .step-circle  { border-color:var(--gold); background:var(--gold); color:white; transform:scale(1.1); box-shadow:0 0 0 6px rgba(212,175,55,.2); }
+    .step.completed .step-circle { border-color:var(--success); background:var(--success); color:white; }
+    .step-label { font-size:13px; font-weight:600; color:#999; text-align:center; max-width:110px; }
+    .step.active .step-label    { color:var(--chocolate); }
+    .step.completed .step-label { color:var(--success); }
+
+    /* ─── STEP 2 SUB-PROGRESS ─── */
+    .sub-progress-wrapper {
+      max-width:900px; margin:0 auto; padding:0 20px 20px;
+      display:none;
+    }
+    .sub-progress-wrapper.visible { display:block; }
+    .sub-progress-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      background:white; border-radius:50px; padding:8px 20px;
+      box-shadow:0 2px 12px var(--brown-shadow); gap:4px;
+    }
+    .sub-step-item {
+      display:flex; align-items:center; gap:8px; flex:1; justify-content:center;
+      font-size:12px; font-weight:600; color:#aaa; cursor:pointer; transition:.3s;
+      padding:6px 10px; border-radius:30px; white-space:nowrap;
+    }
+    .sub-step-item.active { color:var(--chocolate); background:var(--cream); }
+    .sub-step-item.done   { color:var(--success); }
+    .sub-step-dot {
+      width:22px; height:22px; border-radius:50%; border:2px solid #ddd;
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:700; flex-shrink:0; transition:.3s; background:white;
+    }
+    .sub-step-item.active .sub-step-dot { border-color:var(--gold); background:var(--gold); color:white; }
+    .sub-step-item.done .sub-step-dot   { border-color:var(--success); background:var(--success); color:white; }
+    .sub-step-connector { width:24px; height:2px; background:#e0e0e0; flex-shrink:0; }
+    .sub-step-connector.done { background:var(--gold); }
+
+    /* ─── CONTENT ─── */
+    .content-container { max-width:900px; margin:0 auto 50px; padding:0 20px; }
+    .step-content {
+      display:none; background:white; border-radius:16px; padding:40px;
+      box-shadow:0 8px 30px var(--brown-shadow); animation:fadeUp .4s ease;
+    }
+    .step-content.active { display:block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    .step-title { font-family:'Cinzel',serif; font-size:26px; color:var(--chocolate); margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+    .step-title span { color:var(--gold); }
+    .step-desc { font-size:15px; color:#666; margin-bottom:28px; padding-bottom:20px; border-bottom:2px solid #f0f0f0; line-height:1.6; }
+
+    /* ─── INSTRUCTION CARD (Step 2a) ─── */
+    .instruction-hero {
+      background:linear-gradient(135deg, #3b1f0f, #6b3a20);
+      border-radius:16px; padding:40px 36px; text-align:center;
+      margin-bottom:28px; position:relative; overflow:hidden;
+    }
+    .instruction-hero::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(circle at 30% 50%, rgba(212,175,55,.15) 0%, transparent 60%),
+                 radial-gradient(circle at 80% 20%, rgba(212,175,55,.1) 0%, transparent 50%);
+    }
+    .instruction-hero .hero-icon {
+      font-size:60px; margin-bottom:16px; position:relative;
+    }
+    .instruction-hero h2 {
+      font-family:'Cinzel',serif; font-size:28px; color:var(--light-gold); margin-bottom:10px; position:relative;
+    }
+    .instruction-hero p { font-size:15px; color:#c9a47a; line-height:1.7; position:relative; max-width:520px; margin:0 auto; }
+
+    .instruction-steps {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px;
+    }
+    .instr-card {
+      background:#fffef5; border:2px solid #f0e8c8; border-radius:14px;
+      padding:24px 20px; text-align:center; transition:.3s;
+    }
+    .instr-card:hover { border-color:var(--gold); transform:translateY(-3px); box-shadow:0 8px 20px rgba(212,175,55,.15); }
+    .instr-card .instr-icon { font-size:36px; margin-bottom:12px; display:block; }
+    .instr-card h4 { font-size:14px; font-weight:700; color:var(--chocolate); margin-bottom:6px; }
+    .instr-card p  { font-size:13px; color:#888; line-height:1.5; }
+    .instr-number {
+      width:28px; height:28px; background:var(--gold); color:white; border-radius:50%;
+      display:inline-flex; align-items:center; justify-content:center; font-size:13px;
+      font-weight:700; margin-bottom:10px;
+    }
+
+    .info-callout {
+      background:linear-gradient(135deg,#fffdf0,#fff8e1); border:2px solid var(--gold);
+      border-radius:12px; padding:20px 24px; display:flex; gap:16px; align-items:flex-start;
+      margin-bottom:8px;
+    }
+    .info-callout i { font-size:22px; color:var(--gold); flex-shrink:0; margin-top:2px; }
+    .info-callout p { font-size:14px; color:var(--chocolate); line-height:1.6; }
+    .info-callout strong { display:block; margin-bottom:4px; font-size:15px; }
+
+    /* ─── FORM ─── */
+    .form-group { margin-bottom:24px; }
+    .form-label { display:block; font-weight:600; font-size:14px; color:var(--chocolate); margin-bottom:8px; }
+    .form-input { width:100%; padding:11px 15px; border:2px solid #e0e0e0; border-radius:10px; font-size:14px; transition:.3s; background:white; }
+    .form-input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.1); }
+    .form-input.error { border-color:var(--error); }
+    .field-error { font-size:12px; color:var(--error); margin-top:5px; display:flex; align-items:center; gap:4px; }
+    textarea.form-input { min-height:90px; resize:vertical; font-family:inherit; }
+
+    .input-row { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .input-group { display:flex; gap:8px; align-items:center; }
+    .input-group input { flex:1; }
+    .input-suffix { font-size:13px; color:#666; font-weight:600; white-space:nowrap; }
+
+    /* ─── RADIO ─── */
+    .radio-group { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+    .radio-option { position:relative; flex:1; min-width:140px; }
+    .radio-option input[type="radio"] { position:fixed; top:-9999px; left:-9999px; opacity:0; pointer-events:none; width:0; height:0; }
+    .radio-label {
+      display:flex; align-items:center; gap:12px; padding:13px 18px;
+      border:1.5px solid #e4e4e4; border-radius:10px; cursor:pointer; transition:all .2s ease;
+      background:white; font-weight:500; font-size:14px; box-shadow:0 1px 4px rgba(0,0,0,.06);
+      user-select:none; position:relative;
+    }
+    .radio-label::after { content:''; width:18px; height:18px; border-radius:50%; border:2px solid #ccc; background:white; margin-left:auto; flex-shrink:0; transition:all .2s ease; }
+    .radio-label:hover { border-color:var(--gold); background:#fffdf5; box-shadow:0 2px 10px rgba(212,175,55,.15); }
+    .radio-label:hover::after { border-color:var(--gold); }
+    .radio-option input[type="radio"]:checked + .radio-label { border-color:var(--gold); background:#fffdf5; box-shadow:0 2px 12px rgba(212,175,55,.2); font-weight:600; color:var(--chocolate); }
+    .radio-option input[type="radio"]:checked + .radio-label::after { border-color:var(--gold); border-width:5px; background:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.2); }
+    .radio-label i, .radio-label .rl-icon { font-size:16px; color:var(--gold); flex-shrink:0; line-height:1; }
+    .rl-icon { font-style:normal; font-size:18px; }
+
+    .helper-text { font-size:12px; color:#888; margin-top:7px; display:flex; align-items:center; gap:5px; }
+    .helper-text i { color:var(--gold); font-size:13px; }
+
+    /* ─── UPLOAD ─── */
+    .upload-area {
+      border:3px dashed #ccc; border-radius:12px; padding:36px; text-align:center;
+      cursor:pointer; transition:.3s; background:#fafafa; position:relative;
+    }
+    .upload-area:hover, .upload-area.dragover { border-color:var(--gold); background:rgba(212,175,55,.05); }
+    .upload-area i { font-size:44px; color:var(--gold); margin-bottom:12px; display:block; }
+    .upload-area p { font-size:15px; color:#555; margin-bottom:6px; }
+    .upload-area small { color:#999; font-size:12px; }
+    .file-preview { margin-top:18px; padding:18px; background:#f8f8f8; border-radius:10px; display:none; }
+    .file-preview.active { display:block; }
+    .file-preview video, .file-preview img { width:100%; max-height:280px; border-radius:10px; object-fit:contain; background:#000; }
+    .file-preview img { background:#f0f0f0; }
+    .file-info { margin-top:12px; display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:white; border-radius:8px; border:1px solid #e0e0e0; }
+    .file-info-left { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:500; }
+    .file-info-left i { color:var(--success); font-size:18px; }
+    .remove-file { color:var(--error); cursor:pointer; padding:4px 10px; border-radius:5px; transition:.3s; font-size:13px; font-weight:500; }
+    .remove-file:hover { background:rgba(220,53,69,.08); }
+    .upload-progress { margin-top:12px; display:none; }
+    .upload-progress.active { display:block; }
+    .progress-bar-track { height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; }
+    .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--gold),#c9a227); border-radius:4px; transition:width .3s; width:0%; }
+    .progress-label { font-size:12px; color:#666; margin-top:5px; text-align:center; }
+
+    /* ─── DESIGN GALLERY ─── */
+    .design-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:18px; margin-top:16px; }
+    .design-card {
+      position:relative; border-radius:12px; overflow:hidden; cursor:pointer;
+      transition:.3s; border:3px solid transparent; box-shadow:0 4px 12px rgba(0,0,0,.1);
+    }
+    .design-card:hover { transform:translateY(-5px); box-shadow:0 10px 25px rgba(0,0,0,.15); }
+    .design-card.selected { border-color:var(--success); box-shadow:0 0 0 4px rgba(40,167,69,.15); }
+    .design-card img { width:100%; height:260px; object-fit:cover; display:block; }
+    .design-info { padding:10px 12px; background:white; }
+    .design-name { font-size:13px; font-weight:600; color:var(--chocolate); }
+    .design-designer { font-size:11px; color:#888; margin-top:2px; }
+    .selected-badge { position:absolute; top:10px; right:10px; background:var(--success); color:white; padding:5px 10px; border-radius:20px; font-size:11px; font-weight:700; display:none; }
+    .design-card.selected .selected-badge { display:block; }
+    .gallery-empty { grid-column:1/-1; text-align:center; padding:40px 20px; color:#999; }
+    .gallery-empty i { font-size:48px; color:#ddd; display:block; margin-bottom:12px; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    .view-more-btn { width:100%; padding:13px; margin-top:18px; background:white; border:2px solid var(--gold); color:var(--chocolate); border-radius:10px; font-weight:600; cursor:pointer; transition:.3s; font-size:14px; }
+    .view-more-btn:hover { background:var(--gold); color:white; }
+
+    /* ─── URL ─── */
+    .url-section { padding:24px; background:#f8f8f8; border-radius:12px; }
+    .url-section h4 { color:var(--chocolate); margin-bottom:10px; font-size:17px; }
+    .url-input-group { display:flex; gap:10px; margin-top:12px; }
+    .url-input-group input { flex:1; }
+    .preview-btn { padding:11px 22px; background:var(--chocolate); color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer; transition:.3s; white-space:nowrap; font-size:14px; }
+    .preview-btn:hover { background:var(--dark-brown); transform:translateY(-2px); }
+    .preview-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+    .url-preview { margin-top:18px; display:none; }
+    .url-preview.active { display:block; }
+    .url-preview img { width:100%; max-height:380px; object-fit:contain; border-radius:10px; border:2px solid var(--gold); background:#f0f0f0; }
+
+    /* ─── CUSTOMIZE QUESTION (Step 2c) ─── */
+    .customize-question-wrap { padding:16px 0; }
+    .customize-q-hero {
+      background:linear-gradient(135deg,#3b1f0f,#6b3a20); border-radius:16px;
+      padding:36px; text-align:center; margin-bottom:32px; position:relative; overflow:hidden;
+    }
+    .customize-q-hero::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(circle at 70% 40%, rgba(212,175,55,.18) 0%, transparent 55%);
+    }
+    .customize-q-hero .q-icon { font-size:52px; display:block; margin-bottom:14px; position:relative; }
+    .customize-q-hero h2 { font-family:'Cinzel',serif; font-size:24px; color:var(--light-gold); margin-bottom:10px; position:relative; }
+    .customize-q-hero p  { font-size:14px; color:#c9a47a; line-height:1.6; position:relative; }
+
+    .customize-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px; }
+    .choice-card {
+      border:3px solid #e8e0cc; border-radius:16px; padding:32px 24px; text-align:center;
+      cursor:pointer; transition:.35s; background:white; position:relative; overflow:hidden;
+    }
+    .choice-card::before {
+      content:''; position:absolute; inset:0; opacity:0; transition:.3s;
+    }
+    .choice-card.yes-card::before { background:linear-gradient(135deg,rgba(212,175,55,.08),rgba(212,175,55,.03)); }
+    .choice-card.no-card::before  { background:linear-gradient(135deg,rgba(40,167,69,.08),rgba(40,167,69,.03)); }
+    .choice-card:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(0,0,0,.12); }
+    .choice-card:hover::before { opacity:1; }
+    .choice-card.selected.yes-card { border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.2), 0 12px 30px rgba(0,0,0,.1); }
+    .choice-card.selected.no-card  { border-color:var(--success); box-shadow:0 0 0 4px rgba(40,167,69,.2), 0 12px 30px rgba(0,0,0,.1); }
+    .choice-card .card-icon { font-size:52px; display:block; margin-bottom:14px; }
+    .choice-card h3 { font-family:'Cinzel',serif; font-size:20px; color:var(--chocolate); margin-bottom:8px; }
+    .choice-card p  { font-size:13px; color:#888; line-height:1.5; }
+    .choice-check {
+      position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center; font-size:14px; color:white;
+      opacity:0; transition:.25s; transform:scale(0.5);
+    }
+    .choice-card.selected.yes-card .choice-check { background:var(--gold); opacity:1; transform:scale(1); }
+    .choice-card.selected.no-card  .choice-check { background:var(--success); opacity:1; transform:scale(1); }
+    .choice-badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; margin-top:10px; }
+    .yes-card .choice-badge { background:#fff8e1; color:#8b6914; }
+    .no-card  .choice-badge { background:#f0fff4; color:#1a6e2c; }
+
+    /* ─── CUSTOMIZATION GRID (Step 2d) ─── */
+    .section-divider { display:flex; align-items:center; gap:14px; margin:28px 0 20px; }
+    .section-divider span { font-family:'Cinzel',serif; font-size:16px; color:var(--chocolate); white-space:nowrap; }
+    .section-divider::before, .section-divider::after { content:''; flex:1; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+
+    .customization-group { margin-bottom:32px; }
+    .customization-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; margin-top:14px; }
+    .customization-option {
+      position:relative; border:2.5px solid #e0d0b0; border-radius:14px; overflow:hidden;
+      cursor:pointer; transition:.3s; background:white;
+    }
+    .customization-option:hover { transform:translateY(-3px); box-shadow:0 6px 18px rgba(0,0,0,.13); border-color:#c9a227; }
+    .customization-option.selected { border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.25); }
+    .custom-img-wrap { width:100%; height:120px; overflow:hidden; background:linear-gradient(145deg,#fdf6ec,#f0e4cc); position:relative; }
+    .custom-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s; }
+    .customization-option:hover .custom-img-wrap img { transform:scale(1.04); }
+    .custom-no-img {
+      width:100%; height:120px; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(145deg,#fdf6ec,#f5e8d0); font-size:11px;
+      color:#b8901f; font-weight:600; text-align:center; padding:8px; line-height:1.4;
+    }
+    .customization-label { padding:9px 6px; text-align:center; font-size:12px; font-weight:700; color:var(--chocolate); background:white; transition:.2s; }
+    .customization-option.selected .customization-label { background:var(--gold); color:white; }
+    .customization-badge { position:absolute; top:6px; right:6px; background:var(--gold); color:white; padding:3px 8px; border-radius:10px; font-size:10px; font-weight:700; display:none; z-index:2; }
+    .customization-option.selected .customization-badge { display:block; }
+
+    .customization-summary {
+      display:none; background:linear-gradient(135deg,#fffef0,#fff8e1);
+      border:2px solid var(--gold); border-radius:12px; padding:20px; margin-top:20px;
+    }
+    .customization-summary.active { display:block; }
+    .customization-summary h4 { color:var(--chocolate); margin-bottom:14px; font-size:15px; }
+    .summary-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f0e0b0; font-size:14px; }
+    .summary-row:last-child { border-bottom:none; }
+    .summary-row strong { min-width:130px; color:var(--chocolate); }
+    .summary-value { color:#555; }
+    .summary-value.set { color:var(--chocolate); font-weight:600; }
+
+    /* ─── NAVIGATION ─── */
+    .step-navigation { display:flex; justify-content:space-between; gap:15px; margin-top:36px; padding-top:24px; border-top:2px solid #f0f0f0; }
+    .btn { padding:13px 28px; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; transition:.3s; display:flex; align-items:center; gap:8px; }
+    .btn:disabled { opacity:.55; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+    .btn-back { background:#e8e8e8; color:#555; }
+    .btn-back:hover:not(:disabled) { background:#d8d8d8; }
+    .btn-next { background:linear-gradient(135deg,#c9a227,#b8901f); color:white; margin-left:auto; box-shadow:0 4px 18px rgba(180,130,20,.45); font-weight:600; letter-spacing:.3px; }
+    .btn-next:hover:not(:disabled) { background:linear-gradient(135deg,#b8901f,#a07818); transform:translateY(-2px); box-shadow:0 6px 22px rgba(180,130,20,.5); }
+    .btn-submit { background:linear-gradient(135deg,#218838,#1a6e2c); color:white; box-shadow:0 4px 18px rgba(33,136,56,.4); }
+    .btn-submit:hover:not(:disabled) { background:linear-gradient(135deg,#1a6e2c,#145a24); transform:translateY(-2px); }
+
+    /* ─── SKIP BANNER ─── */
+    .skip-banner {
+      background:#f0f9ff; border:1.5px solid #bee3f8; border-radius:10px;
+      padding:14px 20px; display:flex; align-items:center; gap:12px;
+      margin-bottom:20px; font-size:14px; color:#2b6cb0;
+    }
+    .skip-banner i { font-size:18px; flex-shrink:0; }
+
+    /* ─── TIP BOX ─── */
+    .tip-box { background:#fff3cd; border-left:5px solid var(--warning); border-radius:8px; padding:16px 20px; margin-top:20px; }
+    .tip-box strong { color:#856404; }
+    .tip-box p { font-size:14px; color:#856404; line-height:1.6; margin-top:4px; }
+
+    /* ─── ORDER SUMMARY ─── */
+    #orderSummaryBox { background:#f8fff8; border:2px solid #c3e6cb; border-radius:12px; padding:20px; margin-bottom:20px; }
+
+    footer { text-align:center; padding:28px; background:var(--chocolate); color:var(--light-gold); margin-top:60px; font-size:13px; }
+
+    /* ─── CLEAN INSTRUCTION PAGE ─── */
+    .instr-top {
+      display:flex; align-items:center; gap:20px;
+      background:linear-gradient(135deg,#3b1f0f,#5c2e12);
+      border-radius:16px; padding:28px 32px; margin-bottom:32px;
+    }
+    .instr-top-icon { font-size:52px; flex-shrink:0; }
+    .instr-headline {
+      font-family:'Cinzel',serif; font-size:26px; color:var(--light-gold);
+      margin-bottom:4px; line-height:1.2;
+    }
+    .instr-sub { font-size:14px; color:#c9a47a; font-weight:400; }
+
+    .instr-list { display:flex; flex-direction:column; gap:0; margin-bottom:8px; }
+    .instr-row {
+      display:flex; align-items:center; gap:20px;
+      padding:22px 24px; border-radius:14px; margin-bottom:10px;
+      background:#fdfaf3; border:2px solid #f0e8c8; transition:.25s;
+      cursor:default;
+    }
+    .instr-row:hover { border-color:var(--gold); background:#fffdf5; transform:translateX(4px); }
+    .instr-num {
+      font-family:'Cinzel',serif; font-size:28px; font-weight:700;
+      color:var(--gold); min-width:46px; flex-shrink:0; letter-spacing:-1px;
+    }
+    .instr-text { flex:1; }
+    .instr-text strong {
+      display:block; font-size:16px; font-weight:700;
+      color:var(--chocolate); margin-bottom:4px; letter-spacing:.2px;
+    }
+    .instr-text span { font-size:13px; color:#888; line-height:1.5; }
+    .instr-row-icon { font-size:28px; flex-shrink:0; opacity:.75; }
+
+    /* ─── RESPONSIVE ─── */
+    @media(max-width:768px) {
+      .navbar { padding:12px 20px; }
+      .logo-text { font-size:22px; }
+      .page-header { margin:15px; padding:28px 20px; }
+      .page-header h1 { font-size:28px; }
+      .step-content { padding:24px 18px; }
+      .step-title { font-size:20px; }
+      .input-row { grid-template-columns:1fr; }
+      .radio-group { flex-wrap:wrap; }
+      .radio-option { flex:1 1 calc(50% - 6px); min-width:120px; }
+      .design-gallery { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+      .instruction-steps { grid-template-columns:1fr; }
+      .customize-choice-grid { grid-template-columns:1fr; }
+      .url-input-group { flex-direction:column; }
+      .step-navigation { flex-direction:column-reverse; }
+      .btn { width:100%; justify-content:center; }
+      .btn-next { margin-left:0; }
+      .sub-step-item span.sub-label { display:none; }
+    }
+    @media(max-width:480px) {
+      .radio-group { flex-direction:column; }
+      .radio-option { flex:1 1 100%; }
+      .step-circle { width:38px; height:38px; font-size:16px; }
+      .step-label { font-size:11px; }
+      .sub-progress-bar { padding:8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div id="loading-overlay"><div class="spinner"></div><p id="loading-text">Processing...</p></div>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <a href="/index.html" class="logo-container">
+    <img src="/ModasouLogo.png" class="logo-img" alt="MODASOU" onerror="this.style.display='none'">
+    <div class="logo-text">MODASOU</div>
+  </a>
+  <div class="nav-links">
+    <a href="/index.html" class="nav-link">Home</a>
+    <div class="nav-account" id="navAccount" onclick="handleAccountClick()">
+      <i class="fas fa-user"></i>
+      <span id="accountText">Hello, Sign in</span>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <h1>Design &amp; Stitch</h1>
+  <p>Already have your fabric? Upload details about your material, choose a design, and we'll craft your perfect outfit.</p>
+  <div id="serviceBadge" style="display:none;" class="service-badge">
+    <i class="fas fa-tag"></i>
+    <span id="serviceName"></span>
+  </div>
+</div>
+
+<!-- MAIN PROGRESS -->
+<div class="progress-container">
+  <div class="progress-steps">
+    <div class="progress-line"><div class="progress-line-fill" id="progressFill"></div></div>
+    <div class="step active" data-step="1">
+      <div class="step-circle">1</div>
+      <div class="step-label">Fabric Details</div>
+    </div>
+    <div class="step" data-step="2">
+      <div class="step-circle">2</div>
+      <div class="step-label">Choose Design</div>
+    </div>
+    <div class="step" data-step="3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Measurements</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2 SUB-PROGRESS (only visible on step 2) -->
+<div class="sub-progress-wrapper" id="subProgressWrapper">
+  <div class="sub-progress-bar">
+    <div class="sub-step-item active" id="subDot1" onclick="tryGoSubStep(1)">
+      <div class="sub-step-dot" id="subDotCircle1">1</div>
+      <span class="sub-label">Instructions</span>
+    </div>
+    <div class="sub-step-connector" id="subConn1"></div>
+    <div class="sub-step-item" id="subDot2" onclick="tryGoSubStep(2)">
+      <div class="sub-step-dot" id="subDotCircle2">2</div>
+      <span class="sub-label">Upload Design</span>
+    </div>
+    <div class="sub-step-connector" id="subConn2"></div>
+    <div class="sub-step-item" id="subDot3" onclick="tryGoSubStep(3)">
+      <div class="sub-step-dot" id="subDotCircle3">3</div>
+      <span class="sub-label">Customise?</span>
+    </div>
+    <div class="sub-step-connector" id="subConn3"></div>
+    <div class="sub-step-item" id="subDot4" onclick="tryGoSubStep(4)">
+      <div class="sub-step-dot" id="subDotCircle4">4</div>
+      <span class="sub-label">Style Selection</span>
+    </div>
+  </div>
+</div>
+
+<!-- STEP CONTENTS -->
+<div class="content-container">
+
+  <!-- ══════════ STEP 1 ══════════ -->
+  <div class="step-content active" id="step1">
+    <div class="step-title"><span>✂️</span> Fabric Details</div>
+    <p class="step-desc">Upload a short video of your fabric so we can see its texture, weight, and color.<br>Then enter the fabric length you have.</p>
+
+    <div class="form-group">
+      <label class="form-label">🎥 Fabric Video <span style="color:var(--error)">*</span></label>
+      <div class="upload-area" id="videoDropZone" onclick="document.getElementById('fabricVideoInput').click()">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>Click or drag &amp; drop your fabric video here</p>
+        <small>MP4, MOV, AVI • Max 50 MB</small>
+      </div>
+      <input type="file" id="fabricVideoInput" accept="video/mp4,video/quicktime,video/x-msvideo,video/*" style="display:none">
+      <div class="upload-progress" id="videoUploadProgress">
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="videoProgressBar"></div></div>
+        <p class="progress-label" id="videoProgressLabel">Uploading...</p>
+      </div>
+      <div class="file-preview" id="videoPreviewContainer">
+        <video id="videoPreview" controls playsinline></video>
+        <div class="file-info">
+          <div class="file-info-left"><i class="fas fa-check-circle"></i><span id="videoFileName">Video ready</span></div>
+          <div class="remove-file" onclick="removeVideo()"><i class="fas fa-times"></i> Remove</div>
+        </div>
+      </div>
+      <p class="helper-text"><i class="fas fa-info-circle"></i> Show the fabric from different angles in 10–20 seconds</p>
+      <div id="videoError" class="field-error" style="display:none"><i class="fas fa-exclamation-circle"></i> Please upload a fabric video</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📐 Fabric Measurements <span style="color:var(--error)">*</span></label>
+      <div style="margin-bottom:16px;">
+        <label class="form-label" style="font-size:13px;margin-bottom:6px;color:#555;">Top Fabric</label>
+        <div style="display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:10px;">
+          <div class="input-group"><input type="number" class="form-input" id="topMeter" step="0.01" placeholder="0.00" min="0.01"><span class="input-suffix">m</span></div>
+          <div style="background:var(--gold);color:white;font-size:11px;font-weight:700;padding:8px 4px;border-radius:8px;text-align:center;line-height:1.2;">⇄<br>auto</div>
+          <div class="input-group"><input type="number" class="form-input" id="topCm" step="1" placeholder="0" min="1"><span class="input-suffix">cm</span></div>
+        </div>
+        <div id="topMeasureError" class="field-error" style="display:none"><i class="fas fa-exclamation-circle"></i> Please enter at least one fabric measurement</div>
+      </div>
+      <div>
+        <label class="form-label" style="font-size:13px;margin-bottom:6px;color:#555;">Bottom Fabric</label>
+        <div style="display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:10px;">
+          <div class="input-group"><input type="number" class="form-input" id="bottomMeter" step="0.01" placeholder="0.00" min="0.01"><span class="input-suffix">m</span></div>
+          <div style="background:var(--gold);color:white;font-size:11px;font-weight:700;padding:8px 4px;border-radius:8px;text-align:center;line-height:1.2;">⇄<br>auto</div>
+          <div class="input-group"><input type="number" class="form-input" id="bottomCm" step="1" placeholder="0" min="1"><span class="input-suffix">cm</span></div>
+        </div>
+      </div>
+      <p class="helper-text"><i class="fas fa-info-circle"></i> Type in meters OR centimeters — the other converts automatically</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">🧵 Lining Preference</label>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="lining" id="withLining" value="With Lining" checked><label for="withLining" class="radio-label"><span class="rl-icon">✓</span> With Lining</label></div>
+        <div class="radio-option"><input type="radio" name="lining" id="withoutLining" value="Without Lining"><label for="withoutLining" class="radio-label"><span class="rl-icon">✗</span> Without Lining</label></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📝 Special Instructions <span style="font-weight:400;color:#888">(Optional)</span></label>
+      <textarea class="form-input" id="designerNote" placeholder="Any specific requirements or instructions for the designer..."></textarea>
+    </div>
+
+    <div class="step-navigation">
+      <button class="btn btn-next" id="step1NextBtn" onclick="handleStep1Next()">
+        Continue to Design <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 2a: INSTRUCTIONS ══════════ -->
+  <div class="step-content" id="step2a">
+
+    <div class="instr-top">
+      <span class="instr-top-icon">🎨</span>
+      <div>
+        <h2 class="instr-headline">3 quick steps — done in under 2 minutes.</h2>
+        <p class="instr-sub"></p>
+      </div>
+    </div>
+
+    <div class="instr-list">
+      <div class="instr-row">
+        <div class="instr-num">01</div>
+        <div class="instr-text">
+          <strong>Pick a Design</strong>
+          <span>Browse our gallery or upload a photo or paste any image link.</span>
+        </div>
+        <div class="instr-row-icon">🖼️</div>
+      </div>
+      <div class="instr-row">
+        <div class="instr-num">02</div>
+        <div class="instr-text">
+          <strong>Customise — Only If You Want</strong>
+          <span>Style your front neck, back neck and sleeve design with MODASOU</span>
+        </div>
+        <div class="instr-row-icon">✂️</div>
+      </div>
+      <div class="instr-row">
+        <div class="instr-num">03</div>
+        <div class="instr-text">
+          <strong> Measurements - As per your comfort</strong>
+          <span>Either choose to provide online measurement or send yoour refrence cloth.</span>
+        </div>
+        <div class="instr-row-icon">✅</div>
+      </div>
+    </div>
+
+    <div class="step-navigation">
+      <button class="btn btn-back" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn btn-next" onclick="goToSubStep(2)">
+        Let's Start <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 2b: UPLOADS / DESIGN PICK ══════════ -->
+  <div class="step-content" id="step2b">
+    <div class="step-title"><span>🖼️</span> Pick Your Design</div>
+    <p class="step-desc">Select from our gallery or upload your own photo or paste a link from the web. You must choose one to continue.</p>
+
+    <div class="radio-group" style="margin-bottom:26px;" id="designSourceGroup">
+      <div class="radio-option"><input type="radio" name="designSource" id="srcGallery" value="gallery" checked><label for="srcGallery" class="radio-label"><span class="rl-icon">🖼</span> Our Gallery</label></div>
+      <div class="radio-option"><input type="radio" name="designSource" id="srcUpload" value="upload"><label for="srcUpload" class="radio-label"><span class="rl-icon">⬆</span> Upload Design</label></div>
+      <div class="radio-option"><input type="radio" name="designSource" id="srcUrl" value="url"><label for="srcUrl" class="radio-label"><span class="rl-icon">🔗</span> Online URL</label></div>
+    </div>
+
+    <div id="designError" class="field-error" style="display:none;margin-bottom:14px;"><i class="fas fa-exclamation-circle"></i> Please select or provide a design</div>
+
+    <!-- Gallery -->
+    <div id="gallerySection">
+      <div class="design-gallery" id="designGallery">
+        <div class="gallery-empty"><i class="fas fa-spinner fa-spin"></i><p>Loading designs...</p></div>
+      </div>
+      <button class="view-more-btn" id="viewMoreBtn" style="display:none" onclick="expandGallery()">
+        <i class="fas fa-chevron-down"></i> View More Designs
+      </button>
+    </div>
+
+    <!-- Upload -->
+    <div id="uploadSection" style="display:none;">
+      <div class="upload-area" onclick="document.getElementById('designUpload').click()">
+        <i class="fas fa-file-image"></i>
+        <p>Click to upload your design image</p>
+        <small>JPG, PNG, WEBP • Max 10 MB</small>
+      </div>
+      <input type="file" id="designUpload" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none">
+      <div class="upload-progress" id="designUploadProgress">
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="designProgressBar"></div></div>
+        <p class="progress-label" id="designProgressLabel">Uploading...</p>
+      </div>
+      <div class="file-preview" id="imagePreviewContainer">
+        <img id="designPreview" alt="Design preview" style="background:#f0f0f0;">
+        <div class="file-info">
+          <div class="file-info-left"><i class="fas fa-check-circle"></i><span id="imageFileName">Image ready</span></div>
+          <div class="remove-file" onclick="removeDesign()"><i class="fas fa-times"></i> Remove</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- URL -->
+    <div id="urlSection" style="display:none;">
+      <div class="url-section">
+        <h4><i class="fas fa-globe"></i> Find Design Online</h4>
+        <p style="font-size:13px;color:#666;margin-bottom:4px;">Search Google Images, Pinterest, or any fashion website. Copy the image address and paste below.</p>
+        <button class="preview-btn" style="width:100%;margin:12px 0 4px;" onclick="window.open('https://www.google.com/search?tbm=isch&q=dress+design+latest+fashion','_blank')">
+          <i class="fas fa-search"></i> Search on Google Images
+        </button>
+        <div class="url-input-group">
+          <input type="text" class="form-input" id="googleUrl" placeholder="Paste image URL here...">
+          <button class="preview-btn" id="urlPreviewBtn" onclick="previewUrlImage()"><i class="fas fa-eye"></i> Preview</button>
+        </div>
+        <p class="helper-text"><i class="fas fa-info-circle"></i> Right-click any image → "Copy image address"</p>
+        <div class="url-preview" id="urlPreview">
+          <img id="urlPreviewImage" alt="URL Preview" style="margin-top:14px;">
+        </div>
+      </div>
+    </div>
+
+    <div class="step-navigation">
+      <button class="btn btn-back" onclick="goToSubStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn btn-next" id="step2bNextBtn" onclick="handleStep2bNext()">
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 2c: CUSTOMISE QUESTION ══════════ -->
+  <div class="step-content" id="step2c">
+
+    <div class="customize-q-hero">
+      <span class="q-icon">✨</span>
+      <h2>Customise Your Style</h2>
+      <p>Would you like to handpick the neck and sleeve styles for your outfit, or shall our designer follow the style shown in the design you chose?</p>
+    </div>
+
+    <div class="customize-choice-grid">
+      <div class="choice-card yes-card" id="choiceYes" onclick="selectCustomizeChoice('yes')">
+        <div class="choice-check"><i class="fas fa-check"></i></div>
+        <span class="card-icon">🎛️</span>
+        <h3>Yes, Customise</h3>
+        <p>I want to pick my own front neck, back neck, and sleeve styles from the options available.</p>
+        <span class="choice-badge">Recommended for a unique look</span>
+      </div>
+      <div class="choice-card no-card" id="choiceNo" onclick="selectCustomizeChoice('no')">
+        <div class="choice-check"><i class="fas fa-check"></i></div>
+        <span class="card-icon">🖼️</span>
+        <h3>Use Design Style</h3>
+        <p>I'm happy with the style shown in my chosen design. The designer will follow that as a reference.</p>
+        <span class="choice-badge">Quick &amp; easy option</span>
+      </div>
+    </div>
+
+   <!-- <div class="info-callout" style="margin-top:0;">
+      <i class="fas fa-info-circle"></i>
+      <p>Not sure? You can always add a note in the special instructions field on Step 1, or reach out to us after placing your order.</p>
+    </div>-->
+
+    <div class="step-navigation">
+      <button class="btn btn-back" onclick="goToSubStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn btn-next" id="step2cNextBtn" onclick="handleStep2cNext()" disabled>
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 2d: STYLE SELECTION ══════════ -->
+  <div class="step-content" id="step2d">
+    <div class="step-title"><span></span> Select Your Styles</div>
+    <p class="step-desc">Choose your preferred front neck, back neck and sleeve designs. </p>
+
+   <!--- <div class="skip-banner">
+      <i class="fas fa-info-circle"></i>
+      <span>All selections below are <strong>optional</strong>. Skip any category and our designer will follow your chosen design image for that style.</span>
+    </div>-->
+
+    <div class="section-divider"><span><i class="fas fa-tshirt" style="color:var(--gold)"></i> Front Neck</span></div>
+    <div class="customization-grid" id="frontNeckOptions"></div>
+
+    <div class="section-divider"><span><i class="fas fa-tshirt" style="color:var(--gold);transform:scaleX(-1);display:inline-block;"></i> Back Neck</span></div>
+    <div class="customization-grid" id="backNeckOptions"></div>
+
+    <div class="section-divider"><span><i class="fas fa-hand-paper" style="color:var(--gold)"></i> Sleeve</span></div>
+    <div class="customization-grid" id="sleeveOptions"></div>
+
+    <div class="customization-summary" id="customizationSummary">
+      <h4><i class="fas fa-check-circle" style="color:var(--success);"></i> Your Style Selections:</h4>
+      <div class="summary-row"><strong>Front Neck:</strong><span class="summary-value" id="summaryFrontNeck">Not selected</span></div>
+      <div class="summary-row"><strong>Back Neck:</strong><span class="summary-value" id="summaryBackNeck">Not selected</span></div>
+      <div class="summary-row"><strong>Sleeve:</strong><span class="summary-value" id="summarySleeve">Not selected</span></div>
+    </div>
+
+    <div class="step-navigation">
+      <button class="btn btn-back" onclick="goToSubStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn btn-next" id="step2dNextBtn" onclick="handleStep2Next()">
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 3 ══════════ -->
+  <div class="step-content" id="step3">
+    <div class="step-title"><span>📏</span> Add Measurements</div>
+    <p class="step-desc">Choose how you'd like to share your measurements so we can create the perfect fit.</p>
+
+    <div class="form-group">
+      <label class="form-label">📏 Select as per your comfort</label>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="measureMethod" id="methodEnter" value="enter" checked><label for="methodEnter" class="radio-label"><span class="rl-icon">⌨</span> Enter Measurements</label></div>
+        <div class="radio-option"><input type="radio" name="measureMethod" id="methodCloth" value="cloth"><label for="methodCloth" class="radio-label"><span class="rl-icon">👕</span> Send Reference Cloth</label></div>
+      </div>
+    </div>
+
+    <!--<div id="orderSummaryBox" style="display:none;">
+      <h4 style="color:var(--chocolate);margin-bottom:14px;font-size:15px;"><i class="fas fa-clipboard-list" style="color:var(--success);"></i> Your Order Summary</h4>
+      <div style="display:grid;gap:8px;font-size:14px;">
+        <div style="display:flex;gap:10px;"><strong style="min-width:140px;color:#555;">Service:</strong><span id="sumService" style="color:var(--chocolate);font-weight:600;">—</span></div>
+        <div style="display:flex;gap:10px;"><strong style="min-width:140px;color:#555;">Top Fabric:</strong><span id="sumTop" style="color:var(--chocolate);">—</span></div>
+        <div style="display:flex;gap:10px;"><strong style="min-width:140px;color:#555;">Bottom Fabric:</strong><span id="sumBottom" style="color:var(--chocolate);">—</span></div>
+        <div style="display:flex;gap:10px;"><strong style="min-width:140px;color:#555;">Lining:</strong><span id="sumLining" style="color:var(--chocolate);">—</span></div>
+        <div style="display:flex;gap:10px;"><strong style="min-width:140px;color:#555;">Design:</strong><span id="sumDesign" style="color:var(--chocolate);">—</span></div>
+        <div style="display:flex;gap:10px;"><strong style="min-width:140px;color:#555;">Customizations:</strong><span id="sumCustom" style="color:var(--chocolate);">None</span></div>
+      </div>
+    </div>-->
+
+    <div class="tip-box">
+      <strong><i class="fas fa-lightbulb"></i> Tip:</strong>
+      <p>
+        <strong>Enter Measurements</strong> — fill your body measurements directly on the next page for a precise, custom fit.<br>
+        <strong>Send Reference Cloth</strong> — send us a well-fitting garment and we'll use it as the template.
+      </p>
+    </div>
+
+    <div class="step-navigation">
+      <button class="btn btn-back" onclick="backFromStep3()"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn btn-submit" id="submitBtn" onclick="handleFinalSubmit()">
+        <i class="fas fa-check"></i> Next
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<footer><p>© 2026 MODASOU — LUXURY, CUSTOMIZED</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL  = 'https://gztneesmxwfhdmhqikel.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const MEASUREMENT_ROUTES = {
+  blouse:  '/new-flow/measurement-blouse.html',
+  dress:   '/new-flow/measurement-dress.html',
+  top:     '/new-flow/measurement-Tops.html',
+  kurta:   '/new-flow/measurement-kurta.html',
+  skirt:   '/new-flow/measurement-skirt.html',
+  lehenga: '/new-flow/measurement-lehenga.html',
+  pant:    '/new-flow/measurement-pants.html'
+};
+const FILE_SIZE_LIMITS = { video: 50*1024*1024, image: 10*1024*1024 };
+
+const _urlParams = new URLSearchParams(location.search);
+
+let state = {
+  currentStep:    1,
+  currentSubStep: 1,
+  wantsCustomize: null,
+  sessionId:      localStorage.getItem('modasou_session') || ('sess_' + Math.random().toString(36).substr(2,9)),
+      orderId:        _urlParams.get('order_id') || localStorage.getItem('modasou_order_id') || null,
+
+      
+  serviceType:    _urlParams.get('service') || '',
+  isEditMode:     _urlParams.get('edit') === '1',
+  userId: null, userEmail: null,
+  fabricVideoPath: null, fabricVideoUrl: null,
+  selectedDesign:  null, designSource: 'gallery',
+  customizations: { frontNeck: null, backNeck: null, sleeve: null },
+  allDesigns: [], galleryExpanded: false, usingBuiltin: false,
+  modasouDisplayId: localStorage.getItem('modasou_display_order_id') || null,
+};
+localStorage.setItem('modasou_session', state.sessionId);
+
+function ensureDisplayOrderId() {
+  if (!state.modasouDisplayId) {
+    const ts   = Date.now().toString(36).toUpperCase();
+    const rand = Math.random().toString(36).substr(2,4).toUpperCase();
+    state.modasouDisplayId = `MODASOU_${ts}${rand}`;
+    localStorage.setItem('modasou_display_order_id', state.modasouDisplayId);
+  }
+  return state.modasouDisplayId;
+}
+
+const CUSTOM_OPTS = {
+  frontNeck: [
+    {id:'fn1',name:'Round Neck'},{id:'fn2',name:'V Neck'},{id:'fn3',name:'Boat Neck'},
+    {id:'fn4',name:'Square Neck'},{id:'fn5',name:'Sweetheart'},{id:'fn6',name:'Halter Neck'},
+    {id:'fn7',name:'High Neck'},{id:'fn8',name:'Collar Neck'}
+  ],
+  backNeck: [
+    {id:'bn1',name:'Round Back'},{id:'bn2',name:'Deep V Back'},{id:'bn3',name:'Keyhole Back'},
+    {id:'bn4',name:'Open Back'},{id:'bn5',name:'Closed Back'},{id:'bn6',name:'Dori Back'},
+    {id:'bn7',name:'Criss Cross'},{id:'bn8',name:'Zip Back'}
+  ],
+  sleeve: [
+    {id:'sl1',name:'Sleeveless'},{id:'sl2',name:'Short Sleeve'},{id:'sl3',name:'Elbow Length'},
+    {id:'sl4',name:'Three Quarter'},{id:'sl5',name:'Full Sleeve'},{id:'sl6',name:'Bell Sleeve'},
+    {id:'sl7',name:'Puff Sleeve'},{id:'sl8',name:'Cape Sleeve'},{id:'sl9',name:'Off Shoulder'},{id:'sl10',name:'Cold Shoulder'}
+  ]
+};
+
+/* ─── TOAST ─── */
+function toast(msg, type='info', duration=4000) {
+  const icons = {success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle',warning:'fa-exclamation-triangle'};
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(), duration+400);
+}
+
+/* ─── LOADING ─── */
+function setLoading(active,text='Processing...') {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading-overlay').classList.toggle('active',active);
+}
+
+/* ─── INIT ─── */
+window.addEventListener('DOMContentLoaded', async () => {
+  const {data:{session}} = await sb.auth.getSession();
+  if (session?.user) {
+    state.userId    = session.user.id;
+    state.userEmail = session.user.email;
+    const name      = session.user.user_metadata?.full_name || state.userEmail.split('@')[0];
+    document.getElementById('accountText').textContent = `Hello, ${name}`;
+  } else {
+    const cachedName  = localStorage.getItem('modasou_user_name_new');
+    const cachedEmail = localStorage.getItem('modasou_user_email_new');
+    if (cachedEmail) {
+      state.userEmail = cachedEmail;
+      document.getElementById('accountText').textContent = `Hello, ${cachedName || cachedEmail.split('@')[0]}`;
+    }
+  }
+
+  if (state.serviceType) {
+    document.getElementById('serviceBadge').style.display = 'inline-flex';
+    document.getElementById('serviceName').textContent    = state.serviceType.charAt(0).toUpperCase() + state.serviceType.slice(1);
+  }
+
+  setupEventListeners();
+  await loadCustomizationImages();
+  loadCustomizationOptions();
+  loadDesigns();
+  updateProgress();
+
+
+   if (state.orderId) {
+    await restoreOrderState(state.orderId);
+  }
+
+  // Jump to correct sub-step if edit mode specifies start position
+  const startParam = _urlParams.get('start');
+  if (state.isEditMode && startParam) {
+    if (startParam === '1') {
+      goToStep(1); // fabric details — already default
+    } else if (startParam === '2b') {
+      goToStep(2);
+      setTimeout(() => goToSubStep(2), 300); // design pick
+    } else if (startParam === '2d') {
+      goToStep(2);
+      setTimeout(() => goToSubStep(4), 300); // style selection
+    }
+  }
+});
+
+/* ─── RESTORE ORDER STATE (edit mode) ─── */
+async function restoreOrderState(orderId) {
+  try {
+    const { data } = await sb.from('design_stitch_orders').select('*').eq('id', orderId).single();
+    if (!data) return;
+    // Restore fabric video
+    if (data.fabric_video_url) {
+      state.fabricVideoUrl = data.fabric_video_url;
+      const vid = document.getElementById('videoPreview');
+      vid.src = data.fabric_video_url;
+      document.getElementById('videoFileName').textContent = 'Previously uploaded video';
+      document.getElementById('videoPreviewContainer').classList.add('active');
+    }
+    // Restore measurements
+    if (data.top_fabric_meters) {
+      document.getElementById('topMeter').value = data.top_fabric_meters;
+      document.getElementById('topCm').value    = Math.round(data.top_fabric_meters * 100);
+    }
+    if (data.bottom_fabric_meters) {
+      document.getElementById('bottomMeter').value = data.bottom_fabric_meters;
+      document.getElementById('bottomCm').value    = Math.round(data.bottom_fabric_meters * 100);
+    }
+    // Restore lining
+    if (data.lining_preference) {
+      document.querySelectorAll('input[name="lining"]').forEach(r => {
+        if (r.value === data.lining_preference) r.checked = true;
+      });
+    }
+    // Restore designer note
+    if (data.designer_note) document.getElementById('designerNote').value = data.designer_note;
+  } catch(e) { /* edit mode restore failed silently */ }
+}
+
+/* ─── EVENT LISTENERS ─── */
+function setupEventListeners() {
+  document.getElementById('fabricVideoInput').addEventListener('change', e => handleVideoFile(e.target.files[0]));
+
+  const dz = document.getElementById('videoDropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); const f=e.dataTransfer.files[0]; if(f) handleVideoFile(f); });
+
+  document.getElementById('designUpload').addEventListener('change', e => handleDesignFile(e.target.files[0]));
+
+  document.querySelectorAll('input[name="designSource"]').forEach(r => {
+    r.addEventListener('change', function() {
+      state.designSource = this.value;
+      ['gallerySection','uploadSection','urlSection'].forEach(id => document.getElementById(id).style.display='none');
+      const map = {gallery:'gallerySection',upload:'uploadSection',url:'urlSection'};
+      document.getElementById(map[this.value]).style.display = 'block';
+      state.selectedDesign = null;
+      document.querySelectorAll('.design-card').forEach(c=>c.classList.remove('selected'));
+      document.getElementById('designPreview').src = '';
+      document.getElementById('imagePreviewContainer').classList.remove('active');
+      document.getElementById('googleUrl').value = '';
+      document.getElementById('urlPreview').classList.remove('active');
+      hideError('designError');
+    });
+  });
+
+  document.getElementById('topMeter').addEventListener('input', function() { document.getElementById('topCm').value = this.value ? Math.round(this.value*100) : ''; hideError('topMeasureError'); });
+  document.getElementById('topCm').addEventListener('input', function() { document.getElementById('topMeter').value = this.value ? (this.value/100).toFixed(2) : ''; hideError('topMeasureError'); });
+  document.getElementById('bottomMeter').addEventListener('input', function() { document.getElementById('bottomCm').value = this.value ? Math.round(this.value*100) : ''; });
+  document.getElementById('bottomCm').addEventListener('input', function() { document.getElementById('bottomMeter').value = this.value ? (this.value/100).toFixed(2) : ''; });
+}
+
+/* ─── VIDEO ─── */
+async function handleVideoFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('video/')) { toast('Please upload a video file','error'); return; }
+  if (file.size > FILE_SIZE_LIMITS.video) { toast(`Video too large. Max 50 MB. Yours: ${(file.size/1024/1024).toFixed(1)} MB`,'error'); return; }
+  const video = document.getElementById('videoPreview');
+  video.src = URL.createObjectURL(file);
+  video.load();
+  document.getElementById('videoFileName').textContent = `${file.name} (${(file.size/1024/1024).toFixed(1)} MB)`;
+  document.getElementById('videoPreviewContainer').classList.add('active');
+  hideError('videoError');
+  await uploadFileToStorage('fabric-videos', file, 'video');
+}
+
+async function uploadFileToStorage(bucket, file, type) {
+  const progressEl  = document.getElementById(type==='video'?'videoUploadProgress':'designUploadProgress');
+  const progressBar = document.getElementById(type==='video'?'videoProgressBar':'designProgressBar');
+  const progressLbl = document.getElementById(type==='video'?'videoProgressLabel':'designProgressLabel');
+  progressEl.classList.add('active'); progressBar.style.width='0%'; progressLbl.textContent='Preparing...';
+  const zone = type==='video' ? document.getElementById('videoDropZone') : document.querySelector('#uploadSection .upload-area');
+  if (zone) { zone.style.pointerEvents='none'; zone.style.opacity='0.6'; }
+  try {
+    let fakeP=0;
+    const iv = setInterval(()=>{ fakeP=Math.min(fakeP+Math.random()*15,85); progressBar.style.width=fakeP+'%'; progressLbl.textContent=`Uploading... ${Math.round(fakeP)}%`; },300);
+    const ext=file.name.split('.').pop();
+    const path=`${state.sessionId}/${Date.now()}.${ext}`;
+    const {error} = await sb.storage.from(bucket).upload(path,file,{cacheControl:'3600',upsert:true,contentType:file.type});
+    clearInterval(iv);
+    if (error) throw error;
+    progressBar.style.width='100%'; progressLbl.textContent='Upload complete ✓';
+    setTimeout(()=>progressEl.classList.remove('active'),1500);
+    if (zone) { zone.style.pointerEvents=''; zone.style.opacity=''; }
+    const {data:{publicUrl}} = sb.storage.from(bucket).getPublicUrl(path);
+    if (type==='video') {
+      state.fabricVideoPath=path;
+      state.fabricVideoUrl=publicUrl;
+      toast('Fabric video uploaded! ✓','success');
+      /* FIX: immediately update the order row with the video URL if orderId already exists */
+      if (state.orderId) {
+        sb.from('design_stitch_orders')
+          .update({ fabric_video_url: publicUrl })
+          .eq('id', state.orderId)
+          .then(({ error }) => { if(error) console.warn('[MODASOU] Video URL update failed:', error.message); });
+      }
+    } else {
+      state.selectedDesign={type:'upload',url:publicUrl,storagePath:path,fileName:file.name};
+      toast('Design image uploaded! ✓','success');
+    }
+  } catch(err) {
+    progressEl.classList.remove('active');
+    if (zone) { zone.style.pointerEvents=''; zone.style.opacity=''; }
+    console.warn('Storage upload failed:', err.message);
+    if (type==='video') {
+      state.fabricVideoPath = null;
+      state.fabricVideoUrl  = null;
+      toast('Video preview ready. URL will save when you click Continue.','warning');
+    } else {
+      state.selectedDesign = { type:'upload', url:null, localBlob:document.getElementById('designPreview').src, fileName:file.name };
+      toast('Image saved locally. Will upload when you proceed.','warning');
+    }
+  }
+}
+
+async function handleDesignFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('Please upload an image file','error'); return; }
+  if (file.size > FILE_SIZE_LIMITS.image) { toast(`Image too large. Max 10 MB`,'error'); return; }
+  const img = document.getElementById('designPreview');
+  img.src = URL.createObjectURL(file);
+  document.getElementById('imageFileName').textContent = `${file.name} (${(file.size/1024/1024).toFixed(1)} MB)`;
+  document.getElementById('imagePreviewContainer').classList.add('active');
+  hideError('designError');
+  await uploadFileToStorage('design_images', file, 'design');
+}
+
+function removeVideo() {
+  const v = document.getElementById('videoPreview');
+  if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src);
+  v.src = '';
+  document.getElementById('fabricVideoInput').value = '';
+  document.getElementById('videoPreviewContainer').classList.remove('active');
+  document.getElementById('videoDropZone').style.display = 'block'; // ← show upload zone again
+  state.fabricVideoPath = null;
+  state.fabricVideoUrl  = null;
+}
+function removeDesign() {
+  document.getElementById('designUpload').value=''; document.getElementById('designPreview').src='';
+  document.getElementById('imagePreviewContainer').classList.remove('active'); state.selectedDesign=null;
+}
+
+/* ─── GALLERY ─── */
+const STORAGE = 'https://gztneesmxwfhdmhqikel.supabase.co/storage/v1/object/public';
+let CUSTOM_DB_IMAGES = {};
+
+async function loadDesigns() {
+  const gallery = document.getElementById('designGallery');
+
+  if (!state.serviceType) {
+    gallery.innerHTML = '<div class="gallery-empty"><p>No service type selected. Please go back and choose a service.</p></div>';
+    return;
+  }
+
+  gallery.innerHTML = Array(6).fill(0).map(() => `
+    <div class="design-card" style="pointer-events:none;opacity:.6;">
+      <div style="width:100%;height:200px;background:linear-gradient(90deg,#f0e8d0 25%,#e8ddc0 50%,#f0e8d0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px 10px 0 0;"></div>
+      <div class="design-info">
+        <div style="height:14px;background:#f0e0c0;border-radius:4px;margin-bottom:6px;animation:shimmer 1.4s infinite;"></div>
+        <div style="height:11px;background:#f5ead8;border-radius:4px;width:70%;animation:shimmer 1.4s infinite;"></div>
+      </div>
+    </div>`).join('');
+
+  try {
+    const { data, error } = await sb
+      .from('design_samples')
+      .select('id, image_url, designer_name, description')
+      .eq('category', state.serviceType)
+      .or('is_active.is.null,is_active.eq.true')
+      .order('sort_order', { ascending: true })
+      .order('created_at',  { ascending: false });
+
+    if (error) throw error;
+
+    if (data && data.length > 0) {
+      state.allDesigns  = data;
+      state.usingBuiltin = false;
+    } else {
+      state.allDesigns  = [];
+      state.usingBuiltin = true;
+    }
+  } catch (err) {
+    console.warn('[MODASOU] design_samples query failed:', err.message);
+    state.allDesigns  = [];
+    state.usingBuiltin = true;
+  }
+
+  renderGallery();
+}
+
+function renderGallery() {
+  const gallery = document.getElementById('designGallery');
+  const btn     = document.getElementById('viewMoreBtn');
+
+  if (!state.allDesigns.length) {
+    gallery.innerHTML = `<div class="gallery-empty" style="grid-column:1/-1;text-align:center;padding:40px 20px;">
+      <div style="font-size:48px;margin-bottom:12px;">🖼️</div>
+      <p style="font-weight:600;color:#3b1f0f;margin-bottom:6px;">Your design images are not loaded yet.</p>
+      <p style="font-size:13px;color:#8b5a2b;">Admin: run <strong>restore-from-designs-bucket.sql</strong> in Supabase SQL Editor to load images from your "designs" bucket.</p>
+      <p style="font-size:13px;color:#8b5a2b;margin-top:8px;">Meanwhile, upload your own design image or paste a URL below ↓</p>
+    </div>`;
+    btn.style.display = 'none';
+    return;
+  }
+
+  const visible = state.galleryExpanded ? state.allDesigns : state.allDesigns.slice(0, 6);
+  gallery.innerHTML = '';
+
+  visible.forEach(d => {
+    const card = document.createElement('div');
+    card.className  = 'design-card';
+    card.dataset.id = d.id;
+
+    const fallbackUrl = `https://placehold.co/300x260/f0e0c0/3b1f0f?text=${encodeURIComponent(d.designer_name || 'Design')}`;
+
+    card.innerHTML = `
+      <div class="selected-badge"><i class="fas fa-check"></i> Selected</div>
+      <img
+        src="${d.image_url}"
+        alt="${d.designer_name || 'Design'}"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='${fallbackUrl}'"
+      >
+      <div class="design-info">
+        <div class="design-name">${d.designer_name || 'Custom Design'}</div>
+        <div class="design-designer">${d.description || ''}</div>
+      </div>`;
+
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.design-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.selectedDesign = {
+        type:     'gallery',
+        url:      d.image_url,
+        designer: d.designer_name,
+        id:       state.usingBuiltin ? null : parseInt(d.id)
+      };
+      hideError('designError');
+    });
+
+    gallery.appendChild(card);
+  });
+
+  btn.style.display = (!state.galleryExpanded && state.allDesigns.length > 6) ? 'block' : 'none';
+}
+
+function expandGallery() { state.galleryExpanded = true; renderGallery(); }
+function previewUrlImage() {
+
+  const url = document.getElementById('googleUrl').value.trim();
+if (!url) { toast('Please paste an image URL first', 'warning'); return; }
+// Accept ALL formats — http, https, data:base64, anything non-empty
+  const btn = document.getElementById('urlPreviewBtn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  const img = document.getElementById('urlPreviewImage');
+
+  // ✅ Save immediately on preview — don't wait for Next button
+  state.selectedDesign = { type: 'url', url };
+  const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  localStorage.setItem('modasou_step1_local', JSON.stringify({
+    ...existing,
+    googleUrl:        url,
+    designUrl:        url,
+    design_image_url: url,
+    designSource:     'url',
+  }));
+
+  img.onload = () => {
+    document.getElementById('urlPreview').classList.add('active');
+    hideError('designError');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-eye"></i> Preview';
+    toast('Design loaded! ✓', 'success');
+  };
+  img.onerror = () => {
+    // ✅ Even if image fails to display, URL is still saved
+    document.getElementById('urlPreview').classList.add('active');
+    img.style.display = 'none';
+    hideError('designError');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-eye"></i> Preview';
+    toast('URL saved! Image may not preview here but will be sent to designer. ✓', 'info');
+  };
+  img.src = url;
+}
+/* ─── CUSTOMIZATION ─── */
+async function loadCustomizationImages() {
+  try {
+    const { data, error } = await sb
+      .from('customization_styles')
+      .select('style_name, image_url')
+      .or('is_active.is.null,is_active.eq.true');
+    if (!error && data) {
+      data.forEach(row => { if (row.image_url) CUSTOM_DB_IMAGES[row.style_name] = row.image_url; });
+    }
+  } catch(e) { /* no table yet — cards show text only */ }
+}
+
+function loadCustomizationOptions() {
+  const containerIds = { frontNeck:'frontNeckOptions', backNeck:'backNeckOptions', sleeve:'sleeveOptions' };
+  Object.entries(CUSTOM_OPTS).forEach(([type, opts]) => {
+    const container = document.getElementById(containerIds[type]);
+    opts.forEach(opt => {
+      const div = document.createElement('div');
+      div.className = 'customization-option';
+      const imgUrl = CUSTOM_DB_IMAGES[opt.name] || null;
+      div.innerHTML = `
+        <div class="customization-badge">✓ Selected</div>
+        <div class="custom-img-wrap">
+          ${imgUrl
+            ? `<img src="${imgUrl}" alt="${opt.name}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=custom-no-img>${opt.name}</div>'">`
+            : `<div class="custom-no-img">${opt.name}</div>`
+          }
+        </div>
+        <div class="customization-label">${opt.name}</div>`;
+      div.onclick = () => selectCustomization(type, opt, div);
+      container.appendChild(div);
+    });
+  });
+}
+
+function selectCustomization(type,option,el) {
+  const containerIds={frontNeck:'frontNeckOptions',backNeck:'backNeckOptions',sleeve:'sleeveOptions'};
+  if (el.classList.contains('selected')) { el.classList.remove('selected'); state.customizations[type]=null; }
+  else { document.getElementById(containerIds[type]).querySelectorAll('.customization-option').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); state.customizations[type]=option; }
+  updateCustomizationSummary();
+}
+
+function updateCustomizationSummary() {
+  const {frontNeck,backNeck,sleeve}=state.customizations;
+  const hasAny=frontNeck||backNeck||sleeve;
+  document.getElementById('customizationSummary').classList.toggle('active',!!hasAny);
+  const set=(id,val)=>{ const el=document.getElementById(id); el.textContent=val?val.name:'Not selected'; el.className=val?'summary-value set':'summary-value'; };
+  set('summaryFrontNeck',frontNeck); set('summaryBackNeck',backNeck); set('summarySleeve',sleeve);
+}
+
+/* ─── CUSTOMIZE CHOICE ─── */
+function selectCustomizeChoice(choice) {
+  state.wantsCustomize = choice;
+  document.getElementById('choiceYes').classList.toggle('selected', choice==='yes');
+  document.getElementById('choiceNo').classList.toggle('selected', choice==='no');
+  document.getElementById('step2cNextBtn').disabled = false;
+}
+
+/* ─── VALIDATION ─── */
+function showError(id) { document.getElementById(id).style.display='flex'; }
+function hideError(id) { document.getElementById(id).style.display='none'; }
+
+function validateStep1() {
+  let valid=true; hideError('videoError'); hideError('topMeasureError');
+  const hasVideo=document.getElementById('fabricVideoInput').files[0]||state.fabricVideoUrl;
+  if (!hasVideo) { showError('videoError'); valid=false; }
+  const top=parseFloat(document.getElementById('topMeter').value);
+  const bot=parseFloat(document.getElementById('bottomMeter').value);
+  if ((isNaN(top)||top<=0)&&(isNaN(bot)||bot<=0)) { showError('topMeasureError'); valid=false; }
+  return valid;
+}
+function validateStep2b() {
+  if (!state.selectedDesign) { showError('designError'); return false; }
+  return true;
+}
+
+/* ─── STEP 1 ─── */
+
+
+
+  async function handleStep1Next() {
+  if (!validateStep1()) { toast('Please fill in all required fields','error'); return; }
+  
+  // ── EDIT MODE: save and go straight back to review ──
+  if (state.isEditMode) {
+    const btn = document.getElementById('step1NextBtn');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    try {
+      const topVal = document.getElementById('topMeter').value;
+      const botVal = document.getElementById('bottomMeter').value;
+      const fabricData = {
+        top_fabric_meters:    topVal && parseFloat(topVal) > 0 ? parseFloat(topVal) : null,
+        bottom_fabric_meters: botVal && parseFloat(botVal) > 0 ? parseFloat(botVal) : null,
+        lining_preference:    document.querySelector('input[name="lining"]:checked').value,
+        designer_note:        document.getElementById('designerNote').value.trim(),
+        fabric_video_url:     state.fabricVideoUrl,
+      };
+      if (state.orderId) {
+        await sb.from('design_stitch_orders').update(fabricData).eq('id', state.orderId);
+      }
+      // Update localStorage too
+      const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+      localStorage.setItem('modasou_step1_local', JSON.stringify({ ...existing, ...fabricData, videoUrl: state.fabricVideoUrl, fabric_video_url: state.fabricVideoUrl }));
+      toast('Changes saved! ✓', 'success');
+      setTimeout(() => goBackToReview(), 1000);
+    } catch(e) {
+      toast('Saved locally. Returning...', 'warning');
+      setTimeout(() => goBackToReview(), 1000);
+    } finally {
+      btn.disabled = false; btn.innerHTML = 'Continue to Design <i class="fas fa-arrow-right"></i>';
+    }
+    return; // ← stop here, don't go to step 2
+  }
+
+  // ... rest of original handleStep1Next code unchanged ...
+  const btn=document.getElementById('step1NextBtn'); btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving...';
+  try {
+    const topVal=document.getElementById('topMeter').value;
+    const botVal=document.getElementById('bottomMeter').value;
+    const fabricData={
+      top_fabric_meters: topVal&&parseFloat(topVal)>0?parseFloat(topVal):null,
+      bottom_fabric_meters: botVal&&parseFloat(botVal)>0?parseFloat(botVal):null,
+      lining_preference: document.querySelector('input[name="lining"]:checked').value,
+      designer_note: document.getElementById('designerNote').value.trim(),
+      fabric_video_url: state.fabricVideoUrl,
+      service_type: state.serviceType, session_id: state.sessionId,
+      user_id: state.userId||null, user_email: state.userEmail||localStorage.getItem('modasou_user_email_new')||null, status:'draft'
+    };
+    if (state.orderId) {
+      const {error}=await sb.from('design_stitch_orders').update(fabricData).eq('id',state.orderId);
+      if (error) throw error;
+    } else {
+      const {data,error}=await sb.from('design_stitch_orders').insert(fabricData).select().single();
+      if (error) throw error;
+      state.orderId=data.id;
+      /* FIX: persist orderId to localStorage — do NOT clear it until after review confirmation */
+      localStorage.setItem('modasou_order_id', data.id);
+    }
+    /* FIX: save step1 data with BOTH videoUrl AND fabric_video_url keys so review page finds it */
+    localStorage.setItem('modasou_step1_local', JSON.stringify({
+  serviceType:      state.serviceType,
+  topMeter:         fabricData.top_fabric_meters,
+  bottomMeter:      fabricData.bottom_fabric_meters,
+  lining:           fabricData.lining_preference,
+  note:             fabricData.designer_note,
+  videoUrl:         state.fabricVideoUrl,
+  fabric_video_url: state.fabricVideoUrl,
+  orderId:          state.orderId,
+  userId:           state.userId,
+  userEmail:        state.userEmail,
+}));
+
+
+    toast('Fabric details saved!','success');
+    goToStep(2);
+  } catch(err) {
+    localStorage.setItem('modasou_step1_local',JSON.stringify({
+      topMeter:         document.getElementById('topMeter').value,
+      bottomMeter:      document.getElementById('bottomMeter').value,
+      lining:           document.querySelector('input[name="lining"]:checked').value,
+      note:             document.getElementById('designerNote').value,
+      videoUrl:         state.fabricVideoUrl,
+      fabric_video_url: state.fabricVideoUrl,
+    }));
+    toast('Saved locally. Continuing...','warning'); goToStep(2);
+  } finally {
+    btn.disabled=false; btn.innerHTML='Continue to Design <i class="fas fa-arrow-right"></i>';
+  }
+}
+
+function handleStep2bNext() {
+  const src = document.querySelector('input[name="designSource"]:checked')?.value || 'gallery';
+  if (src === 'url') {
+    const urlVal = document.getElementById('googleUrl').value.trim();
+    if (urlVal) {
+  state.selectedDesign = { type: 'url', url: urlVal };
+  const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  localStorage.setItem('modasou_step1_local', JSON.stringify({
+    ...existing,
+    googleUrl:        urlVal,
+    designUrl:        urlVal,
+    design_image_url: urlVal,
+    designSource:     'url',
+  }));
+}
+    else { showError('designError'); toast('Please paste an image URL', 'error'); return; }
+  } else if (src === 'upload') {
+    if (!state.selectedDesign?.url) {
+      const previewImg = document.getElementById('designPreview');
+      if (previewImg?.src && previewImg.src.length > 10 && !previewImg.src.endsWith('#')) {
+        state.selectedDesign = { type: 'upload', url: previewImg.src, fileName: document.getElementById('imageFileName').textContent || 'image' };
+      } else { showError('designError'); toast('Please upload a design image', 'error'); return; }
+    }
+  } else {
+    if (!state.selectedDesign) { showError('designError'); toast('Please select a design from the gallery', 'error'); return; }
+  }
+  hideError('designError');
+  goToSubStep(3);
+}
+/* ─── FINAL SUBMIT ─── */
+async function handleFinalSubmit() {
+  const method=document.querySelector('input[name="measureMethod"]:checked').value;
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Processing...';
+  setLoading(true,'Saving your order...');
+  try {
+    if (state.orderId) {
+      const {error}=await sb.from('design_stitch_orders').update({measurement_method:method,status:method==='enter'?'pending':'pending_cloth'}).eq('id',state.orderId);
+      if (error) throw error;
+    }
+    setLoading(false); toast('Order saved! Redirecting...','success');
+    setTimeout(()=>{
+      if (method==='enter') {
+        const route=MEASUREMENT_ROUTES[state.serviceType];
+        if (route) {
+          /* FIX: do NOT clear modasou_order_id — measurement page passes it to review page via URL */
+          window.location.href=route+'?order_id='+(state.orderId||'');
+        }
+        else { toast('Measurement page not found for this service.','warning'); btn.disabled=false; btn.innerHTML='<i class="fas fa-check"></i> Continue'; }
+      } else {
+        /* FIX: do NOT clear modasou_order_id — pickup page passes it to review page */
+        window.location.href='/new-flow/pickup-deep.html?order_id='+(state.orderId||'');
+      }
+    },1200);
+  } catch(err) {
+    setLoading(false); toast('Error saving order. Please try again.','error');
+    btn.disabled=false; btn.innerHTML='<i class="fas fa-check"></i> Continue';
+  }
+}
+
+/* ─── NAVIGATION ─── */
+function goToStep(n) {
+  state.currentStep = n;
+  ['step1','step2a','step2b','step2c','step2d','step3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+
+  const subProgress = document.getElementById('subProgressWrapper');
+
+  if (n === 1) {
+    document.getElementById('step1').classList.add('active');
+    subProgress.classList.remove('visible');
+  } else if (n === 2) {
+    state.currentSubStep = 1;
+    document.getElementById('step2a').classList.add('active');
+    subProgress.classList.add('visible');
+    updateSubProgress(1);
+  } else if (n === 3) {
+    document.getElementById('step3').classList.add('active');
+    subProgress.classList.remove('visible');
+    populateOrderSummary();
+  }
+
+  document.querySelectorAll('.step').forEach(el => {
+    const s = parseInt(el.dataset.step);
+    el.classList.remove('active','completed');
+    if (s === n) el.classList.add('active');
+    else if (s < n) el.classList.add('completed');
+  });
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goToSubStep(n) {
+  state.currentSubStep = n;
+  ['step2a','step2b','step2c','step2d'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+  const ids = ['step2a','step2b','step2c','step2d'];
+  const el = document.getElementById(ids[n-1]);
+  if (el) el.classList.add('active');
+  updateSubProgress(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function tryGoSubStep(n) {
+  if (n < state.currentSubStep) goToSubStep(n);
+}
+
+function updateSubProgress(active) {
+  for (let i=1;i<=4;i++) {
+    const item = document.getElementById('subDot'+i);
+    const dot  = document.getElementById('subDotCircle'+i);
+    const conn = document.getElementById('subConn'+i);
+    item.classList.remove('active','done');
+    if (i < active) {
+      item.classList.add('done');
+      dot.innerHTML = '<i class="fas fa-check" style="font-size:9px;"></i>';
+      if (conn) conn.classList.add('done');
+    } else if (i === active) {
+      item.classList.add('active');
+      dot.innerHTML = i;
+      if (conn) conn.classList.remove('done');
+    } else {
+      dot.innerHTML = i;
+      if (conn) conn.classList.remove('done');
+    }
+  }
+}
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (((state.currentStep-1)/2)*100)+'%';
+}
+
+function backFromStep3() {
+  goToStep(2);
+  const lastSub = state.wantsCustomize==='yes' ? 4 : 3;
+  goToSubStep(lastSub);
+}
+
+function populateOrderSummary() {
+  const box=document.getElementById('orderSummaryBox');
+  box.style.display='block';
+  document.getElementById('sumService').textContent=state.serviceType||'—';
+  const topM=document.getElementById('topMeter').value, botM=document.getElementById('bottomMeter').value;
+  document.getElementById('sumTop').textContent=topM?topM+' m':'Not entered';
+  document.getElementById('sumBottom').textContent=botM?botM+' m':'Not entered';
+  const lining=document.querySelector('input[name="lining"]:checked');
+  document.getElementById('sumLining').textContent=lining?lining.value:'—';
+  if (state.selectedDesign) {
+    const s=state.selectedDesign.type;
+    document.getElementById('sumDesign').textContent=s==='gallery'?'Gallery — '+(state.selectedDesign.designer||''):s==='upload'?'Uploaded — '+(state.selectedDesign.fileName||'image'):'Online URL';
+  } else document.getElementById('sumDesign').textContent='—';
+  const {frontNeck,backNeck,sleeve}=state.customizations;
+  const parts=[];
+  if(frontNeck) parts.push('Front: '+frontNeck.name);
+  if(backNeck)  parts.push('Back: '+backNeck.name);
+  if(sleeve)    parts.push('Sleeve: '+sleeve.name);
+  document.getElementById('sumCustom').textContent=parts.length?parts.join(' · '):'None';
+}
+
+function handleAccountClick() {
+  const cached=localStorage.getItem('modasou_user_email_new');
+  if(state.userId||cached) window.location.href='/dashboard-new.html';
+  else window.location.href='/login-new.html';
+}
+</script>
+
+<script>
+// Emergency global bindings — fixes ReferenceError for all step functions
+window.handleStep2bNext = function() {
+  const src = document.querySelector('input[name="designSource"]:checked')?.value || 'gallery';
+  if (src === 'url') {
+    const urlVal = document.getElementById('googleUrl').value.trim();
+    if (urlVal) {
+      state.selectedDesign = { type: 'url', url: urlVal };
+      // ✅ FIX: persist under ALL keys review page checks
+      const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+      localStorage.setItem('modasou_step1_local', JSON.stringify({
+        ...existing,
+        googleUrl:        urlVal,
+        designUrl:        urlVal,
+        design_image_url: urlVal,
+        designSource:     'url',
+      }));
+    }
+    else { showError('designError'); toast('Please paste an image URL', 'error'); return; }
+  } else if (src === 'upload') {
+    if (!state.selectedDesign?.url) {
+      const previewImg = document.getElementById('designPreview');
+      if (previewImg?.src && previewImg.src.length > 10 && !previewImg.src.endsWith('#')) {
+        state.selectedDesign = { type: 'upload', url: previewImg.src, fileName: document.getElementById('imageFileName').textContent || 'image' };
+      } else { showError('designError'); toast('Please upload a design image', 'error'); return; }
+    }
+  } else {
+    if (!state.selectedDesign) { showError('designError'); toast('Please select a design from the gallery', 'error'); return; }
+  }
+   hideError('designError');
+  if (state.isEditMode) {
+    window.handleStep2Next();
+    return;
+  }
+  goToSubStep(3);
+};
+
+window.handleStep2cNext = function() {
+  if (!state.wantsCustomize) { toast('Please select an option', 'warning'); return; }
+  if (state.wantsCustomize === 'yes') {
+    goToSubStep(4);
+  } else {
+    state.customizations = { frontNeck: null, backNeck: null, sleeve: null };
+    handleStep2Next();
+  }
+};
+
+window.handleStep2Next = async function() {
+  // Recover orderId if state was lost between steps
+  if (!state.orderId) {
+    const stored = localStorage.getItem('modasou_order_id');
+    if (stored) state.orderId = stored;
+    console.log('[MODASOU] Recovered orderId from localStorage:', state.orderId);
+  }
+  if (!state.selectedDesign) { toast('No design selected. Please go back.', 'error'); goToSubStep(2); return; }
+
+    if (state.isEditMode) {
+    // Check which step is currently active rather than relying on wantsCustomize
+    const isOn2d = document.getElementById('step2d')?.classList.contains('active');
+    const btn = document.getElementById(isOn2d ? 'step2dNextBtn' : 'step2cNextBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; }
+    try {
+      const styleImagesArray = [];
+      [['frontNeck','Front Neck'],['backNeck','Back Neck'],['sleeve','Sleeve']].forEach(([key, cat]) => {
+        const sel = state.customizations[key];
+        if (sel?.name) styleImagesArray.push({ category: cat, label: sel.name, image_url: CUSTOM_DB_IMAGES[sel.name] || null });
+      });
+      const designData = {
+        design_source:     state.selectedDesign.type,
+        design_image_url:  state.selectedDesign.url || null,
+        google_image_url:  state.selectedDesign.type === 'url' ? state.selectedDesign.url : null,
+        design_gallery_id: state.selectedDesign.type === 'gallery' ? (state.selectedDesign.id || null) : null,
+        design_designer:   state.selectedDesign.designer || null,
+        front_neck:        state.customizations.frontNeck?.name || null,
+        back_neck:         state.customizations.backNeck?.name  || null,
+        sleeve:            state.customizations.sleeve?.name    || null,
+        style_images:      styleImagesArray.length ? styleImagesArray : null,
+      };
+      if (state.orderId) await sb.from('design_stitch_orders').update(designData).eq('id', state.orderId);
+      const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+      localStorage.setItem('modasou_step1_local', JSON.stringify({
+        ...existing,
+        designSource: state.selectedDesign.type,
+        designUrl: state.selectedDesign.url,
+        design_image_url: state.selectedDesign.url,
+        googleUrl: state.selectedDesign.type === 'url' ? state.selectedDesign.url : (existing.googleUrl || null),
+        designDesigner: state.selectedDesign.designer || null,
+        frontNeck: state.customizations.frontNeck?.name || null,
+        backNeck:  state.customizations.backNeck?.name  || null,
+        sleeve:    state.customizations.sleeve?.name    || null,
+        style_images: styleImagesArray,
+      }));
+      toast('Design changes saved! ✓', 'success');
+      setTimeout(() => goBackToReview(), 1000);
+    } catch(e) {
+      toast('Saved locally. Returning...', 'warning');
+      setTimeout(() => goBackToReview(), 1000);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = 'Continue to Measurements <i class="fas fa-arrow-right"></i>'; }
+    }
+    return; // ← stop here
+  }
+
+  const btnId = state.wantsCustomize === 'yes' ? 'step2dNextBtn' : 'step2cNextBtn';
+  const btn = document.getElementById(btnId);
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; }
+  
+  // ✅ REPLACE WITH:
+  try {
+    // Build style_images array WITH image URLs from CUSTOM_DB_IMAGES
+    const styleImagesArray = [];
+    [['frontNeck','Front Neck'],['backNeck','Back Neck'],['sleeve','Sleeve']].forEach(([key, cat]) => {
+      const sel = state.customizations[key];
+      if (sel?.name) {
+        styleImagesArray.push({
+          category:  cat,
+          label:     sel.name,
+          image_url: CUSTOM_DB_IMAGES[sel.name] || null,  // ✅ captures the actual image URL
+        });
+      }
+    });
+const designData = {
+  design_source:     state.selectedDesign.type,
+  design_image_url:  state.selectedDesign.url || null,
+  
+  google_image_url:  state.selectedDesign.type === 'url' ? state.selectedDesign.url : null,
+  design_gallery_id: state.selectedDesign.type === 'gallery' ? (state.selectedDesign.id || null) : null,
+  design_designer:   state.selectedDesign.designer || null,
+      front_neck:        state.customizations.frontNeck?.name || null,
+      back_neck:         state.customizations.backNeck?.name  || null,
+      sleeve:            state.customizations.sleeve?.name    || null,
+      style_images:      styleImagesArray.length ? styleImagesArray : null,  // ✅ pass array directly (JSONB)
+    };
+    // ← PASTE HERE
+console.log('[DEBUG] orderId:', state.orderId);
+console.log('[DEBUG] google_image_url:', designData.google_image_url);
+console.log('[DEBUG] design_source:', designData.design_source);
+console.log('[DEBUG] localStorage googleUrl:', JSON.parse(localStorage.getItem('modasou_step1_local')||'{}').googleUrl);
+
+if (state.orderId) {
+  await sb.from('design_stitch_orders').update(designData).eq('id', state.orderId);
+}
+    if (state.orderId) {
+      await sb.from('design_stitch_orders').update(designData).eq('id', state.orderId);
+    }
+    const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+    localStorage.setItem('modasou_step1_local', JSON.stringify({
+      ...existing,
+      designSource:     state.selectedDesign.type,
+      designUrl:        state.selectedDesign.url,
+      design_image_url: state.selectedDesign.url,
+      googleUrl:        state.selectedDesign.type === 'url' ? state.selectedDesign.url : (existing.googleUrl || null),
+      designDesigner:   state.selectedDesign.designer || null,
+      frontNeck:        state.customizations.frontNeck?.name || null,
+      backNeck:         state.customizations.backNeck?.name  || null,
+      sleeve:           state.customizations.sleeve?.name    || null,
+      style_images:     styleImagesArray,  // ✅ saved as JS array
+    }));
+    toast('Design saved! ✓', 'success');
+    goToStep(3);
+  } catch(err) {
+    const styleImagesArray = [];
+    [['frontNeck','Front Neck'],['backNeck','Back Neck'],['sleeve','Sleeve']].forEach(([key, cat]) => {
+      const sel = state.customizations[key];
+      if (sel?.name) styleImagesArray.push({ category: cat, label: sel.name, image_url: CUSTOM_DB_IMAGES[sel.name] || null });
+    });
+    const existing = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+    localStorage.setItem('modasou_step1_local', JSON.stringify({
+      ...existing,
+      designSource:     state.selectedDesign?.type,
+      designUrl:        state.selectedDesign?.url,
+      design_image_url: state.selectedDesign?.url,
+      googleUrl:        state.selectedDesign?.type === 'url' ? state.selectedDesign?.url : (existing.googleUrl || null),
+      frontNeck:        state.customizations.frontNeck?.name || null,
+      backNeck:         state.customizations.backNeck?.name  || null,
+      sleeve:           state.customizations.sleeve?.name    || null,
+      style_images:     styleImagesArray,
+    }));
+    toast('Saved locally. Continuing...', 'warning');
+    goToStep(3);
+  
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = 'Continue to Measurements <i class="fas fa-arrow-right"></i>'; }
+  }
+};
+</script>
+
+
+
+<script>
+(function prefillDesignIfEdit() {
+  const p = new URLSearchParams(location.search);
+  const isEdit  = p.get('edit');
+  const orderId = p.get('order_id');
+  if (!isEdit) return;
+
+  if (orderId) localStorage.setItem('modasou_order_id', orderId);
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const rawOrderId = orderId;
+if (rawOrderId) {
+      const sb = window.supabase.createClient(
+        'https://gztneesmxwfhdmhqikel.supabase.co',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dG5lZXNteHdmaGRtaHFpa2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxNjAzNDAsImV4cCI6MjA4MjczNjM0MH0.iWDtkljuQLZFQeLvBrJHVyXNfpu4bJOvvVab3G0eOsA'
+      );
+      const rawOrderId = orderId; // keep original string, don't parseInt
+sb.from('design_stitch_orders').select('*').eq('id', rawOrderId).single()
+
+        .then(({ data }) => {
+          if (!data) { prefillDesignFromLocal(); return; }
+          // Patch with localStorage in case DB columns are empty
+          const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+          if (!data.fabric_video_url) data.fabric_video_url = s1.fabric_video_url || s1.videoUrl || null;
+          if (!data.design_source)    data.design_source    = s1.designSource || null;
+          if (!data.google_image_url) data.google_image_url = s1.googleUrl || s1.design_image_url || null;
+          if (!data.design_image_url) data.design_image_url = s1.design_image_url || s1.designUrl || null;
+          if (!data.style_images)     data.style_images     = s1.style_images || null;
+          fillDesignForm(data);
+        })
+        .catch(() => prefillDesignFromLocal());
+    } else {
+      prefillDesignFromLocal();
+    }
+  });
+})();
+
+function prefillDesignFromLocal() {
+  const s1  = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+  const loc = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  fillDesignForm({ ...loc, ...s1 });
+}
+
+function fillDesignForm(d) {
+
+  /* ── 1. FABRIC MEASUREMENTS ── */
+  const topVal = d.top_fabric_meters || d.topMeter;
+  const botVal = d.bottom_fabric_meters || d.bottomMeter;
+  if (topVal) {
+    document.getElementById('topMeter').value = topVal;
+    document.getElementById('topCm').value    = Math.round(topVal * 100);
+  }
+  if (botVal) {
+    document.getElementById('bottomMeter').value = botVal;
+    document.getElementById('bottomCm').value    = Math.round(botVal * 100);
+  }
+
+  /* ── 2. LINING ── */
+  const liningVal = d.lining_preference || d.lining;
+  if (liningVal) {
+    document.querySelectorAll('input[name="lining"]').forEach(r => {
+      r.checked = (r.value === liningVal);
+    });
+  }
+
+  /* ── 3. DESIGNER NOTE ── */
+  const note = d.designer_note || d.note;
+  if (note) document.getElementById('designerNote').value = note;
+
+  /* ── 4. FABRIC VIDEO ── */
+  const videoUrl = d.fabric_video_url || d.videoUrl;
+  if (videoUrl && !videoUrl.startsWith('blob:')) {
+    state.fabricVideoUrl = videoUrl;
+    const vid = document.getElementById('videoPreview');
+    if (vid) {
+      vid.src = videoUrl;
+      document.getElementById('videoFileName').textContent = 'Previously uploaded video ✓';
+      document.getElementById('videoPreviewContainer').classList.add('active');
+    // don't hide videoDropZone — keep it visible for re-upload
+    }
+  }
+
+  /* ── 5. DESIGN SOURCE ── */
+  const src = d.design_source || d.designSource;
+  if (!src) return;
+
+  // Switch the radio
+  const radio = document.querySelector(`input[name="designSource"][value="${src}"]`);
+  if (radio) {
+    radio.checked = true;
+    // Show correct panel
+    ['gallerySection','uploadSection','urlSection'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    const panelMap = { gallery: 'gallerySection', upload: 'uploadSection', url: 'urlSection' };
+    if (panelMap[src]) document.getElementById(panelMap[src]).style.display = 'block';
+  }
+
+  /* ── 5a. GOOGLE / ONLINE URL ── */
+  if (src === 'url') {
+    const gUrl = d.google_image_url || d.googleUrl || d.design_image_url || d.designUrl;
+    if (gUrl) {
+      document.getElementById('googleUrl').value = gUrl;
+      state.selectedDesign = { type: 'url', url: gUrl };
+
+      // Show preview image
+      const previewImg = document.getElementById('urlPreviewImage');
+      if (previewImg) {
+        previewImg.style.display = 'block';
+        previewImg.src = gUrl;
+        document.getElementById('urlPreview').classList.add('active');
+        previewImg.onerror = () => {
+          // URL saved even if image can't preview
+          previewImg.style.display = 'none';
+        };
+      }
+
+      // Save to localStorage
+      const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+      localStorage.setItem('modasou_step1_local', JSON.stringify({
+        ...s1, googleUrl: gUrl, designUrl: gUrl,
+        design_image_url: gUrl, designSource: 'url'
+      }));
+    }
+  }
+
+  /* ── 5b. UPLOADED IMAGE ── */
+  else if (src === 'upload') {
+    const imgUrl = d.design_image_url || d.designUrl;
+    if (imgUrl && !imgUrl.startsWith('blob:')) {
+      state.selectedDesign = { type: 'upload', url: imgUrl };
+
+      const previewImg = document.getElementById('designPreview');
+      if (previewImg) {
+        previewImg.src = imgUrl;
+        previewImg.style.display = 'block';
+        document.getElementById('imageFileName').textContent = 'Previously uploaded image ✓';
+        document.getElementById('imagePreviewContainer').classList.add('active');
+      }
+    }
+  }
+
+  /* ── 5c. GALLERY ── */
+  else if (src === 'gallery') {
+    const galleryDesignId  = d.design_gallery_id  || d.designGalleryId  || null;
+    const galleryDesignUrl = d.design_image_url   || d.designUrl        || null;
+    const galleryDesigner  = d.design_designer    || d.designDesigner   || null;
+
+    // Pre-set state so validation passes even if card not found
+    state.selectedDesign = {
+      type: 'gallery',
+      url: galleryDesignUrl,
+      designer: galleryDesigner,
+      id: galleryDesignId
+    };
+
+    // Poll for gallery cards — loadDesigns() is async
+    let attempts = 0;
+    const trySelect = setInterval(() => {
+      attempts++;
+      const cards = document.querySelectorAll('#designGallery .design-card');
+      if (cards.length > 0 && !document.querySelector('.gallery-empty i.fa-spinner')) {
+        clearInterval(trySelect);
+        let matched = false;
+        cards.forEach(card => {
+          const img      = card.querySelector('img');
+          const cardIdNum = parseInt(card.dataset.id);
+          const urlMatch  = galleryDesignUrl && img && (img.src === galleryDesignUrl || img.getAttribute('src') === galleryDesignUrl);
+          const idMatch   = galleryDesignId  && cardIdNum === parseInt(galleryDesignId);
+          if (urlMatch || idMatch) {
+            card.click();
+            setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+            matched = true;
+          }
+        });
+        if (!matched) {
+          // Design may be hidden under "View More" — expand gallery and try again
+          if (document.getElementById('viewMoreBtn')?.style.display !== 'none') {
+            expandGallery();
+            setTimeout(() => {
+              document.querySelectorAll('#designGallery .design-card').forEach(card => {
+                const img      = card.querySelector('img');
+                const cardIdNum = parseInt(card.dataset.id);
+                const urlMatch  = galleryDesignUrl && img && (img.src === galleryDesignUrl || img.getAttribute('src') === galleryDesignUrl);
+                const idMatch   = galleryDesignId  && cardIdNum === parseInt(galleryDesignId);
+                if (urlMatch || idMatch) {
+                  card.click();
+                  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              });
+            }, 300);
+          }
+        }
+      }
+      if (attempts > 30) clearInterval(trySelect); // stop after 3s
+    }, 100);
+  }
+
+  /* ── 6. CUSTOMIZATIONS (neck + sleeve) ── */
+  const fn = d.front_neck || d.frontNeck;
+  const bn = d.back_neck  || d.backNeck;
+  const sl = d.sleeve;
+
+  if (fn || bn || sl) {
+    // Delay until loadCustomizationOptions() has rendered tiles
+    let custAttempts = 0;
+    const tryCustom = setInterval(() => {
+      custAttempts++;
+      const tiles = document.querySelectorAll('.customization-option');
+      if (tiles.length > 0) {
+        clearInterval(tryCustom);
+        if (fn) restoreCustomOption('frontNeck', fn);
+        if (bn) restoreCustomOption('backNeck',  bn);
+        if (sl) restoreCustomOption('sleeve',    sl);
+        updateCustomizationSummary();
+      }
+      if (custAttempts > 30) clearInterval(tryCustom);
+    }, 100);
+  }
+
+  /* ── 7. STYLE IMAGES → localStorage ── */
+  const imgs = d.style_images || d.styleImages;
+  if (imgs) {
+    const s1 = JSON.parse(localStorage.getItem('modasou_step1_local') || '{}');
+    s1.style_images = typeof imgs === 'string' ? imgs : JSON.stringify(imgs);
+    localStorage.setItem('modasou_step1_local', JSON.stringify(s1));
+  }
+}
+
+function restoreCustomOption(type, name) {
+  const containerIds = {
+    frontNeck: 'frontNeckOptions',
+    backNeck:  'backNeckOptions',
+    sleeve:    'sleeveOptions'
+  };
+  const container = document.getElementById(containerIds[type]);
+  if (!container) return;
+
+  container.querySelectorAll('.customization-option').forEach(el => {
+    const label = el.querySelector('.customization-label');
+    if (label && label.textContent.trim() === name) {
+      const optObj = CUSTOM_OPTS[type]?.find(o => o.name === name);
+      if (optObj) selectCustomization(type, optObj, el);
+    }
+  });
+}
+
+
+
+function goBackToReview() {
+  const loc     = JSON.parse(localStorage.getItem('modasou_pending_order_new') || '{}');
+  const pickupId  = localStorage.getItem('modasou_pickup_id') || loc.pickupId || '';
+  const orderDbId = state.orderId || localStorage.getItem('modasou_order_id') || loc.orderDbId || '';
+  window.location.href = '/new-flow/order-review-new-1.html?pickup_id=' + pickupId + '&order_id=' + orderDbId;
+}
+
+</script>
+
+
+</body></html>
